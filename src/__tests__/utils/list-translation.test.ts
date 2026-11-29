@@ -1,6 +1,8 @@
 import { Types } from "mongoose";
-import type { ListTranslation } from "@root/connections/claude";
+import type { ListLocalization, ListTranslation } from "@root/connections/claude";
 import {
+  applyReview,
+  buildLocalizedList,
   buildTranslatedList,
   EVERY_LANGUAGE,
   rootOf,
@@ -155,5 +157,147 @@ describe("buildTranslatedList", () => {
   it("puts the name in the house style", () => {
     const result = buildTranslatedList(source(), translation({ name: "  Tom Cruise  –  Films " }));
     expect("list" in result && result.list.name).toBe("Tom Cruise - Films");
+  });
+});
+
+describe("letter lists", () => {
+  const rule = { min: 5, max: 5 };
+  const letterSource = (overrides: Partial<TranslationSource> = {}) =>
+    source({ name: "5-Letter Body Parts", description: "", ...overrides });
+  const words = ["Hoofd", "Benen", "Neus", "Tenen", "Hiel", "Nagel", "Kaken", "Darm", "Lever", "Longen"];
+
+  it("leaves out translated answers whose count changed", () => {
+    const values = Array.from({ length: 12 }, (_, i) => ({
+      index: i,
+      value: i < 2 ? "Wenkbrauw" : `Woor${"abcdefghijkl"[i]}`,
+      blurb: `Feit ${i}`,
+    }));
+    const built = buildTranslatedList(
+      letterSource(),
+      translation({ name: "Lichaamsdelen met 5 letters", values }),
+      undefined,
+      rule,
+    );
+    expect("list" in built && built.list.values.map(({ value }) => value)).not.toContain("Wenkbrauw");
+    expect("list" in built && built.list.values).toHaveLength(10);
+  });
+
+  it("skips a translation whose name lost its count", () => {
+    const built = buildTranslatedList(letterSource(), translation({ name: "Lichaamsdelen" }), undefined, rule);
+    expect(built).toEqual({ skip: '"Lichaamsdelen" lost its letter count' });
+  });
+
+  const localization = (values: string[], overrides: Partial<ListLocalization> = {}): ListLocalization => ({
+    language: "NL",
+    skip: false,
+    reason: "",
+    name: "Lichaamsdelen met 5 letters",
+    description: "",
+    values: values.map((value) => ({ value, blurb: `Over ${value}` })),
+    ...overrides,
+  });
+
+  it("keeps the answers that fit, once each, and names those that don't", () => {
+    const now = new Date("2026-11-29");
+    const built = buildLocalizedList(
+      letterSource(),
+      localization([
+        ...words,
+        "Wangen",
+        "Romp",
+        "Tanden",
+        "Knie",
+        "Heup",
+        "Polsen",
+        "Hoofd",
+        "Borst",
+        "Duim",
+        "Vinger",
+        "Tepel",
+        "Hals",
+        "Ogen",
+        "Oksel",
+        "Navel",
+        "Teen",
+        "Mond",
+      ]),
+      rule,
+      now,
+    );
+    if (!("list" in built)) throw new Error(built.skip);
+    expect(built.list.name).toBe("Lichaamsdelen met 5 letters");
+    expect(built.list.values.map(({ value }) => value)).toEqual([
+      "Hoofd",
+      "Benen",
+      "Tenen",
+      "Nagel",
+      "Kaken",
+      "Lever",
+      "Borst",
+      "Tepel",
+      "Oksel",
+      "Navel",
+    ]);
+    expect(built.dropped).toContain("Longen");
+    expect(built.dropped).toContain("Neus");
+    expect(built.list).toMatchObject({ language: "NL", starred: true, translationOf: rootId, categories: ["science"] });
+    expect(built.list.values[0]).toMatchObject({ blurb: "Over Hoofd", creator, modifyDate: now });
+  });
+
+  it("skips a language with fewer than 10 that fit, or that Claude skipped", () => {
+    expect(buildLocalizedList(letterSource(), localization(words), rule)).toMatchObject({
+      skip: "only 6 answers with the right number of letters",
+    });
+    expect(buildLocalizedList(letterSource(), localization([], { skip: true, reason: "too few" }), rule)).toEqual({
+      skip: "too few",
+    });
+  });
+
+  it("never keeps a link Claude made up", () => {
+    const many = ["Hoofd", "Benen", "Tenen", "Nagel", "Kaken", "Lever", "Borst", "Oksel", "Navel", "Tepel"];
+    const built = buildLocalizedList(
+      letterSource(),
+      localization(many, { values: many.map((value) => ({ value, blurb: "https://example.com/x.jpg" })) }),
+      rule,
+    );
+    expect("list" in built && built.list.values.every(({ blurb }) => blurb === "")).toBe(true);
+  });
+});
+
+describe("applyReview", () => {
+  const localization = (values: string[]): ListLocalization => ({
+    language: "NL",
+    skip: false,
+    reason: "",
+    name: "Landen met 5 letters",
+    description: "",
+    values: values.map((value) => ({ value, blurb: "" })),
+  });
+
+  it("takes out the wrong answers and adds the missing ones that aren't there yet", () => {
+    const {
+      localization: reviewed,
+      added,
+      removed,
+    } = applyReview(localization(["Chili", "Japan", "Siam"]), {
+      missing: [
+        { value: "Polen", blurb: "" },
+        { value: "chili", blurb: "" },
+        { value: "Polen", blurb: "" },
+        { value: " ", blurb: "" },
+      ],
+      wrong: [{ value: "siam", reason: "not a country now" }],
+    });
+    expect(reviewed.values.map(({ value }) => value)).toEqual(["Chili", "Japan", "Polen"]);
+    expect(added).toEqual(["Polen"]);
+    expect(removed).toEqual(["Siam"]);
+  });
+
+  it("never adds back an answer it took out", () => {
+    const { localization: reviewed } = applyReview(localization(["Chili"]), {
+      missing: [{ value: "Siam", blurb: "" }],
+      wrong: [{ value: "Siam", reason: "" }],
+    });
+    expect(reviewed.values.map(({ value }) => value)).toEqual(["Chili"]);
   });
 });

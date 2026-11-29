@@ -4,10 +4,10 @@ import { Types } from "mongoose";
 import { List } from "@models/index";
 import { ITranslationSkip } from "@models/tenthings/list";
 import { pipelineUpdateOptions, refreshScoreUpdate } from "@models/tenthings/listMetrics";
-import * as Claude from "@root/connections/claude";
 import { findDuplicate, invalidateListPool } from "@tenthings/lists";
 import { SupportedLanguage } from "@tenthings/languages";
-import { buildTranslatedList, EVERY_LANGUAGE, targetLanguages } from "@utils/list-translation";
+import { targetLanguages } from "@utils/list-translation";
+import { prepareTranslations } from "./prepare";
 
 export interface TranslationResult {
   name: string;
@@ -19,20 +19,24 @@ export interface TranslationResult {
   ignored?: string;
   /** The languages whose names were looked up on the web. */
   lookedUp?: string[];
+  /** Whether it was a letter list, written afresh in each language. */
+  localized?: boolean;
   cost: number;
 }
 
 const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** The admin's summary of one List's translation. */
-export const translationSummary = ({ name, created, skipped, cost, lookedUp }: TranslationResult) =>
+export const translationSummary = ({ name, created, skipped, cost, lookedUp, localized }: TranslationResult) =>
   [
     `🌐 <b>${escapeHtml(name)}</b> → ${created.length} ${created.length === 1 ? "language" : "languages"}` +
       (created.length ? `: ${created.map(({ language }) => language).join(", ")}` : ""),
     ...(skipped.length
       ? [`Skipped: ${skipped.map(({ language, reason }) => `${language} (${escapeHtml(reason)})`).join(", ")}`]
       : []),
-    `Cost: $${cost.toFixed(3)}` + (lookedUp?.length ? ` (names looked up: ${lookedUp.join(", ")})` : ""),
+    `Cost: $${cost.toFixed(3)}` +
+      (lookedUp?.length ? ` (names looked up: ${lookedUp.join(", ")})` : "") +
+      (localized ? " (letter list: new answers per language)" : ""),
   ].join("\n");
 
 /**
@@ -51,59 +55,32 @@ export const translateIntoBotLanguages = async (listId: Types.ObjectId | string)
   const targets = targetLanguages(root.language, existing, root.translationSkips);
   if (!targets.length) return { ...result, ignored: "nothing left to translate" };
 
-  const source: Claude.ListForTranslation = {
-    name: root.name,
-    description: root.description,
-    language: root.language,
-    categories: root.categories,
-    values: root.values.map(({ value, blurb }) => ({ value, blurb })),
-  };
   const remember = (skips: ITranslationSkip[]) =>
     skips.length ? List.updateOne({ _id: root._id }, { $push: { translationSkips: { $each: skips } } }) : null;
 
-  // The check is cheap and also says whether official names need looking up, so it runs every time. Whether the
-  // List can be translated at all is only taken the first time: one with translations or skips is past that.
-  const check = await Claude.checkTranslatable(source);
-  result.cost += check.cost;
-  if (!check.translatable && !existing.length && !root.translationSkips?.length) {
-    const reason = check.reason || "can't be translated";
-    await remember([{ language: EVERY_LANGUAGE, reason }]);
-    return { ...result, skipped: [{ language: "all", reason }] };
-  }
-  const { translations, cost, lookedUp } = await Claude.translateList(source, targets, { lookup: check.needsLookup });
-  result.cost += cost;
-  result.lookedUp = lookedUp;
-  const newSkips: ITranslationSkip[] = [];
-  for (const target of targets) {
+  const prepared = await prepareTranslations(root, targets, existing.length > 0);
+  result.cost = prepared.cost;
+  result.lookedUp = prepared.lookedUp;
+  result.localized = prepared.localized;
+  result.skipped.push(...prepared.skipped);
+  for (const { language: target, list } of prepared.built) {
     // Every bot language is a supported language.
     const language = target as unknown as SupportedLanguage;
-    const translation = translations.find((t) => t.language === language);
-    if (!translation) {
-      result.skipped.push({ language, reason: "not returned" });
-      continue;
-    }
-    const built = buildTranslatedList(root, translation);
-    if ("skip" in built) {
-      result.skipped.push({ language, reason: built.skip });
-      // Only Claude's own judgement is remembered; a translation that came back broken is tried again next time.
-      if (translation.skip) newSkips.push({ language, reason: built.skip });
-      continue;
-    }
     // Checked again right before writing, in case the List got this language meanwhile.
     if (await List.exists({ translationOf: root._id, language })) {
       result.skipped.push({ language, reason: "already translated" });
       continue;
     }
-    const duplicate = await findDuplicate(built.list.name, language);
+    const duplicate = await findDuplicate(list.name, language);
     if (duplicate) {
       result.skipped.push({ language, reason: `"${duplicate.name}" exists` });
       continue;
     }
-    const created = await List.create(built.list);
+    const created = await List.create(list);
     await List.updateOne({ _id: created._id }, refreshScoreUpdate, pipelineUpdateOptions);
-    result.created.push({ language, name: built.list.name });
+    result.created.push({ language, name: list.name });
   }
-  await remember(newSkips);
+  await remember(prepared.newSkips);
   if (result.created.length) invalidateListPool();
   return result;
 };
