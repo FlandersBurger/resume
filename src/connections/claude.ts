@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { describeLetterRule, LetterRule } from "@utils/letter-lists";
 import { DIFFICULTIES, FREQUENCIES, ListSuggestions } from "@utils/list-suggestions";
 
 const MODEL = "claude-haiku-5-5";
@@ -326,13 +327,15 @@ export const isLinkBlurb = (blurb = "") => blurb.substring(0, 4) === "http";
 
 const TRANSLATE_INTRO = `You translate lists for Ten Things, a multiplayer trivia game. Each round shows players a list's name (and its description), picks 10 of its answers at random, and players try to guess those 10 by typing them in a chat. Guesses are matched loosely (case, accents and punctuation are ignored, and close spellings count). After an answer is guessed, its blurb is shown: a short fun fact or bit of context.`;
 
-const UNTRANSLATABLE = `A list can't be translated when it only works in its own language: song lyrics or quotes, words or letters ("Words starting with …", anagrams, rhymes, words with a certain spelling), wordplay and puns, or a language's own grammar or vocabulary. Lists about a country, its people, its music or its shows are fine: their answers are names, which carry over.`;
+const UNTRANSLATABLE = `A list can't be translated when it only works in its own language: song lyrics or quotes, words or letters ("Words starting with …", anagrams, rhymes, words with a certain spelling), wordplay and puns, or a language's own grammar or vocabulary. Lists about a country, its people, its music or its shows are fine: their answers are names, which carry over. So is a list whose name only sets how many letters its answers have ("5-Letter Body Parts", "3-Letter Companies"), as long as its answers aren't about spelling too ("5-Letter Words ending in -ss" only works in its own language).`;
 
 const CHECK_SYSTEM = `${TRANSLATE_INTRO}
 
 Decide whether the list can be translated into other languages and still make a good round. ${UNTRANSLATABLE}
 
 Also say whether translating it needs official names to be looked up: answers that are names from a game, book, comic, show or other franchise (Minecraft enchantments, Pokémon moves, Harry Potter spells, a show's characters with localized names), whose translations come from its publisher and can't be worked out by translating the words. Film titles, countries, animals, foods and everyday things don't need a lookup.
+
+For a list whose name sets how many letters its answers have, also say whether it must be localized: its answers are ordinary words or local names that change between languages (body parts, animals, countries, capitals, chemical elements), so each language needs its own answers with that many letters instead of translations. Answers that are names written the same everywhere (brands, bands, acronyms, film titles) aren't localized: they're translated as they are.
 
 Call submit_check once.`;
 
@@ -357,13 +360,18 @@ const checkTool: Anthropic.Beta.BetaTool = {
   input_schema: {
     type: "object",
     additionalProperties: false,
-    required: ["translatable", "reason", "needsLookup"],
+    required: ["translatable", "reason", "needsLookup", "localize"],
     properties: {
       translatable: { type: "boolean", description: "Whether the list works in other languages." },
       reason: stringField("Why not, in at most 10 words, or an empty string."),
       needsLookup: {
         type: "boolean",
         description: "Whether its answers are official franchise names that must be looked up to translate.",
+      },
+      localize: {
+        type: "boolean",
+        description:
+          "For a list whose name sets a letter count: whether each language needs its own answers with that many letters. False for any other list.",
       },
     },
   },
@@ -436,8 +444,8 @@ const describeForTranslation = (list: ListForTranslation) =>
 
 /**
  * Runs one request that must end in a call to `tool`, and returns its input with what it cost. With `lookup`,
- * it runs on Claude Sonnet 5.5 with web search (and resumes the turns a search pauses), falling back to another
- * model if Claude Sonnet 5.5 declines.
+ * it runs on Claude Sonnet 5.5, with web search unless `search` is false (and resumes the turns a search pauses),
+ * falling back to another model if Claude Sonnet 5.5 declines.
  */
 const callTool = async <T>(
   system: string,
@@ -446,6 +454,7 @@ const callTool = async <T>(
   label: string,
   maxTokens: number,
   lookup = false,
+  search = lookup,
 ): Promise<{ input: T; cost: number }> => {
   client ??= new Anthropic();
   const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: "user", content }];
@@ -459,7 +468,7 @@ const callTool = async <T>(
         max_tokens: maxTokens,
         output_config: { effort: lookup ? "medium" : "low" },
         system,
-        tools: lookup ? [{ type: "web_search_20260209", name: "web_search", max_uses: LOOKUP_SEARCHES }, tool] : [tool],
+        tools: search ? [{ type: "web_search_20260209", name: "web_search", max_uses: LOOKUP_SEARCHES }, tool] : [tool],
         messages,
         ...(lookup && { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }),
       })
@@ -468,7 +477,7 @@ const callTool = async <T>(
     const { input_tokens, cache_read_input_tokens, output_tokens, server_tool_use } = response.usage;
     console.info(
       `${label} turn ${turn}: input ${input_tokens}, cache read ${cache_read_input_tokens ?? 0}, output ${output_tokens}` +
-        (lookup ? `, searches ${server_tool_use?.web_search_requests ?? 0}` : ""),
+        (search ? `, searches ${server_tool_use?.web_search_requests ?? 0}` : ""),
     );
     if (response.stop_reason === "refusal") throw new Error(`Claude declined: ${label}`);
     if (response.stop_reason === "max_tokens") throw new Error(`Claude's answer was cut off: ${label}`);
@@ -486,11 +495,17 @@ const callTool = async <T>(
   throw new Error(`Claude didn't return any results: ${label}`);
 };
 
+export interface TranslatableCheck {
+  translatable: boolean;
+  reason: string;
+  needsLookup: boolean;
+  /** Whether a letter-count list needs its own answers in each language (see localizeList). */
+  localize: boolean;
+}
+
 /** Asks Claude whether a list works in other languages at all, before paying to translate it. */
-export const checkTranslatable = async (
-  list: ListForTranslation,
-): Promise<{ translatable: boolean; reason: string; needsLookup: boolean; cost: number }> => {
-  const { input, cost } = await callTool<{ translatable: boolean; reason: string; needsLookup: boolean }>(
+export const checkTranslatable = async (list: ListForTranslation): Promise<TranslatableCheck & { cost: number }> => {
+  const { input, cost } = await callTool<TranslatableCheck>(
     CHECK_SYSTEM,
     checkTool,
     [{ type: "text", text: describeForTranslation(list) }],
@@ -560,4 +575,208 @@ const translateBatch = async (
     translations.push(...result.input.translations.filter(({ language }) => chunk.includes(language)));
   }
   return { translations, cost };
+};
+
+// ── Localizing letter-count lists ──────────────────────────────────────────────────────────────
+
+export interface LocalizedValue {
+  value: string;
+  blurb: string;
+}
+
+export interface ListLocalization {
+  language: string;
+  skip: boolean;
+  reason: string;
+  name: string;
+  description: string;
+  values: LocalizedValue[];
+}
+
+/** Fewer languages per request than translating: a closed set is listed in full, which makes a long answer. */
+const LOCALIZE_LANGUAGES_PER_CALL = 2;
+
+const localizeSystem = (rule: LetterRule) => `${TRANSLATE_INTRO}
+
+This list's name sets how many letters its answers have, so it can't be translated answer by answer: in another language the same things are spelled differently. Instead, write the list afresh in each language asked for, with answers in that language that fit the same rule: every answer has ${describeLetterRule(rule)}. Letters are counted the way players see them: spaces, hyphens, apostrophes, dots and digits don't count, and an accented letter (é, ü, ñ, ё) counts as one. Every answer is counted afterwards and any that doesn't fit is dropped, so count each one letter by letter before you give it.
+
+- answers: the things of the list's topic, as players in that language would type them: the usual local name (the common short name of a country, not its official long one, the everyday word for a body part or animal, not a scientific or regional one). Give each thing once, under one name. The English answers show what the topic covers and how loosely it's read; they aren't a list to translate.
+  - When the topic is a closed set (countries, capitals, chemical elements, states, planets), list every one that fits in that language, none left out: a player who types a correct answer and is told it's wrong spoils the round.
+  - When it's open (body parts, animals, birds, foods), give only ones a typical adult in that language knows without any interest in the topic (for birds: sparrow, owl and swan, not rook, curlew or grebe; for body parts: elbow, not tibia): every answer may be one of the 10 picked, and nobody guesses a word they've never heard. Don't match the English list's length or its rarer answers: 12 well-known answers make a better round than 25 with obscure ones.
+- blurbs: give each answer a blurb in that language matching the style and length of the English blurbs, or an empty string for every answer when the English list has none or only picture or video links. Never make up a URL.
+- name: the list's name in that language in the house style, keeping the count as digits ("5-Letter Body Parts" in Dutch is "Lichaamsdelen met 5 letters"). The English naming style, which other languages follow in spirit: ${NAMING_STYLE}
+- description: translate it, or return an empty string when there is none. It must never name or give away an answer.
+- skip: set it, with a short reason, for a language where fewer than 10 things of the topic fit the rule, or where the topic doesn't make sense.
+
+Call submit_localization once, with one entry per language asked for.`;
+
+const localizationTool = (languages: string[]): Anthropic.Beta.BetaTool => ({
+  name: "submit_localization",
+  description: "Hand back the list in each language. Call this exactly once, when you are done.",
+  strict: true,
+  input_schema: {
+    type: "object",
+    additionalProperties: false,
+    required: ["localizations"],
+    properties: {
+      localizations: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["language", "skip", "reason", "name", "description", "values"],
+          properties: {
+            language: { type: "string", enum: languages },
+            skip: { type: "boolean", description: "True when fewer than 10 answers fit in this language." },
+            reason: stringField("Why it's skipped, in at most 10 words, or an empty string."),
+            name: stringField("The list name in that language, or an empty string when skipped."),
+            description: stringField("The translated description, or an empty string."),
+            values: {
+              type: "array",
+              description: "The answers in that language, or an empty array when skipped.",
+              items: {
+                type: "object",
+                additionalProperties: false,
+                required: ["value", "blurb"],
+                properties: {
+                  value: stringField("The answer, in that language."),
+                  blurb: stringField("Its blurb, or an empty string."),
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+});
+
+/**
+ * Writes a letter-count list afresh in each of `languages`, with answers in that language that fit `rule`.
+ * Claude Sonnet 5.5 does it, without web search: listing every country or element with so many letters takes a
+ * stronger model than Haiku, but nothing it has to look up. Nothing is saved: buildLocalizedList counts each
+ * answer's letters before anything is written.
+ */
+export const localizeList = async (
+  list: ListForTranslation,
+  languages: string[],
+  rule: LetterRule,
+): Promise<{ localizations: ListLocalization[]; cost: number }> => {
+  const localizations: ListLocalization[] = [];
+  let cost = 0;
+  const tool = localizationTool(languages);
+  const listBlock: Anthropic.Beta.BetaTextBlockParam = {
+    type: "text",
+    text: describeForTranslation(list),
+    cache_control: { type: "ephemeral" },
+  };
+  for (let i = 0; i < languages.length; i += LOCALIZE_LANGUAGES_PER_CALL) {
+    const chunk = languages.slice(i, i + LOCALIZE_LANGUAGES_PER_CALL);
+    const result = await callTool<{ localizations: ListLocalization[] }>(
+      localizeSystem(rule),
+      tool,
+      [listBlock, { type: "text", text: `Write it in: ${chunk.join(", ")}` }],
+      `Localize "${list.name}" into ${chunk.join(", ")}`,
+      32000,
+      true,
+      false,
+    );
+    cost += result.cost;
+    localizations.push(...result.input.localizations.filter(({ language }) => chunk.includes(language)));
+  }
+  return { localizations, cost };
+};
+
+export interface LocalizationReview {
+  /** Things of the topic that fit the rule but weren't listed. */
+  missing: LocalizedValue[];
+  /** Answers to take out, and why. */
+  wrong: { value: string; reason: string }[];
+}
+
+const reviewSystem = (rule: LetterRule) => `${TRANSLATE_INTRO}
+
+A list whose name sets how many letters its answers have was written afresh in another language: every answer has ${describeLetterRule(rule)}, counted the way players see them (spaces, hyphens, apostrophes, dots and digits don't count, an accented letter counts as one). You get the English original, to show what the topic covers, and the list in the other language. Check that list:
+- missing: the things of the topic, written as players in that language would type them, that have ${describeLetterRule(rule)} but aren't in the list. When the topic is a closed set (countries, capitals, chemical elements, states), go through the whole set one by one: a player who types a correct answer and is told it's wrong spoils the round. When it's open (body parts, animals, birds, foods), only add ones a typical adult knows without any interest in the topic (sparrow, not rook or curlew): leave it empty rather than add rare ones. Give each a blurb in the style of the list's blurbs, or an empty string when the list has none.
+- wrong: answers that aren't of the topic, that players in that language wouldn't use for it (a foreign, scientific or made-up word), that a typical adult in that language wouldn't know when the topic is open (rook, curlew, grebe or siskin among birds; tibia among body parts), even when it's correct, or that name the same thing as another answer (keep the more common name). Never take an answer out for its letter count: every answer is counted afterwards.
+Leave both empty when the list is right.
+
+Call submit_review once.`;
+
+const reviewTool: Anthropic.Beta.BetaTool = {
+  name: "submit_review",
+  description: "Hand back what the list is missing and what's wrong in it. Call this exactly once.",
+  strict: true,
+  input_schema: {
+    type: "object",
+    additionalProperties: false,
+    required: ["missing", "wrong"],
+    properties: {
+      missing: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["value", "blurb"],
+          properties: {
+            value: stringField("The answer to add."),
+            blurb: stringField("Its blurb, or an empty string."),
+          },
+        },
+      },
+      wrong: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["value", "reason"],
+          properties: {
+            value: stringField("The answer to take out, exactly as it's written in the list."),
+            reason: stringField("Why, in at most 10 words."),
+          },
+        },
+      },
+    },
+  },
+};
+
+/**
+ * Has Claude Sonnet 5.5 check one language of a localized letter list for what it's missing (a closed set must be
+ * complete) and what doesn't belong. The English original goes first and is cached, so each language after the
+ * first re-reads it.
+ */
+export const reviewLocalization = async (
+  list: ListForTranslation,
+  localization: ListLocalization,
+  rule: LetterRule,
+  misfits: string[] = [],
+): Promise<LocalizationReview & { cost: number }> => {
+  const { input, cost } = await callTool<LocalizationReview>(
+    reviewSystem(rule),
+    reviewTool,
+    [
+      { type: "text", text: describeForTranslation(list), cache_control: { type: "ephemeral" } },
+      {
+        type: "text",
+        text: [
+          `The list in ${localization.language}: ${localization.name}`,
+          JSON.stringify(
+            localization.values.map(({ value, blurb }) => ({ value, blurb })),
+            null,
+            1,
+          ),
+          ...(misfits.length
+            ? [
+                `Already taken out for not having ${describeLetterRule(rule)}, so never add them back: ${misfits.join(", ")}`,
+              ]
+            : []),
+        ].join("\n"),
+      },
+    ],
+    `Review "${list.name}" in ${localization.language}`,
+    16000,
+    true,
+    false,
+  );
+  return { ...input, cost };
 };
