@@ -1,7 +1,8 @@
 // Stars the letter-count lists ("5-Letter Body Parts", "3-Letter Companies") and has them put into the other bot
 // languages: written afresh per language when the answers change (body parts, countries), translated when they're
 // names that stay the same (companies, bands). Ten of them were starred already but marked "can't be translated"
-// (a "*" translationSkip) before letter lists were handled; that mark is cleared.
+// (a "*" translationSkip) before letter lists were handled; that mark is cleared. The 14 lists added on 2026-11-29
+// are new English letter lists written for this run.
 //
 // The writing is done by the server's translation queue worker, so --apply only works once the server runs the
 // code that localizes letter lists. This script previews, stars, queues and reports. It imports no models:
@@ -53,6 +54,21 @@ const LISTS = [
   "8-Letter Elements",
   "9-Letter Elements",
   "10+ Letter Elements",
+  // Added 2026-11-29 for this run.
+  "8-Letter Body Parts",
+  "5-Letter Animals",
+  "6-Letter Animals",
+  "8-Letter Animals",
+  "5-Letter Birds",
+  "6-Letter Birds",
+  "6-Letter Country Capitals",
+  "6-Letter Fruits",
+  "6-Letter Vegetables",
+  "7-Letter Vegetables",
+  "6-Letter Sports",
+  "7-Letter Sports",
+  "5-Letter Colours",
+  "5-Letter Musical Instruments",
   // Names that stay the same: translated.
   "3-Letter Companies",
   "3-Letter Bands and Musicians",
