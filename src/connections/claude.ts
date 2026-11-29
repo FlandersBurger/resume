@@ -606,7 +606,7 @@ This list's name sets how many letters its answers have, so it can't be translat
 - blurbs: give each answer a blurb in that language matching the style and length of the English blurbs, or an empty string for every answer when the English list has none or only picture or video links. Never make up a URL.
 - name: the list's name in that language in the house style, keeping the count as digits ("5-Letter Body Parts" in Dutch is "Lichaamsdelen met 5 letters"). The English naming style, which other languages follow in spirit: ${NAMING_STYLE}
 - description: translate it, or return an empty string when there is none. It must never name or give away an answer.
-- skip: set it, with a short reason, for a language where fewer than 10 things of the topic fit the rule, or where the topic doesn't make sense.
+- skip: set it, with a short reason, for a language where fewer than 10 things of the topic fit the rule, where the topic doesn't make sense, or where players mostly don't use that language's own words for the topic but type another language's (Filipino players usually type English names for countries and chemical elements, not Hapon or Tsina): a list of words players don't use can't be guessed.
 
 Call submit_localization once, with one entry per language asked for.`;
 
