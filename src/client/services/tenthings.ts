@@ -1,5 +1,5 @@
 import http from "./http";
-import type { ListSuggestions } from "@utils/list-suggestions";
+import type { ListSuggestions, SuggestionCheck } from "@utils/list-suggestions";
 
 export interface TenThingsList {
   _id: string;
@@ -464,4 +464,41 @@ export async function vetList(list: TenThingsList, instruction?: string) {
     isNew ? { list, instruction } : { instruction },
   );
   return data;
+}
+
+/** A list that was due for a refresh, vetted by Claude and waiting for an admin. */
+export interface ListReview {
+  _id: string;
+  /** Why it came up, e.g. "Changes yearly" or "Oscars". */
+  reason: string;
+  list: TenThingsList;
+  suggestions: ListSuggestions;
+  /** Both only for a list in a language the owner doesn't read. */
+  english?: { name: string; description: string };
+  checks?: SuggestionCheck[];
+  /** Why there's no second opinion. */
+  error?: string;
+  cost: number;
+  date: string;
+}
+
+export async function getReviews() {
+  const { data } = await http.get<{ reviews: ListReview[]; due: number }>("/api/tenthings/reviews");
+  return data;
+}
+
+/** Has Claude vet the next list that's due. */
+export async function vetNextReview() {
+  const { data } = await http.post<ListReview>("/api/tenthings/reviews/next");
+  return data;
+}
+
+export async function vetReviewAgain(id: string, instruction?: string) {
+  const { data } = await http.post<ListReview>(`/api/tenthings/reviews/${id}/vet`, { instruction });
+  return data;
+}
+
+/** Closes a review, once what was picked has been saved to the list. */
+export async function closeReview(id: string, status: "applied" | "dismissed") {
+  await http.put(`/api/tenthings/reviews/${id}`, { status });
 }

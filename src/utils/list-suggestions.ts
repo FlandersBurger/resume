@@ -101,6 +101,9 @@ export const reconcileSuggestions = (
   list: VettedList,
   validCategories: string[],
 ): ListSuggestions => {
+  // Answers are shown to Claude as "answer | blurb", and it sometimes copies that into a new answer.
+  const usesBars = list.values.some(({ value }) => value.includes("|"));
+  const answerOnly = (text: string) => (usesBars ? text : text.split(" | ")[0]).trim();
   const byKey = new Map(list.values.map((v) => [removeAllButLetters(v.value), v]));
   const seen = new Set(byKey.keys());
   const touched = new Set<string>();
@@ -114,12 +117,14 @@ export const reconcileSuggestions = (
     });
 
   const remove = pointAtExisting(suggestions.remove);
-  const fix = pointAtExisting(suggestions.fix).filter(({ value, to }) => {
-    const target = removeAllButLetters(to);
-    if (!to.trim() || to === value) return false;
-    // Renaming onto a different existing answer would duplicate it.
-    return target === removeAllButLetters(value) || !seen.has(target);
-  });
+  const fix = pointAtExisting(suggestions.fix)
+    .map((item) => ({ ...item, to: answerOnly(item.to) }))
+    .filter(({ value, to }) => {
+      const target = removeAllButLetters(to);
+      if (!to.trim() || to === value) return false;
+      // Renaming onto a different existing answer would duplicate it.
+      return target === removeAllButLetters(value) || !seen.has(target);
+    });
   fix.forEach(({ to }) => seen.add(removeAllButLetters(to)));
 
   const removed = new Set(remove.map(({ value }) => value));
@@ -129,12 +134,14 @@ export const reconcileSuggestions = (
     return [{ ...item, value: existing.value }];
   });
 
-  const add = (suggestions.add ?? []).filter(({ value }) => {
-    const key = removeAllButLetters(value);
-    if (!key || seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+  const add = (suggestions.add ?? [])
+    .map((item) => ({ ...item, value: answerOnly(item.value) }))
+    .filter(({ value }) => {
+      const key = removeAllButLetters(value);
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
 
   const valid = new Set(validCategories);
   const categories = suggestions.categories?.to.filter((c) => valid.has(c));
@@ -198,5 +205,81 @@ export const applySuggestions = <V extends { value: string; blurb?: string }, L 
     ...(picked.categories ? { categories: picked.categories.to } : {}),
     ...(picked.difficulty ? { difficulty: picked.difficulty.to } : {}),
     ...(picked.frequency ? { frequency: picked.frequency.to } : {}),
+  };
+};
+
+export type ItemKind = "add" | "remove" | "fix" | "blurbs";
+export type SettingKind = "name" | "description" | "source" | "categories" | "difficulty" | "frequency";
+
+const SETTING_KINDS: SettingKind[] = ["name", "description", "source", "categories", "difficulty", "frequency"];
+
+/** Names one suggestion of a vet: an answer's by its kind and value, a setting's by its kind. */
+export const suggestionKey = (kind: ItemKind | SettingKind, value?: string): string =>
+  value === undefined ? kind : `${kind}:${value}`;
+
+/** A second opinion on one suggestion, for an editor who doesn't read the list's language. */
+export interface SuggestionCheck {
+  /** The suggestion's suggestionKey. */
+  key: string;
+  /** What the suggestion says, in English. */
+  english: string;
+  verdict: "agree" | "unsure" | "disagree";
+  reason: string;
+}
+
+/** The suggestions that take knowing the list's language to judge, each put in words. */
+export const checkableSuggestions = (s: ListSuggestions): { key: string; text: string }[] => {
+  const why = ({ reason, source = "" }: { reason: string; source?: string }) =>
+    (reason ? ` Why: ${reason}` : "") + (source ? ` Source: ${source}` : "");
+  return [
+    // Categories, difficulty and frequency read the same whatever the list's language.
+    ...(["name", "description", "source"] as const).flatMap((kind) => {
+      const setting = s[kind];
+      return setting ? [{ key: suggestionKey(kind), text: `Set the ${kind} to: ${setting.to}${why(setting)}` }] : [];
+    }),
+    ...s.add.map((item) => ({
+      key: suggestionKey("add", item.value),
+      text: `Add the answer: ${item.value}.${item.blurb ? ` Blurb: ${item.blurb}` : ""}${why(item)}`,
+    })),
+    ...s.remove.map((item) => ({
+      key: suggestionKey("remove", item.value),
+      text: `Remove the answer: ${item.value}.${why(item)}`,
+    })),
+    ...s.fix.map((item) => ({
+      key: suggestionKey("fix", item.value),
+      text: `Rename the answer: ${item.value} to ${item.to}.${why(item)}`,
+    })),
+    ...s.blurbs.map((item) => ({
+      key: suggestionKey("blurbs", item.value),
+      text: `Give the answer ${item.value} the blurb: ${item.blurb}`,
+    })),
+  ];
+};
+
+/**
+ * The suggestions that start ticked: everything but removals, which never happen unless picked. For an editor who
+ * doesn't read the list's language (`checks` given), what takes the language also needs a second opinion that agrees.
+ */
+export const defaultPicks = (s: ListSuggestions, checks?: SuggestionCheck[]): Set<string> => {
+  const agreed = new Set(checks?.filter(({ verdict }) => verdict === "agree").map(({ key }) => key));
+  const checkable = new Set(checks ? checkableSuggestions(s).map(({ key }) => key) : []);
+  return new Set(
+    [
+      ...SETTING_KINDS.filter((kind) => s[kind]).map((kind) => suggestionKey(kind)),
+      ...(["add", "fix", "blurbs"] as const).flatMap((kind) => s[kind].map(({ value }) => suggestionKey(kind, value))),
+    ].filter((key) => !checkable.has(key) || agreed.has(key)),
+  );
+};
+
+/** The ticked suggestions, ready for applySuggestions. */
+export const pickSuggestions = (s: ListSuggestions, picked: Set<string>): PickedSuggestions => {
+  const items = <T extends Suggestion>(kind: ItemKind, all: T[]) =>
+    all.filter(({ value }) => picked.has(suggestionKey(kind, value)));
+  return {
+    add: items("add", s.add),
+    remove: items("remove", s.remove),
+    fix: items("fix", s.fix),
+    blurbs: items("blurbs", s.blurbs),
+    ...Object.fromEntries(SETTING_KINDS.filter((kind) => picked.has(kind) && s[kind]).map((kind) => [kind, s[kind]])),
   };
 };

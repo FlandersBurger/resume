@@ -4,7 +4,7 @@ jest.mock("@anthropic-ai/sdk", () => ({
   default: jest.fn().mockImplementation(() => ({ beta: { messages: { stream } } })),
 }));
 
-import { checkTranslatable, costOf, needsSearch, translateList, vetList } from "@root/connections/claude";
+import { checkTranslatable, checkVet, costOf, needsSearch, translateList, vetList } from "@root/connections/claude";
 
 const list = {
   name: "Dragon Prince characters",
@@ -270,5 +270,39 @@ describe("translating", () => {
   it("throws on a refusal", async () => {
     stream.mockReturnValueOnce(reply({ stop_reason: "refusal", content: [] }));
     await expect(translateList(toTranslate, ["NL"])).rejects.toThrow("declined");
+  });
+});
+
+describe("checkVet", () => {
+  const checks = (...items: object[]) =>
+    reply({
+      stop_reason: "tool_use",
+      content: [
+        { type: "tool_use", id: "t1", name: "submit_checks", input: { name: "Soups", description: "", checks: items } },
+      ],
+    });
+  const suggestions = [
+    { key: "add:Soto", text: "Add the answer: Soto." },
+    { key: "blurbs:Rawon", text: "Give the answer Rawon the blurb: Hitam" },
+  ];
+
+  it("matches each verdict to its suggestion, ignoring ids that aren't one", async () => {
+    const check = { english: "A soup", verdict: "agree", reason: "known" };
+    stream.mockReturnValueOnce(checks({ id: 1, ...check }, { id: 9, ...check }));
+    const result = await checkVet({ ...list, language: "ID" }, suggestions);
+    expect(result.english).toEqual({ name: "Soups", description: "" });
+    expect(result.checks).toEqual([{ key: "blurbs:Rawon", ...check }]);
+    expect(result.cost).toBeGreaterThan(0);
+  });
+
+  it("searches only when answers that can go out of date come or go", async () => {
+    stream.mockImplementation(() => checks());
+    const searched = async (frequency: number, items: typeof suggestions) => {
+      await checkVet({ ...list, frequency }, items);
+      return stream.mock.lastCall[0].tools.length > 1;
+    };
+    expect(await searched(0, suggestions)).toBe(true);
+    expect(await searched(0, suggestions.slice(1))).toBe(false);
+    expect(await searched(3, suggestions)).toBe(false);
   });
 });

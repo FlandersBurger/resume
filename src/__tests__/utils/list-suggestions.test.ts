@@ -43,6 +43,15 @@ const reconcile = (suggestions: Partial<ListSuggestions>) =>
   reconcileSuggestions({ ...none, ...suggestions }, list, valid);
 
 describe("reconcileSuggestions", () => {
+  it("takes out a blurb Claude ran into an answer, and what that makes a repeat", () => {
+    const { add, fix } = reconcile({
+      add: [b("Aaravos | Elf", "Startouch elf"), b("Rayla | Elf", "")],
+      fix: [f("Ezaran", "Ezran | Prince")],
+    });
+    expect(add).toEqual([b("Aaravos", "Startouch elf")]);
+    expect(fix).toEqual([f("Ezaran", "Ezran")]);
+  });
+
   it("drops additions already on the list or repeated, keeping their blurbs", () => {
     const { add } = reconcile({ add: [b("rayla!", ""), b("Aaravos", "Startouch elf"), b("aaravos", ""), b("", "")] });
     expect(add).toEqual([b("Aaravos", "Startouch elf")]);

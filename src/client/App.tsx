@@ -40,6 +40,7 @@ const TenThingsGame = lazy(() => import("./pages/TenThingsGame"));
 const TenThingsPlay = lazy(() => import("./pages/TenThingsPlay"));
 const TenThingsAdmin = lazy(() => import("./pages/TenThingsAdmin"));
 const TenThingsSass = lazy(() => import("./pages/TenThingsSass"));
+const TenThingsReview = lazy(() => import("./pages/TenThingsReview"));
 const TenThingsMinigames = lazy(() => import("./pages/TenThingsMinigames"));
 const TenThingsStats = lazy(() => import("./pages/TenThingsStats"));
 const QuizGoogle = lazy(() => import("./pages/quizzes/QuizGoogle"));
@@ -345,6 +346,7 @@ export default function App() {
               <Route element={<RequireAdmin />}>
                 <Route path="/tenthings-admin" element={<TenThingsAdmin />} />
                 <Route path="/tenthings-sass" element={<TenThingsSass />} />
+                <Route path="/tenthings-review" element={<TenThingsReview />} />
                 <Route path="/tenthings-minigames" element={<TenThingsMinigames />} />
               </Route>
             </Route>

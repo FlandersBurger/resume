@@ -9,9 +9,8 @@ import YouTube from "@root/connections/youtube";
 import Wikipedia from "@root/connections/wikipedia";
 import * as Claude from "@root/connections/claude";
 import { checkLink } from "@root/connections/link-check";
-import { readSource } from "@root/connections/source-page";
-import categories from "@tenthings/categories";
-import { reconcileSuggestions } from "@utils/list-suggestions";
+import { canUseClaude } from "@api/tenthings/claude-access";
+import { runVet } from "@tenthings/vetting";
 import { normalizeListName, standardizeTerms } from "@utils/list-names";
 import { SupportedLanguage } from "@tenthings/languages";
 import MediaWiki from "@root/connections/mediawiki";
@@ -233,35 +232,15 @@ tenthingsListsRoute.get("/:id", async (req: Request<{ id: string }>, res: Respon
   return res.json(list);
 });
 
-/** Claude reviews are billed to the site owner's API key, so only the owner (CLAUDE_OWNER_ID) can run them. */
-const canUseClaude = (res: Response) =>
-  Claude.isConfigured() &&
-  !!process.env.CLAUDE_OWNER_ID &&
-  res.locals.isAuthorized &&
-  String(res.locals.user?._id) === process.env.CLAUDE_OWNER_ID;
-
 tenthingsListsRoute.get("/claude/status", (_req: Request, res: Response) => {
   res.json({ enabled: canUseClaude(res) });
 });
 
 /** Vets a list and answers with suggestions reconciled against it. Nothing is saved. */
 const sendVet = async (res: Response, vetted: Claude.ListForVet, instruction: unknown) => {
-  const validCategories = Object.entries(categories).flatMap(([category, subcategories]) => [
-    category,
-    ...subcategories.map((subcategory) => `${category}.${subcategory}`),
-  ]);
   try {
-    // The page is read here, never taken from the request; a page that can't be read is simply left out.
-    const sourceText = vetted.source ? await readSource(vetted.source) : undefined;
-    const { suggestions, cost } = await Claude.vetList(
-      { ...vetted, sourceText },
-      validCategories,
-      String(instruction ?? "").trim(),
-    );
-    const reconciled = reconcileSuggestions(suggestions, vetted, validCategories);
-    // Claude only suggests links it found, but a page can still be gone or blocked from the server.
-    if (reconciled.source && !(await checkLink(reconciled.source.to)).ok) reconciled.source = null;
-    res.json({ suggestions: reconciled, cost });
+    const { suggestions, cost } = await runVet(vetted, String(instruction ?? ""));
+    res.json({ suggestions, cost });
   } catch (error) {
     console.error(error);
     res.status(502).json({ error: error instanceof Error ? error.message : "Claude couldn't vet this list." });
