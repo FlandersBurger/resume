@@ -58,6 +58,7 @@ export default function TenThingsLayout() {
         {currentUser && <NavLink to="/tenthings-stats">Stats</NavLink>}
         {isAdmin && (
           <AdminTabs>
+            <NavLink to="/tenthings-review">Review</NavLink>
             <NavLink to="/tenthings-admin">Admin</NavLink>
             <NavLink to="/tenthings-sass">Sass</NavLink>
             <NavLink to="/tenthings-minigames">Minigames</NavLink>
