@@ -20,7 +20,9 @@ import { getFrequencyMessage } from "./messages";
 import { listUpdateMessage } from "./listUpdates";
 import { capitalize } from "@utils/string-helpers";
 import {
+  DISLIKED_MIN_VOTES,
   getSkipRateBounds,
+  isDisliked,
   listMetricsFields,
   playedRounds,
   roundTally,
@@ -510,6 +512,16 @@ const getVoteTallies = (ids: Types.ObjectId[]) =>
     },
   ]);
 
+// Lists the community clearly dislikes, however often they're played to the end: people finish
+// Lists they don't enjoy. Starred Lists are curated by hand, so Votes alone don't demote them.
+const getDislikedListIds = async () => {
+  const tallies = await List.aggregate<{ _id: Types.ObjectId; upvotes: number; downvotes: number }>([
+    { $match: { starred: { $ne: true }, [`votes.${DISLIKED_MIN_VOTES - 1}`]: { $exists: true } } },
+    { $project: { upvotes: listMetricsFields.upvotes, downvotes: listMetricsFields.downvotes } },
+  ]);
+  return tallies.filter(isDisliked).map((list) => list._id);
+};
+
 const MIN_GLOBAL_ROUNDS = 10;
 
 // Lists with enough played Rounds across all Games whose skip-rate bounds pass `passes`.
@@ -532,9 +544,10 @@ const updateLowQualityLists = async () => {
   // with community sentiment. Lists without enough votes to judge sentiment are flagged on
   // skip rate alone.
   const candidates = await getVoteTallies(skipCandidates.map((r) => r._id));
-  const lowQualityIds = candidates
+  const skippedIds = candidates
     .filter(({ votes, likeRatio }) => votes < MIN_VOTES_FOR_LIKE_CHECK || likeRatio < MAX_LIKE_RATIO)
     .map((list) => list._id);
+  const lowQualityIds = [...skippedIds, ...(await getDislikedListIds())];
   const [flagged, unflagged] = await Promise.all([
     List.updateMany({ _id: { $in: lowQualityIds } }, { $set: { lowQuality: true } }),
     List.updateMany({ _id: { $nin: lowQualityIds }, lowQuality: true }, { $set: { lowQuality: false } }),
@@ -546,7 +559,7 @@ const MAX_HIGH_QUALITY_SKIP_RATE = 0.3;
 const MIN_HIGH_QUALITY_LIKE_RATIO = 0.7;
 const MIN_VOTES_FOR_HIGH_QUALITY = 5;
 
-// Mirrors updateLowQualityLists, inverted: feeds the new-game quality ramp in selectList.
+// Mirrors the skip-rate rule of updateLowQualityLists, inverted: feeds the new-game quality ramp in selectList.
 // Unlike lowQuality (which falls back to skip-rate-alone when votes are sparse), a positive
 // "high quality" claim is riskier to get wrong, so it always requires corroborating votes —
 // no votes means no flag, regardless of how low the skip rate is.
