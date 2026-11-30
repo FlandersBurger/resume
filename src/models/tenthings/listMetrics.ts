@@ -131,20 +131,34 @@ export const roundTally = (groupBy: unknown) => ({
 
 export type RoundTally<Id = unknown> = { _id: Id; completed: number; skipped: number; total: number };
 
-/** How sure a skip-rate bound is: z = 1 is about 84% one-sided. */
-const SKIP_RATE_BOUND_Z = 1;
+/** How sure a rate bound is: z = 1 is about 84% one-sided. */
+const RATE_BOUND_Z = 1;
 
 /**
- * The range a List's true skip rate plausibly lies in, given `skipped` out of `total` played
- * Rounds (Wilson score interval). Judge quality on these, not the raw rate: on a few Rounds the
- * raw rate is mostly luck, and the range is wide enough to say so.
+ * The range a true rate plausibly lies in, given `count` out of `total` (Wilson score interval).
+ * Judge quality on these, not the raw rate: on a small sample the raw rate is mostly luck, and
+ * the range is wide enough to say so.
  */
-export const getSkipRateBounds = ({ skipped, total }: { skipped: number; total: number }) => {
+const getRateBounds = (count: number, total: number) => {
   if (total <= 0) return { lower: 0, upper: 1 };
-  const z = SKIP_RATE_BOUND_Z;
-  const rate = skipped / total;
+  const z = RATE_BOUND_Z;
+  const rate = count / total;
   const denominator = 1 + (z * z) / total;
   const centre = rate + (z * z) / (2 * total);
   const margin = z * Math.sqrt((rate * (1 - rate)) / total + (z * z) / (4 * total * total));
   return { lower: (centre - margin) / denominator, upper: (centre + margin) / denominator };
+};
+
+/** The range a List's true skip rate plausibly lies in, given `skipped` out of `total` played Rounds. */
+export const getSkipRateBounds = ({ skipped, total }: { skipped: number; total: number }) =>
+  getRateBounds(skipped, total);
+
+/** A List needs this many Votes before they can mark it disliked on their own. */
+export const DISLIKED_MIN_VOTES = 20;
+const DISLIKED_MAX_LIKE_RATIO = 0.3;
+
+/** Enough Votes, and even the generous end of the plausible like ratio is poor. */
+export const isDisliked = ({ upvotes, downvotes }: Pick<ListMetrics, "upvotes" | "downvotes">) => {
+  const votes = upvotes + downvotes;
+  return votes >= DISLIKED_MIN_VOTES && getRateBounds(upvotes, votes).upper < DISLIKED_MAX_LIKE_RATIO;
 };

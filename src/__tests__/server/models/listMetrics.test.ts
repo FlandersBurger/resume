@@ -4,6 +4,7 @@ import {
   getListMetrics,
   getListScore,
   getSkipRateBounds,
+  isDisliked,
   listMetricsFields,
   pipelineUpdateOptions,
   playedRounds,
@@ -161,5 +162,26 @@ describe("getSkipRateBounds", () => {
 
   test("no Rounds say nothing", () => {
     expect(getSkipRateBounds({ skipped: 0, total: 0 })).toEqual({ lower: 0, upper: 1 });
+  });
+});
+
+describe("isDisliked", () => {
+  test("a clear majority of downvotes is enough", () => {
+    expect(isDisliked({ upvotes: 61, downvotes: 279 })).toBe(true);
+    expect(isDisliked({ upvotes: 2, downvotes: 18 })).toBe(true);
+  });
+
+  test("a merely divisive List is not disliked", () => {
+    expect(isDisliked({ upvotes: 172, downvotes: 246 })).toBe(false);
+  });
+
+  test("a raw ratio under the cutoff isn't enough while the Votes leave room for doubt", () => {
+    expect(isDisliked({ upvotes: 15, downvotes: 43 })).toBe(false);
+    expect(isDisliked({ upvotes: 150, downvotes: 430 })).toBe(true);
+  });
+
+  test("too few Votes say nothing", () => {
+    expect(isDisliked({ upvotes: 0, downvotes: 19 })).toBe(false);
+    expect(isDisliked({ upvotes: 0, downvotes: 0 })).toBe(false);
   });
 });
