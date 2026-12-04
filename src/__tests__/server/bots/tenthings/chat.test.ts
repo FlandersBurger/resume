@@ -15,7 +15,15 @@ import db from "@root/db";
 import { Player } from "@models/index";
 import { IGame } from "@models/tenthings/game";
 import { IPlayer } from "@models/tenthings/player";
-import { ChatPlatform, createChatProvider, listStatusMessage, skippedListMessage } from "@tenthings/providers/chat";
+import i18n from "@root/i18n";
+import { DAILY_AD_CYCLE } from "@tenthings/dailyAds";
+import {
+  ChatPlatform,
+  createChatProvider,
+  endOfDayMessage,
+  listStatusMessage,
+  skippedListMessage,
+} from "@tenthings/providers/chat";
 import { KeyboardDef } from "@tenthings/keyboards";
 import { MEMORY_MONGO_TIMEOUT, openOnMemoryMongo } from "../../../helpers/memoryMongo";
 
@@ -224,5 +232,37 @@ describe("the end of the day", () => {
     });
     expect(sent[0].html).toContain("\t1: Ann - 30\n\t2: Bob - 10\n");
     expect(sent[0].html).toContain("<b>Ann won with 30 points!</b>");
+  });
+
+  it("leaves out the winner line on a day nobody won", () => {
+    const { sent, provider } = fakePlatform();
+    provider.endOfDay(makeGame(provider), { scores: [], winners: [], score: 0 });
+    expect(sent[0].html).not.toContain("won with");
+  });
+
+  describe("with the ads translated", () => {
+    const telegram = { type: "telegram", promoteDiscord: true } as const;
+    const result = { scores: [{ name: "Ann", score: 30 }], winners: [{ name: "Ann" }], score: 30 };
+    const endsWithAd = (html: string) => /\n\n\[sentences\.\w+Promo\]$/.test(html);
+    beforeEach(() => jest.mocked(i18n).mockImplementation((_, key: string) => `[${key}]`));
+    afterEach(() => jest.mocked(i18n).mockImplementation((_, key: string) => key));
+
+    it("puts the day's ad under the winners, one blank line apart", () => {
+      const game = makeGame({} as IGame["provider"]);
+      const messages = DAILY_AD_CYCLE.map((_, i) => endOfDayMessage(game, result, telegram, 20_000 + i));
+      const withGame = messages.find((html) => html.includes("[sentences.sgnGamePromo]"));
+      expect(withGame).toMatch(/\t1: Ann - 30\n\n<b>Ann won with 30 points!<\/b>\n\n\[sentences\.sgnGamePromo\]$/);
+      // Every day but the one without an ad.
+      expect(messages.filter(endsWithAd)).toHaveLength(DAILY_AD_CYCLE.length - 1);
+    });
+
+    it("keeps one blank line before the ad on a day nobody won", () => {
+      const game = makeGame({} as IGame["provider"]);
+      const messages = DAILY_AD_CYCLE.map((_, i) =>
+        endOfDayMessage(game, { scores: [], winners: [], score: 0 }, telegram, 20_000 + i),
+      );
+      for (const html of messages) expect(html).not.toContain("\n\n\n");
+      expect(messages.some(endsWithAd)).toBe(true);
+    });
   });
 });

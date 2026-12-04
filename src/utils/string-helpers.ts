@@ -47,6 +47,10 @@ export const capitalize = (str: string): string => str.charAt(0).toUpperCase() +
 
 export const removeHTML = (str: string): string => str.replaceAll(">", "\u227B").replaceAll("<", "\u227A");
 
+/** Escapes text for Telegram's HTML, which only knows a few named entities. */
+export const escapeHtml = (str: string): string =>
+  str.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
 export const parseSymbols = (str: string): string =>
   str.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("#", "&num;");
 

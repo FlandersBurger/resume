@@ -11,13 +11,13 @@ import { IUser } from "@root/models/user";
 import { IPlayer } from "@root/models/tenthings/player";
 import { Player } from "@root/models";
 import {
-  getDailyMessage,
   getDifficultyMessage,
   getFrequencyMessage,
   getGuessedMessage,
   getPityMessage,
   getStreakMessage,
 } from "@tenthings/messages";
+import { adSeed, dailyAdMessage } from "@tenthings/dailyAds";
 import { getPlayerName } from "@tenthings/players";
 import { getRoundCard } from "@tenthings/share";
 import { getHint } from "@tenthings/hints";
@@ -90,15 +90,21 @@ export const dailyScoresMessage = async ({ _id, settings }: IGame, limit = 0) =>
   return scoreboardMessage(settings.language, scores, limit);
 };
 
-/** The end of the day: the day's Daily scores (gone from the Players by now) and its winners. */
+/** The end of the day: the day's Daily scores (gone from the Players by now), its winners, and an ad. */
 export const endOfDayMessage = (
   game: IGame,
   { scores, winners, score }: { scores: DailyScore[]; winners: { name: string }[]; score: number },
-  promoteDiscord: boolean,
-) =>
-  scoreboardMessage(game.settings.language, scores) +
-  `\n<b>${winners.map(({ name }) => name).join(" & ")} won with ${score} points!</b>\n\n` +
-  getDailyMessage(game.settings.language, promoteDiscord);
+  { type, promoteDiscord }: Pick<ChatPlatform, "type" | "promoteDiscord">,
+  day?: number,
+) => {
+  const { language } = game.settings;
+  const ad = dailyAdMessage(language, { platform: type, seed: adSeed(String(game._id)), promoteDiscord, day });
+  const winnerLine = winners.length
+    ? `<b>${winners.map(({ name }) => name).join(" & ")} won with ${score} points!</b>`
+    : "";
+  // One blank line between the scoreboard, the winners and the ad, whichever of the last two there are.
+  return [scoreboardMessage(language, scores).trimEnd(), winnerLine, ad].filter(Boolean).join("\n\n");
+};
 
 export const newRoundMessage = (game: IGame, list: IList | IGameList) =>
   `<b>${i18n(game.settings.language, "sentences.newRound")}</b>\n${categoryLine(game, list)}` +
@@ -268,7 +274,7 @@ export const createChatProvider = (platform: ChatPlatform): Provider => {
       );
     },
     dailyScores: async (game, limit) => send(game, await dailyScoresMessage(game, limit)),
-    endOfDay: (game, day) => send(game, endOfDayMessage(game, day, platform.promoteDiscord)),
+    endOfDay: (game, result) => send(game, endOfDayMessage(game, result, platform)),
     guessed: (game, player, match, score, accuracy) => {
       send(game, guessedMessage(game, player, match, score, accuracy, platform.linkPreviews));
       if (!platform.linkPreviews && match.blurb && isUrl(match.blurb)) platform.sendMedia(game, match.blurb);
