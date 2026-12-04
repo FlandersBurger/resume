@@ -44,7 +44,7 @@
     "lodash": "^4.18.1",
     "module-alias": "^2.3.5",
     "moment": "^2.31.0",
-    "mongoose": "^9.12.1",
+    "mongoose": "^9.13.2",
     "mongoose-lean-virtuals": "^2.1.0",
     "morgan": "^1.12.1",
     "mtprotoproxy": "^2.0.0",
