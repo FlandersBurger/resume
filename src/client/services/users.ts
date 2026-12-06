@@ -7,6 +7,8 @@ export interface User {
   photoURL?: string;
   email?: string;
   admin?: boolean;
+  /** Only on the site owner, from GET /api/users. */
+  owner?: boolean;
   telegramId?: string;
   birthDate?: string;
   flags?: string[];

@@ -35,7 +35,7 @@ const tokenAged = (ageDays: number, userId = annId) => {
   return token;
 };
 
-const anonymous = { isAuthorized: false, isAdmin: false, isGuest: false };
+const anonymous = { isAuthorized: false, isAdmin: false, isGuest: false, isOwner: false };
 
 beforeAll(() => {
   process.env.SECRET = SECRET;
@@ -58,7 +58,18 @@ it("signs the request in with a valid token, without renewing a fresh one", asyn
 
 it("marks admins", async () => {
   mockFindOne.mockResolvedValue({ ...ann, admin: true });
-  expect((await run(issueToken(annId))).locals).toMatchObject({ isAdmin: true });
+  expect((await run(issueToken(annId))).locals).toMatchObject({ isAdmin: true, isOwner: false });
+});
+
+it("marks the site owner, and only them", async () => {
+  process.env.CLAUDE_OWNER_ID = annId;
+  try {
+    expect((await run(issueToken(annId))).locals).toMatchObject({ isOwner: true });
+    process.env.CLAUDE_OWNER_ID = String(new Types.ObjectId());
+    expect((await run(issueToken(annId))).locals).toMatchObject({ isOwner: false });
+  } finally {
+    delete process.env.CLAUDE_OWNER_ID;
+  }
 });
 
 it("renews a token past half its life, for another full lifetime", async () => {

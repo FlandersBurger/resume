@@ -10,6 +10,7 @@ import Wikipedia from "@root/connections/wikipedia";
 import * as Claude from "@root/connections/claude";
 import { checkLink } from "@root/connections/link-check";
 import { canUseClaude } from "@api/tenthings/claude-access";
+import { newVideoBlurbs } from "@utils/video-blurbs";
 import { runVet } from "@tenthings/vetting";
 import { normalizeListName, standardizeTerms } from "@utils/list-names";
 import { SupportedLanguage } from "@tenthings/languages";
@@ -297,6 +298,17 @@ tenthingsListsRoute.post("/:id/claude", async (req: Request<{ id: string }>, res
   );
 });
 
+const VIDEO_OWNER_ONLY = "Only the site owner can add YouTube videos";
+
+/** Answers 403 and returns true when someone other than the owner brings in a YouTube blurb `stored` didn't have. */
+const refuseNewVideos = (res: Response, stored: Partial<IListValue>[], incoming: unknown): boolean => {
+  if (res.locals.isOwner || !Array.isArray(incoming)) return false;
+  const added = newVideoBlurbs(stored, incoming as Partial<IListValue>[]);
+  if (!added.length) return false;
+  res.status(403).json({ error: `${VIDEO_OWNER_ONLY} (${added.map(({ value }) => value).join(", ")}).` });
+  return true;
+};
+
 /** Gives the list's blurb-less answers the picture or video related lists use for them; returns how many. */
 const fillFromRelatedLists = async (list: HydratedDocument<IList>, source: BlurbSource): Promise<number> => {
   const empty = list.values.filter(({ blurb }) => !blurb);
@@ -326,7 +338,9 @@ const fillFromRelatedLists = async (list: HydratedDocument<IList>, source: Blurb
 
 tenthingsListsRoute.post("/:id/blurbs/:type", async (req: Request<{ id: string; type: string }>, res: Response) => {
   if (!res.locals.isAuthorized) res.sendStatus(401);
-  else {
+  else if (req.params.type === "musicvideos" && !res.locals.isOwner) {
+    res.status(403).json({ error: `${VIDEO_OWNER_ONLY}.` });
+  } else {
     let list = await List.findOne({ _id: req.params.id });
     // Anyone can pull from the wiki assigned to the list or its Fandom source; only admins can type in another.
     const wikiUrl =
@@ -444,6 +458,7 @@ tenthingsListsRoute.put("/:id", async (req: Request<{ id: string }>, res: Respon
     const yesterday = moment().subtract(1, "days");
     const list = await List.findOne({ _id: req.params.id });
     if (!list) res.sendStatus(404);
+    else if (refuseNewVideos(res, list.values, req.body.values)) return;
     else {
       const previousModifyDate = moment(list.modifyDate);
       list.values.filter(({ creator }) => !creator).forEach((value) => (value.creator = list.creator));
@@ -522,8 +537,9 @@ tenthingsListsRoute.post("/", async (req: Request, res: Response) => {
       req.body.list.description = standardizeTerms(req.body.list.description);
     req.body.list.search = removeAllButLetters(req.body.list.name);
     const stored = req.body.list._id
-      ? await List.findById(req.body.list._id).select("name source starred").lean()
+      ? await List.findById(req.body.list._id).select("name source starred values._id values.blurb").lean()
       : null;
+    if (refuseNewVideos(res, stored?.values ?? [], req.body.list.values)) return;
     dropTranslationFields(req.body.list);
     if (!(await acceptSource(req.body.list, stored?.source, res))) return;
     if (
@@ -626,6 +642,7 @@ tenthingsListsRoute.post("/:id/values", async (req: Request<{ id: string }>, res
     const list = await List.findOne({ _id: req.params.id });
     if (!list) res.sendStatus(404);
     else if (list.values.some(({ value }) => value === req.body.value)) res.sendStatus(400);
+    else if (refuseNewVideos(res, [], [req.body])) return;
     else {
       const now = new Date();
       list.values.push({ ...req.body, creator: res.locals.user!._id, date: now.toISOString(), modifyDate: now });
@@ -654,6 +671,7 @@ tenthingsListsRoute.put(
         const value = list.values.find(({ _id }) => _id!.toString() === req.params.valueId);
         if (!value) res.sendStatus(404);
         else if (value.creator !== res.locals.user?._id && !res.locals.isAdmin) res.sendStatus(401);
+        else if (refuseNewVideos(res, [value], [{ ...req.body, _id: value._id, value: value.value }])) return;
         else {
           if (moment(list.modifyDate).diff(list.date, "days") > 1) {
             bot.notifyAdmins(

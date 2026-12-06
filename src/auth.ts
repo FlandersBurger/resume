@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from "express";
 
 import UserModels from "@models/user";
 import { RENEWED_TOKEN_HEADER, readToken, renewal } from "@root/tokens";
+import { isSiteOwner } from "@root/owner";
 const User = UserModels();
 
 /** A test account whose token must never authorize anything. */
@@ -17,6 +18,7 @@ export default async (req: Request, res: Response, next: NextFunction) => {
   res.locals.isAuthorized = false;
   res.locals.isAdmin = false;
   res.locals.isGuest = false;
+  res.locals.isOwner = false;
   const token = req.headers["x-auth"];
   const claims = typeof token === "string" && token ? readToken(token) : null;
   const user = claims ? await User.findOne({ _id: claims.userid }) : null;
@@ -25,6 +27,7 @@ export default async (req: Request, res: Response, next: NextFunction) => {
     res.locals.isGuest = !!user.guest;
     res.locals.isAuthorized = !user.guest && String(user._id) !== BLOCKED_USER_ID;
     res.locals.isAdmin = !user.guest && !!user.admin;
+    res.locals.isOwner = res.locals.isAuthorized && isSiteOwner(user);
     const renewed = user.banned ? null : renewal(claims);
     if (renewed) res.setHeader(RENEWED_TOKEN_HEADER, renewed);
   }
