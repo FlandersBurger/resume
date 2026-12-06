@@ -12,6 +12,8 @@ import PlayerModels, { IPlayer } from "./tenthings/player";
 import StatsModels, { IStats } from "./tenthings/stats";
 import SassModels, { ISass } from "./tenthings/sass";
 import CareLogModels, { ICareLog } from "./careLog";
+import KaraokeRoomModels, { IKaraokeRoom } from "./karaoke/room";
+import KaraokeSongModels, { IKaraokeSong } from "./karaoke/song";
 
 export const User: Model<IUser> = UserModels();
 export const Joke: Model<IJoke> = JokeModels();
@@ -25,6 +27,8 @@ export const Player: Model<IPlayer> = PlayerModels();
 export const Stats: Model<IStats> = StatsModels();
 export const Sass: Model<ISass> = SassModels();
 export const CareLog: Model<ICareLog> = CareLogModels();
+export const KaraokeRoom: Model<IKaraokeRoom> = KaraokeRoomModels();
+export const KaraokeSong: Model<IKaraokeSong> = KaraokeSongModels();
 
 export const UserBackup: Model<IUser> = UserModels("backup");
 export const JokeBackup: Model<IJoke> = JokeModels("backup");

@@ -16,6 +16,7 @@ import { careLogRoute } from "@api/care-log";
 import { emailRoute } from "@api/email";
 import { quizzesRoute } from "@api/quizzes";
 import { gamesRoute } from "@api/games";
+import { KARAOKE_NOTICE_TOPIC, KARAOKE_ROOM_TOPIC, karaokeChannel, karaokeRoute } from "@api/karaoke";
 import { postsRoute } from "@api/posts";
 import { staticRoute } from "@root/controllers/static";
 import { sitemapRoute } from "@root/controllers/sitemap";
@@ -64,6 +65,7 @@ app.use(auth);
 app.use("/api/care-log", careLogRoute);
 app.use("/api/email", emailRoute);
 app.use("/api/games", gamesRoute);
+app.use("/api/karaoke", karaokeRoute);
 app.use("/api/users", usersRoute);
 app.use("/api/posts", postsRoute);
 app.use("/api/quizzes", quizzesRoute);
@@ -111,6 +113,12 @@ server.listen(port, async () => {
   });
   await subscribe(WEB_EVENTS_TOPIC, (message: WebEventsMessage) => {
     websocketServer.broadcast(WEB_EVENTS_TOPIC, message);
+  });
+  await subscribe(KARAOKE_ROOM_TOPIC, (room: { code: string }) => {
+    websocketServer.sendToRoom(karaokeChannel(room.code), KARAOKE_ROOM_TOPIC, room);
+  });
+  await subscribe(KARAOKE_NOTICE_TOPIC, (notice: { code: string }) => {
+    websocketServer.sendToRoom(karaokeChannel(notice.code), KARAOKE_NOTICE_TOPIC, notice);
   });
   await subscribe("tenthings_message", (message: any) => {
     websocketServer.broadcast("tenthings_message", message);

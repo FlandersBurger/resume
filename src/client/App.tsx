@@ -31,6 +31,9 @@ const Yahtzee = lazy(() => import("./pages/Yahtzee"));
 const Stew = lazy(() => import("./pages/Stew"));
 const Lists = lazy(() => import("./pages/Lists"));
 const CareTracker = lazy(() => import("./pages/CareTracker"));
+const KaraokeHost = lazy(() => import("./pages/karaoke/KaraokeHost"));
+const KaraokeGuest = lazy(() => import("./pages/karaoke/KaraokeGuest"));
+const KaraokeJoin = lazy(() => import("./pages/karaoke/KaraokeJoin"));
 const Policy = lazy(() => import("./pages/Policy"));
 const Terms = lazy(() => import("./pages/Terms"));
 const TenThingsLayout = lazy(() => import("./pages/tenthings/TenThingsLayout"));
@@ -319,6 +322,16 @@ export default function App() {
             <Route path="/yahtzee" element={<Yahtzee />} />
             <Route path="/stew" element={<Stew />} />
             <Route path="/care" element={<CareTracker />} />
+            <Route
+              path="/karaoke"
+              element={
+                <RequireUser message="Log in to host a karaoke party.">
+                  <KaraokeHost />
+                </RequireUser>
+              }
+            />
+            <Route path="/karaoke/join" element={<KaraokeJoin />} />
+            <Route path="/karaoke/:code" element={<KaraokeGuest />} />
             <Route path="/lists" element={<Lists />} />
             <Route element={<TenThingsLayout />}>
               <Route path="/tenthings" element={<TenThingsHome />} />
