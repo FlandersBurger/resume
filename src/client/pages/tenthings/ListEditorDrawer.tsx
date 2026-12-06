@@ -159,6 +159,7 @@ export function ListEditorDrawer({
         list={list}
         active={visible}
         isAdmin={isAdmin}
+        isOwner={!!currentUser?.owner}
         readOnly={readOnly}
         languageOptions={languageOptions}
         categoryOptions={categoryOptions}

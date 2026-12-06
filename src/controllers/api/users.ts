@@ -19,7 +19,7 @@ usersRoute.get("/bot-info", (_: Request, res: Response) => {
 
 usersRoute.get("/", (_: Request, res: Response) => {
   if (!res.locals.isAuthorized) res.sendStatus(401);
-  else res.json(res.locals.user);
+  else res.json(res.locals.isOwner ? { ...res.locals.user.toJSON(), owner: true } : res.locals.user);
 });
 
 usersRoute.get("/all", async (req: QueryableRequest, res: Response) => {

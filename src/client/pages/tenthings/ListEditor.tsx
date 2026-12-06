@@ -226,12 +226,12 @@ const DeleteColumn = styled.td<{ $canDelete?: boolean }>`
 const OBJECT_CATEGORIES = ["culture", "nature", "misc", "society", "sports"];
 
 const BLURB_TYPES = [
-  { api: "movies", categories: ["movies"], text: "Get movie posters", adminOnly: false },
-  { api: "tv", categories: ["television"], text: "Get TV posters", adminOnly: false },
-  { api: "actors", categories: ["movies", "television"], text: "Get actor pics", adminOnly: false },
-  { api: "books", categories: ["literature"], text: "Get book covers", adminOnly: false },
-  { api: "musicvideos", categories: ["music"], text: "Get music videos", adminOnly: true },
-  { api: "wiki", categories: OBJECT_CATEGORIES, text: "Get Wiki pics", adminOnly: false },
+  { api: "movies", categories: ["movies"], text: "Get movie posters", ownerOnly: false },
+  { api: "tv", categories: ["television"], text: "Get TV posters", ownerOnly: false },
+  { api: "actors", categories: ["movies", "television"], text: "Get actor pics", ownerOnly: false },
+  { api: "books", categories: ["literature"], text: "Get book covers", ownerOnly: false },
+  { api: "musicvideos", categories: ["music"], text: "Get music videos", ownerOnly: true },
+  { api: "wiki", categories: OBJECT_CATEGORIES, text: "Get Wiki pics", ownerOnly: false },
 ];
 
 /** "Found 18 of 24 answers without a blurb, 12 of them on other lists." */
@@ -319,6 +319,8 @@ interface Props {
   list: TenThingsList;
   active: boolean;
   isAdmin: boolean;
+  /** The site owner: the only one who can fill YouTube videos. */
+  isOwner?: boolean;
   readOnly: boolean;
   languageOptions: Language[];
   categoryOptions: CategoryOption[];
@@ -537,6 +539,7 @@ export function ListEditor({
   list,
   active,
   isAdmin,
+  isOwner = false,
   readOnly,
   languageOptions,
   categoryOptions,
@@ -596,7 +599,7 @@ export function ListEditor({
   const [showBlurbMenu, setShowBlurbMenu] = useState(false);
   const blurbRef = useRef<HTMLDivElement>(null);
   const blurbSources = BLURB_TYPES.filter(
-    (bt) => (isAdmin || !bt.adminOnly) && list.categories.some((c) => bt.categories.includes(c.split(".")[0])),
+    (bt) => (isOwner || !bt.ownerOnly) && list.categories.some((c) => bt.categories.includes(c.split(".")[0])),
   );
   const assignedWiki = wikiFor(list);
 
