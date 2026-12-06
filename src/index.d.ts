@@ -16,6 +16,7 @@ declare module "express" {
     locals: {
       isAuthorized?: boolean;
       isAdmin?: boolean;
+      isGuest?: boolean;
       auth?: { userid: string };
       user?: IUser;
     };

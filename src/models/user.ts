@@ -26,6 +26,8 @@ export interface IUser {
     minesweeper: number;
   };
   telegramId: number;
+  /** Signed in by name and secret from a guest origin (see guestOrigins.ts): may only play Ten Things on the web. */
+  guest?: boolean;
 }
 
 let User: { [key: string]: Model<IUser> } = {};
@@ -49,6 +51,7 @@ const userSchema = new Schema<IUser>(
     emailVerified: { type: Boolean, required: false },
     uid: { type: String, required: false },
     telegramId: { type: Number, required: false },
+    guest: { type: Boolean, required: false },
     birthDate: { type: Date, required: false },
     flags: [{ type: String, required: false }],
     highscore: {
