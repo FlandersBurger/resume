@@ -35,7 +35,7 @@ const tokenAged = (ageDays: number, userId = annId) => {
   return token;
 };
 
-const anonymous = { isAuthorized: false, isAdmin: false };
+const anonymous = { isAuthorized: false, isAdmin: false, isGuest: false };
 
 beforeAll(() => {
   process.env.SECRET = SECRET;

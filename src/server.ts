@@ -8,6 +8,7 @@ import { getAuth } from "firebase-admin/auth";
 import { WebSocketServer } from "@root/websockets";
 import auth from "@root/auth";
 import securityHeaders from "@root/securityHeaders";
+import guestCors from "@root/guestCors";
 import http from "http";
 import { inspect } from "util";
 import { redactSecrets } from "@root/http-client";
@@ -60,6 +61,7 @@ app.use(json({ limit: "5mb" }));
 
 app.disable("x-powered-by");
 app.use(securityHeaders);
+app.use("/api/tenthings/web", guestCors);
 app.use(auth);
 app.use("/api/care-log", careLogRoute);
 app.use("/api/email", emailRoute);
