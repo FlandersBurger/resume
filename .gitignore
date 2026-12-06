@@ -51,3 +51,7 @@ docker-compose.override.yml
 
 # Generated Font Awesome subset (vite.fa-subset.ts)
 src/client/generated
+
+# karaoke seed script output
+karaoke-seed.tsv
+karaoke-seed-cache.json

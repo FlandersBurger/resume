@@ -65,6 +65,15 @@ export function karaokeError(error: unknown): string {
   return "Something went wrong. Try again.";
 }
 
+/**
+ * For a song turned away because YouTube won't play it outside youtube.com: its title (null if
+ * YouTube didn't say). Undefined for any other error.
+ */
+export function notEmbeddableTitle(error: unknown): string | null | undefined {
+  if (!axios.isAxiosError(error) || error.response?.data?.reason !== "notEmbeddable") return undefined;
+  return error.response.data.title ?? null;
+}
+
 const room = (code: string) => `/api/karaoke/rooms/${encodeURIComponent(code)}`;
 
 export const createRoom = async () => (await http.post<KaraokeRoom>("/api/karaoke/rooms")).data;

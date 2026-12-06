@@ -82,3 +82,36 @@ export const PLAYED_AFTER_MS = 30_000;
 
 export const INTERLUDE_MAX_SECONDS = 60;
 export const SINGER_NAME_MAX = 40;
+
+/** A karaoke video's title without its "(Karaoke Version)"-style tags or channel name. */
+export const songName = (title: string) =>
+  title
+    .replace(/[([{][^)\]}]*(karaoke|instrumental|lyrics?|version|backing|sing along)[^)\]}]*[)\]}]/gi, " ")
+    .replace(/\s*\|.*$/, "") // "… | Sing King"
+    .replace(/\b(karaoke|sing king|karafun)\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .replace(/[\s\-–]+$/, "")
+    .trim();
+
+/**
+ * The same key for every upload of one song: key changes, "(No BVs)" and the like dropped, and
+ * "Artist - Song" and "Song - Artist" alike.
+ */
+export const songKey = (title: string) =>
+  songName(title)
+    .replace(/[([{][^)\]}]*[)\]}]/g, " ")
+    .split(/\s+[-–—•]\s+/)
+    .map((part) =>
+      part
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ""),
+    )
+    .filter(Boolean)
+    .sort()
+    .join("|");
+
+/** A YouTube search for other karaoke uploads of the song in `title`. */
+export const anotherVersionSearch = (title: string) =>
+  `https://www.youtube.com/results?search_query=${encodeURIComponent(`${songName(title) || title} karaoke`)}`;

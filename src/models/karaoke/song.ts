@@ -10,6 +10,8 @@ export interface IKaraokeSong {
   /** Times it ran past PLAYED_AFTER_MS instead of being skipped early. */
   timesPlayed: number;
   lastSungAt?: Date;
+  /** YouTube views when the seed script added it; ranks seeded songs nobody has sung yet. */
+  views?: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -21,11 +23,12 @@ const songSchema = new Schema<IKaraokeSong>(
     timesQueued: { type: Number, default: 0 },
     timesPlayed: { type: Number, default: 0 },
     lastSungAt: { type: Date },
+    views: { type: Number },
   },
   { timestamps: true },
 );
 
-songSchema.index({ timesPlayed: -1, timesQueued: -1 });
+songSchema.index({ timesPlayed: -1, timesQueued: -1, views: -1 });
 
 const KaraokeSong: { [key: string]: Model<IKaraokeSong> } = {};
 for (const name in db) {

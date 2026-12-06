@@ -105,6 +105,29 @@ it("adds a pasted YouTube link under my name", async () => {
   expect(toast).toHaveBeenCalledWith("Added to the queue");
 });
 
+it("offers another version when YouTube won't play the link outside youtube.com", async () => {
+  localStorage.setItem("karaoke.name", "Ann");
+  (addSong as jest.Mock).mockRejectedValue(
+    Object.assign(new Error("422"), {
+      isAxiosError: true,
+      response: {
+        status: 422,
+        data: { message: "nope", reason: "notEmbeddable", title: "Nena - 99 Luftballons (Karaoke Version)" },
+      },
+    }),
+  );
+  renderGuest();
+  await userEvent.type(await screen.findByLabelText("YouTube link or search"), "https://youtu.be/WtOVV4Wk74E");
+  await userEvent.click(screen.getByRole("button", { name: "Add" }));
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Nena - 99 Luftballons (Karaoke Version)");
+  expect(screen.getByRole("link", { name: "Find another version" })).toHaveAttribute(
+    "href",
+    expect.stringContaining("search_query=Nena%20-%2099%20Luftballons%20karaoke"),
+  );
+  expect(toast).not.toHaveBeenCalled();
+});
+
 it("offers songs sung before when the text isn't a link", async () => {
   localStorage.setItem("karaoke.name", "Ann");
   (searchSongs as jest.Mock).mockResolvedValue([

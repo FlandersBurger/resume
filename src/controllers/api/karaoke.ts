@@ -5,6 +5,7 @@ import mongoose, { Types } from "mongoose";
 import KaraokeRoomModels, { IKaraokeEntry, IKaraokeRoom, IKaraokeSettings } from "@models/karaoke/room";
 import KaraokeSongModels from "@models/karaoke/song";
 import { publish } from "@root/queue";
+import youtube from "@root/connections/youtube";
 import {
   generateRoomCode,
   INTERLUDE_MAX_SECONDS,
@@ -37,6 +38,8 @@ class KaraokeError extends Error {
   constructor(
     public status: number,
     message: string,
+    /** Sent along with the message, for the client to act on. */
+    public details?: object,
   ) {
     super(message);
   }
@@ -48,7 +51,7 @@ const handle =
     try {
       await fn(req, res);
     } catch (error) {
-      if (error instanceof KaraokeError) res.status(error.status).json({ message: error.message });
+      if (error instanceof KaraokeError) res.status(error.status).json({ message: error.message, ...error.details });
       else next(error);
     }
   };
@@ -181,8 +184,14 @@ export const fetchVideoTitle = async (videoId: string): Promise<string> => {
   } catch {
     throw new KaraokeError(502, "Couldn't reach YouTube. Try again.");
   }
-  if (response.status === 401 || response.status === 403)
-    throw new KaraokeError(422, "That video can't be played outside YouTube. Try another version.");
+  if (response.status === 401 || response.status === 403) {
+    // oEmbed won't even give the title then; it lets the guest search for another upload of the song
+    const title = await youtube.getVideoTitle(videoId).catch(() => null);
+    throw new KaraokeError(422, "That video can't be played outside YouTube. Try another version.", {
+      reason: "notEmbeddable",
+      title,
+    });
+  }
   if (!response.ok) throw new KaraokeError(422, "Couldn't find that video. Is it private?");
   const { title } = (await response.json()) as { title?: string };
   return (title || "Untitled").slice(0, 200);
@@ -439,7 +448,7 @@ karaokeRoute.get(
       ? { $and: words.map((w) => ({ title: { $regex: escapeRegex(w), $options: "i" } })) }
       : {};
     const songs = await KaraokeSong.find(filter, { videoId: 1, title: 1, timesPlayed: 1, timesQueued: 1, _id: 0 })
-      .sort({ timesPlayed: -1, timesQueued: -1 })
+      .sort({ timesPlayed: -1, timesQueued: -1, views: -1 })
       .limit(20)
       .lean();
     res.json(songs);

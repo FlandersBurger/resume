@@ -25,6 +25,14 @@ class YouTube {
     }
     return;
   };
+
+  /** A video's title. Costs 1 unit of the daily Data API quota (a search costs 100). */
+  public getVideoTitle = async (videoId: string): Promise<string | null> => {
+    const { data } = await httpClient().get(
+      `https://www.googleapis.com/youtube/v3/videos?key=${this.token}&part=snippet&id=${encodeURIComponent(videoId)}`,
+    );
+    return data?.items?.[0]?.snippet?.title ?? null;
+  };
 }
 
 const api = new YouTube(process.env.YOUTUBE_TOKEN!);
