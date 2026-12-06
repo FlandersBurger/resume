@@ -448,7 +448,7 @@ karaokeRoute.get(
       ? { $and: words.map((w) => ({ title: { $regex: escapeRegex(w), $options: "i" } })) }
       : {};
     const songs = await KaraokeSong.find(filter, { videoId: 1, title: 1, timesPlayed: 1, timesQueued: 1, _id: 0 })
-      .sort({ timesPlayed: -1, timesQueued: -1 })
+      .sort({ timesPlayed: -1, timesQueued: -1, views: -1 })
       .limit(20)
       .lean();
     res.json(songs);

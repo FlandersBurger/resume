@@ -7,6 +7,7 @@ import {
   normalizeRoomCode,
   parseYouTubeId,
   roundRobin,
+  songKey,
 } from "@utils/karaoke";
 
 describe("parseYouTubeId", () => {
@@ -91,5 +92,20 @@ describe("anotherVersionSearch", () => {
     ["Karaoke", "Karaoke karaoke"],
   ])("searches YouTube for %p as %p", (title, expected) => {
     expect(query(title)).toBe(expected);
+  });
+});
+
+describe("songKey", () => {
+  it("is the same for every upload of one song", () => {
+    const key = songKey("Nena - 99 Luftballons (Karaoke Version)");
+    expect(key).toBe(songKey("99 Luftballons - Nena | Karaoke Version | KaraFun"));
+    expect(key).toBe(songKey("Nena - 99 Luftballons (Two Semitones Down) (Karaoke Version)"));
+    expect(key).toBe(songKey("Nena • 99 Luftballons (CC Karaoke / Instrumental)"));
+  });
+
+  it("tells different songs apart", () => {
+    expect(songKey("Nena - 99 Luftballons (Karaoke Version)")).not.toBe(
+      songKey("Nena - Irgendwie, irgendwo, irgendwann (Karaoke Version)"),
+    );
   });
 });
