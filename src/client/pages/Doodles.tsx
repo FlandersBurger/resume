@@ -58,6 +58,7 @@ const games = [
   { to: "/asteroids", icon: "fa fa-rocket", label: "Asteroids", desc: "Shoot rocks in space" },
   { to: "/bubbles", icon: "far fa-circle", label: "Bubbles", desc: "Watch 'em drift" },
   { to: "/charades", icon: "fa fa-comments", label: "Charades", desc: "Act it out" },
+  { to: "/karaoke/join", icon: "fa fa-microphone", label: "Karaoke", desc: "Queue up and sing" },
   { to: "/lemmings", icon: "fa fa-users", label: "Lemmings", desc: "Or something like it" },
   { to: "/minesweeper", icon: "fa fa-bomb", label: "Minesweeper", desc: "Don't hit the mines" },
   { to: "/workout", icon: "fa fa-heartbeat", label: "Workout", desc: "Get ripped" },

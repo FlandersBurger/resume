@@ -1,15 +1,26 @@
 import { act, renderHook } from "@testing-library/react";
-import { resetWebSocket, useWebSocket } from "../../../client/hooks/useWebSocket";
+import { resetWebSocket, useWebSocket, WS_OPEN } from "../../../client/hooks/useWebSocket";
 
 /** Stands in for the browser's WebSocket, and remembers every one opened. */
 class FakeSocket {
   static opened: FakeSocket[] = [];
+  onopen: (() => void) | null = null;
   onmessage: ((e: { data: string }) => void) | null = null;
+  readyState = 0;
+  sent: unknown[] = [];
   onclose: (() => void) | null = null;
   onerror: ((e: unknown) => void) | null = null;
   closed = false;
   constructor(public url: string) {
     FakeSocket.opened.push(this);
+  }
+  send(json: string) {
+    this.sent.push(JSON.parse(json));
+  }
+  /** The connection finishing its handshake. */
+  open() {
+    this.readyState = 1;
+    this.onopen?.();
   }
   close() {
     this.closed = true;
@@ -117,4 +128,30 @@ it("closes shortly after the last subscriber leaves, but not on a quick page cha
 it("opens nothing while disabled", () => {
   renderHook(() => useWebSocket({ new_post: jest.fn() }, false));
   expect(FakeSocket.opened).toHaveLength(0);
+});
+
+it("subscribes to rooms on open, as they're added, and lets go when nobody wants them", () => {
+  const opened = jest.fn();
+  const a = renderHook(() => useWebSocket({ [WS_OPEN]: opened }, true, ["karaoke:ABC234"]));
+  latest().open();
+  expect(opened).toHaveBeenCalledTimes(1);
+  expect(latest().sent).toEqual([{ subscribe: "karaoke:ABC234" }]);
+
+  const b = renderHook(() => useWebSocket({}, true, ["karaoke:ABC234", "karaoke:XYZ789"]));
+  expect(latest().sent).toEqual([{ subscribe: "karaoke:ABC234" }, { subscribe: "karaoke:XYZ789" }]);
+
+  a.unmount();
+  expect(latest().sent).toHaveLength(2); // b still wants ABC234
+  b.unmount();
+  expect(latest().sent.slice(2)).toEqual([{ unsubscribe: "karaoke:ABC234" }, { unsubscribe: "karaoke:XYZ789" }]);
+});
+
+it("subscribes again after reconnecting", () => {
+  renderHook(() => useWebSocket({}, true, ["karaoke:ABC234"]));
+  latest().open();
+  latest().drop();
+  jest.advanceTimersByTime(1000);
+  latest().open();
+  expect(FakeSocket.opened).toHaveLength(2);
+  expect(latest().sent).toEqual([{ subscribe: "karaoke:ABC234" }]);
 });

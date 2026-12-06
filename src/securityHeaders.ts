@@ -4,8 +4,8 @@ import { NextFunction, Request, Response } from "express";
 // Once it has been quiet for a while, rename the header to Content-Security-Policy to enforce it.
 const contentSecurityPolicy = [
   "default-src 'self'",
-  // Telegram login widget, Firebase popup sign-in
-  "script-src 'self' https://telegram.org https://apis.google.com",
+  // Telegram login widget, Firebase popup sign-in, YouTube IFrame API (Karaoke)
+  "script-src 'self' https://telegram.org https://apis.google.com https://www.youtube.com",
   // styled-components injects inline <style> tags
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com",
   "font-src 'self' data: https://fonts.gstatic.com",
