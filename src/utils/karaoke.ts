@@ -82,3 +82,18 @@ export const PLAYED_AFTER_MS = 30_000;
 
 export const INTERLUDE_MAX_SECONDS = 60;
 export const SINGER_NAME_MAX = 40;
+
+/**
+ * A YouTube search for other karaoke uploads of the song in `title`: the title without its
+ * "(Karaoke Version)"-style tags or channel name, plus "karaoke".
+ */
+export const anotherVersionSearch = (title: string) => {
+  const song = title
+    .replace(/[([{][^)\]}]*(karaoke|instrumental|lyrics?|version|backing|sing along)[^)\]}]*[)\]}]/gi, " ")
+    .replace(/\s*\|.*$/, "") // "… | Sing King"
+    .replace(/\b(karaoke|sing king|karafun)\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .replace(/[\s\-–]+$/, "")
+    .trim();
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${song || title} karaoke`)}`;
+};

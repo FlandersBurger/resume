@@ -3,6 +3,10 @@ jest.mock("@root/db", () => {
   const mongoose = jest.requireActual("mongoose");
   return { __esModule: true, default: { master: mongoose.createConnection() } };
 });
+jest.mock("@root/connections/youtube", () => ({
+  __esModule: true,
+  default: { getVideoTitle: jest.fn(async () => "Nena - 99 Luftballons (Karaoke Version)") },
+}));
 jest.mock("@root/queue", () => ({ __esModule: true, default: {}, publish: jest.fn(async () => {}) }));
 
 import express from "express";
@@ -134,7 +138,10 @@ describe("adding songs", () => {
 
   it("turns away videos YouTube won't play elsewhere, and non-links", async () => {
     const code = await newRoom();
-    expect((await add(code, "nnnnnnnnnnn")).status).toBe(422);
+    const blocked = await add(code, "nnnnnnnnnnn");
+    expect(blocked.status).toBe(422);
+    // With the title from the Data API, since oEmbed won't give it, so the guest can look for another upload
+    expect(blocked.body).toMatchObject({ reason: "notEmbeddable", title: "Nena - 99 Luftballons (Karaoke Version)" });
     expect((await add(code, "zzzzzzzzzzz")).status).toBe(422);
     const notLink = await call("POST", `/rooms/${code}/queue`, {
       url: "bohemian rhapsody",

@@ -1,4 +1,5 @@
 import {
+  anotherVersionSearch,
   CODE_ALPHABET,
   CODE_LENGTH,
   generateRoomCode,
@@ -77,5 +78,18 @@ describe("queue order", () => {
 
   it("round-robin rebuilds a first-come queue into turns", () => {
     expect(ids(roundRobin(q("a", "a", "a", "b", "b", "c")))).toBe("abcaba");
+  });
+});
+
+describe("anotherVersionSearch", () => {
+  const query = (title: string) => new URL(anotherVersionSearch(title)).searchParams.get("search_query");
+  it.each([
+    ["Nena - 99 Luftballons (Karaoke Version)", "Nena - 99 Luftballons karaoke"],
+    ["Queen - Bohemian Rhapsody [Karaoke Version] | Sing King", "Queen - Bohemian Rhapsody karaoke"],
+    ["ABBA - Dancing Queen (Lyrics)", "ABBA - Dancing Queen karaoke"],
+    ["Toto - Africa (Live)", "Toto - Africa (Live) karaoke"],
+    ["Karaoke", "Karaoke karaoke"],
+  ])("searches YouTube for %p as %p", (title, expected) => {
+    expect(query(title)).toBe(expected);
   });
 });

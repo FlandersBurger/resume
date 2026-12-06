@@ -2,7 +2,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import styled from "styled-components";
 import { Helmet } from "react-helmet-async";
-import { normalizeRoomCode, parseYouTubeId } from "@utils/karaoke";
+import { anotherVersionSearch, normalizeRoomCode, parseYouTubeId } from "@utils/karaoke";
 import { useApp } from "../../context/AppContext";
 import {
   addSong,
@@ -14,6 +14,7 @@ import {
   KaraokeRoom,
   KaraokeSettings,
   KaraokeSong,
+  notEmbeddableTitle,
   removeSong,
   searchSongs,
   updateSettings,
@@ -114,6 +115,15 @@ const Results = styled.ul`
 const Muted = styled.div`
   color: var(--text-muted);
   font-size: 0.85em;
+`;
+
+const Blocked = styled.div`
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--warning-border);
+  border-radius: 4px;
+  background: var(--warning-soft);
+  font-size: 0.9em;
 `;
 
 const Thumb = styled.img`
@@ -323,6 +333,8 @@ function AddSong({
   const [editingSinger, setEditingSinger] = useState(false);
   const [results, setResults] = useState<KaraokeSong[]>([]);
   const [busy, setBusy] = useState(false);
+  /** A song YouTube won't let us play: its title, or null when YouTube didn't give one. */
+  const [blocked, setBlocked] = useState<{ title: string | null } | null>(null);
   const videoId = parseYouTubeId(text);
   const query = videoId ? "" : text.trim();
 
@@ -345,6 +357,7 @@ function AddSong({
 
   const add = async (url: string) => {
     setBusy(true);
+    setBlocked(null);
     try {
       onAdded(await addSong(room.code, { url, singer: singer || name, clientId }));
       setText("");
@@ -352,7 +365,9 @@ function AddSong({
       setEditingSinger(false);
       toast("Added to the queue");
     } catch (error) {
-      toast(karaokeError(error));
+      const title = notEmbeddableTitle(error);
+      if (title !== undefined) setBlocked({ title });
+      else toast(karaokeError(error));
     } finally {
       setBusy(false);
     }
@@ -400,6 +415,19 @@ function AddSong({
             Make it my name
           </a>
         </Muted>
+      )}
+
+      {blocked && (
+        <Blocked role="alert">
+          {blocked.title ? <>&ldquo;{blocked.title}&rdquo;</> : "That video"} can&apos;t be played outside YouTube; its
+          uploader turned that off.{" "}
+          {blocked.title && (
+            <a href={anotherVersionSearch(blocked.title)} target="_blank" rel="noreferrer">
+              Find another version
+            </a>
+          )}
+          {blocked.title ? ", then share or copy its link back here." : "Try another upload of the song."}
+        </Blocked>
       )}
 
       {!videoId && (
