@@ -80,7 +80,6 @@
     "@types/jest": "^30.0.0",
     "@types/lodash": "^4.17.28",
     "@types/moment": "^2.13.0",
-    "@types/mongoose-lean-virtuals": "^0.5.6",
     "@types/node": "^26.6.11",
     "@types/node-schedule": "^2.1.8",
     "@types/nodemailer": "^8.0.2",
@@ -113,6 +112,21 @@
     "madge": {
       "typescript": "$typescript"
     },
-    "@babel/plugin-transform-runtime": "^7.29.0"
+    "@babel/plugin-transform-runtime": "^7.29.0",
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "^1.14.5"
+    },
+    "bull": {
+      "uuid": "^11.1.1"
+    },
+    "gaxios": {
+      "uuid": "^11.1.1"
+    },
+    "i18n-auto-translation": {
+      "axios": "$axios"
+    },
+    "mongodb-memory-server-core": {
+      "mongodb": "^7.9.1"
+    }
   }
 }
