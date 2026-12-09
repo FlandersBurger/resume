@@ -10,7 +10,6 @@ jest.mock("@root/connections/youtube", () => ({
 jest.mock("@root/queue", () => ({ __esModule: true, default: {}, publish: jest.fn(async () => {}) }));
 
 import express from "express";
-import { json } from "body-parser";
 import { AddressInfo } from "net";
 import { Server } from "http";
 import { Types } from "mongoose";
@@ -40,7 +39,7 @@ beforeAll(async () => {
   await KaraokeRoom.init();
   await KaraokeSong.init();
   const app = express();
-  app.use(json());
+  app.use(express.json());
   app.use((_, res, next) => {
     res.locals.isAuthorized = !!signedIn;
     res.locals.user = signedIn ? { _id: signedIn } : undefined;
