@@ -2,7 +2,7 @@ services:
   app:
     image: ghcr.io/flandersburger/resume:latest
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
       NODE_ENV: production
       REDISTOGO_URL: redis://redis:6379
