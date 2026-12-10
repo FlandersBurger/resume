@@ -13,7 +13,8 @@ const contentSecurityPolicy = [
   "img-src 'self' data: blob: https:",
   "media-src 'self'",
   "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com",
-  "frame-src https://www.youtube.com https://player.vimeo.com https://open.spotify.com https://oauth.telegram.org https://resume-172205.firebaseapp.com",
+  // Uplink studio at /uplink
+  "frame-src https://www.uplinkcms.com https://www.youtube.com https://player.vimeo.com https://open.spotify.com https://oauth.telegram.org https://resume-172205.firebaseapp.com",
   "frame-ancestors 'self'",
   "base-uri 'self'",
   "form-action 'self'",

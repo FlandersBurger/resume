@@ -20,6 +20,7 @@ import { KARAOKE_NOTICE_TOPIC, KARAOKE_ROOM_TOPIC, karaokeChannel, karaokeRoute 
 import { postsRoute } from "@api/posts";
 import { staticRoute } from "@root/controllers/static";
 import { sitemapRoute } from "@root/controllers/sitemap";
+import { uplinkRoute } from "@root/controllers/uplink";
 import { telegramRoute } from "@api/telegram";
 import { tenthingsCategoriesRoute } from "@api/tenthings/categories";
 import { tenthingsGamesRoute } from "@api/tenthings/games";
@@ -57,6 +58,8 @@ export const firebaseAuth = getAuth(firebaseApp);
 
 const app = express();
 app.use(compression());
+// Before express.json(): Uplink's webhook signature covers the raw body.
+app.use(uplinkRoute);
 app.use(express.json({ limit: "5mb" }));
 
 app.disable("x-powered-by");
