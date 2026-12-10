@@ -37,6 +37,7 @@ export const seedRejection = (video: SeedVideo, region: string): string | null =
   if (video.status.privacyStatus !== "public") return "not public";
   if (video.snippet.liveBroadcastContent && video.snippet.liveBroadcastContent !== "none") return "live";
   if (!/karaoke|instrumental/i.test(video.snippet.title)) return "not a karaoke track";
+  if (/with lead vocal/i.test(video.snippet.title)) return "sung along (with lead vocal)";
   const seconds = durationSeconds(video.contentDetails.duration);
   if (seconds < MIN_SECONDS || seconds > MAX_SECONDS) return "too short or too long";
   if (!playableIn(region, video.contentDetails.regionRestriction)) return `blocked in ${region}`;
