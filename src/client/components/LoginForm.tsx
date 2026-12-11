@@ -13,14 +13,14 @@ const ProviderButton = styled.button`
   width: 100%;
   margin-bottom: 10px;
   padding: 8px 12px;
-  border: 1px solid var(--border, #ccc);
+  border: 1px solid var(--border);
   border-radius: 4px;
-  background: var(--surface, #fff);
-  color: var(--text, #333);
+  background: var(--surface);
+  color: var(--text);
   font-weight: 500;
 
   &:hover:not(:disabled) {
-    background: var(--surface-alt, #f5f5f5);
+    background: var(--surface-alt);
   }
 
   &:disabled {
@@ -40,7 +40,7 @@ const Divider = styled.div`
   align-items: center;
   gap: 10px;
   margin: 15px 0;
-  color: var(--text-muted, #999);
+  color: var(--text-muted);
   font-size: 12px;
   text-transform: uppercase;
 
@@ -48,7 +48,7 @@ const Divider = styled.div`
   &::after {
     content: "";
     flex: 1;
-    border-top: 1px solid var(--border-soft, #ddd);
+    border-top: 1px solid var(--border-soft);
   }
 `;
 

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import styled from "styled-components";
-import { Helmet } from "react-helmet-async";
-import { getQuizFiles } from "../../services/quizzes";
 import { fuzzyMatch } from "../../services/games";
+import { SiteImg } from "../../components/SiteImg";
+import http from "../../services/http";
+import type { SiteImage } from "../../services/site";
 
 const QuizPage = styled.div`
   margin: 5px auto;
@@ -32,198 +33,85 @@ const QuizPhotoPanel = styled.div`
   }
 `;
 
-interface ImageQuizProps {
-  name: string;
+export interface ImageCredit {
+  author: string;
+  license: string;
+  licenseUrl?: string;
+  source: string;
+}
+
+export interface QuizItem {
+  answer: string;
+  aliases: string[];
+  photo: SiteImage;
+  credit: ImageCredit | null;
+}
+
+export interface Quiz {
+  slug: string;
   title: string;
-  labelsUrl?: string;
-  description?: string;
+  description: string;
+  items: QuizItem[];
 }
 
-export function ImageQuiz({ name, title, description }: ImageQuizProps) {
-  const [files, setFiles] = useState<string[]>([]);
-
+/** One quiz from Uplink → Quizzes and Quiz pictures, its pictures shuffled. */
+export function useQuiz(slug: string): Quiz | null {
+  const [quiz, setQuiz] = useState<Quiz | null>(null);
   useEffect(() => {
-    getQuizFiles(name).then(setFiles);
-  }, [name]);
-
-  return (
-    <QuizPage>
-      <Helmet>
-        <title>{title} Quiz — belgocanadian.com</title>
-        <meta name="description" content={description ?? `Test your knowledge with the ${title} quiz.`} />
-        <meta property="og:title" content={`${title} Quiz`} />
-        <meta property="og:description" content={description ?? `Test your knowledge with the ${title} quiz.`} />
-        <meta property="og:url" content={`https://belgocanadian.com/${name}`} />
-        <link rel="canonical" href={`https://belgocanadian.com/${name}`} />
-      </Helmet>
-      <h1>{title}</h1>
-      {files.map((file, i) => (
-        <QuizPhotoPanel key={i} className="panel panel-default">
-          <div className="panel-heading">{i + 1}</div>
-          <div className="panel-body">
-            <img className="img-responsive img-rounded" src={`/${name}/${file}`} alt={file.replace(/\.[^.]+$/, "")} />
-          </div>
-        </QuizPhotoPanel>
-      ))}
-    </QuizPage>
-  );
-}
-
-export function GuessQuiz({ name, title }: ImageQuizProps) {
-  const [files, setFiles] = useState<string[]>([]);
-  const [current, setCurrent] = useState(0);
-  const [choices, setChoices] = useState<string[]>([]);
-  const [answered, setAnswered] = useState<string | null>(null);
-  const [score, setScore] = useState(0);
-  const [done, setDone] = useState(false);
-
-  useEffect(() => {
-    getQuizFiles(name).then((data) => {
-      const shuffled = [...data].sort(() => Math.random() - 0.5);
-      setFiles(shuffled);
-      if (shuffled.length > 0) pickChoices(shuffled, 0);
-    });
-  }, [name]);
-
-  const getLabel = (filename: string) => filename.replace(/\.[^.]+$/, "");
-  const toUrl = (filename: string) => `/${name}/${filename}`;
-
-  const pickChoices = (all: string[], idx: number) => {
-    const correct = all[idx];
-    const others = all
-      .filter((_, i) => i !== idx)
-      .sort(() => Math.random() - 0.5)
-      .slice(0, 5);
-    const all6 = [correct, ...others].sort(() => Math.random() - 0.5);
-    setChoices(all6);
-    setAnswered(null);
-  };
-
-  const handleAnswer = (choice: string) => {
-    if (answered !== null) return;
-    setAnswered(choice);
-    if (getLabel(choice) === getLabel(files[current])) setScore((s) => s + 1);
-  };
-
-  const handleNext = () => {
-    const next = current + 1;
-    if (next >= files.length) {
-      setDone(true);
-      return;
-    }
-    setCurrent(next);
-    pickChoices(files, next);
-  };
-
-  if (done)
-    return (
-      <div>
-        <h1>{title}</h1>
-        <h2>
-          Score: {score} / {files.length}
-        </h2>
-        <button
-          className="btn btn-primary"
-          onClick={() => {
-            setCurrent(0);
-            setScore(0);
-            setDone(false);
-            pickChoices(files, 0);
-          }}
-        >
-          Restart
-        </button>
-      </div>
-    );
-
-  if (!files.length) return <div>Loading...</div>;
-
-  const correctLabel = getLabel(files[current]);
-
-  return (
-    <div>
-      <h1>{title}</h1>
-      <h4>Score: {score}</h4>
-      <div style={{ textAlign: "center", marginBottom: 16 }}>
-        <img src={toUrl(files[current])} alt="" style={{ maxHeight: 300, maxWidth: "100%", borderRadius: 4 }} />
-      </div>
-      <div className="row">
-        {choices.map((c, i) => {
-          const label = getLabel(c);
-          let variant = "default";
-          if (answered !== null) {
-            if (label === correctLabel) variant = "success";
-            else if (c === answered) variant = "danger";
-          }
-          return (
-            <div key={i} className="col-xs-6 col-sm-4" style={{ marginBottom: 8 }}>
-              <button className={`btn btn-${variant} btn-block`} onClick={() => handleAnswer(c)}>
-                {label}
-              </button>
-            </div>
-          );
-        })}
-      </div>
-      {answered !== null && (
-        <button className="btn btn-primary" onClick={handleNext} style={{ marginTop: 8 }}>
-          Next
-        </button>
-      )}
-    </div>
-  );
+    let active = true;
+    http
+      .get<Quiz>(`/api/site/quiz/${slug}`)
+      // A new order on every visit, as before.
+      .then(({ data }) => active && setQuiz({ ...data, items: [...data.items].sort(() => Math.random() - 0.5) }))
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [slug]);
+  return quiz;
 }
 
 type GuessState = "unanswered" | "correct" | "wrong";
 
 interface FuzzyItem {
-  file: string;
+  photo: SiteImage;
   label: string;
   inputValue: string;
   state: GuessState;
   matchedLabel: string | null;
 }
 
-export function FuzzyImageQuiz({ name, title, labelsUrl, description }: ImageQuizProps) {
+export function FuzzyImageQuiz({ name }: { name: string }) {
+  const quiz = useQuiz(name);
   const [items, setItems] = useState<FuzzyItem[]>([]);
   const [fuzzyValues, setFuzzyValues] = useState<string[]>([]);
   const [aliasToLabel, setAliasToLabel] = useState<Record<string, string>>({});
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   useEffect(() => {
-    Promise.all([
-      getQuizFiles(name),
-      fetch("/quiz-aliases.json").then((r) => r.json()) as Promise<Record<string, Record<string, string[]>>>,
-      labelsUrl
-        ? (fetch(labelsUrl).then((r) => r.json()) as Promise<Record<string, string>>)
-        : Promise.resolve({} as Record<string, string>),
-    ]).then(([files, allAliases, allLabels]) => {
-      const labels = files.map((f) => {
-        const stem = f.replace(/\.[^.]+$/, "");
-        return allLabels[stem] ?? stem.replace(/_/g, " ");
-      });
-      const aliases = allAliases[name] ?? {};
+    if (!quiz) return;
+    const labels = quiz.items.map((item) => item.answer);
 
-      // Build reverse map: alias string → canonical label
-      const reverseMap: Record<string, string> = {};
-      for (const [label, alts] of Object.entries(aliases)) {
-        for (const alt of alts) reverseMap[alt] = label;
-      }
-      setAliasToLabel(reverseMap);
+    // Reverse map: alias string → canonical label
+    const reverseMap: Record<string, string> = {};
+    for (const item of quiz.items) {
+      for (const alt of item.aliases) reverseMap[alt] = item.answer;
+    }
+    setAliasToLabel(reverseMap);
 
-      // All values passed to fuzzy: canonical labels + all aliases
-      setFuzzyValues([...labels, ...Object.keys(reverseMap)]);
+    // All values passed to fuzzy: canonical labels + all aliases
+    setFuzzyValues([...labels, ...Object.keys(reverseMap)]);
 
-      setItems(
-        files.map((file, i) => ({
-          file,
-          label: labels[i],
-          inputValue: "",
-          state: "unanswered",
-          matchedLabel: null,
-        })),
-      );
-    });
-  }, [name, labelsUrl]);
+    setItems(
+      quiz.items.map((item) => ({
+        photo: item.photo,
+        label: item.answer,
+        inputValue: "",
+        state: "unanswered",
+        matchedLabel: null,
+      })),
+    );
+  }, [quiz]);
 
   const handleGuess = async (index: number) => {
     const item = items[index];
@@ -247,15 +135,7 @@ export function FuzzyImageQuiz({ name, title, labelsUrl, description }: ImageQui
 
   return (
     <QuizPage className="quiz-photos-page">
-      <Helmet>
-        <title>{title} Quiz — belgocanadian.com</title>
-        <meta name="description" content={description ?? `Test your knowledge with the ${title} quiz.`} />
-        <meta property="og:title" content={`${title} Quiz`} />
-        <meta property="og:description" content={description ?? `Test your knowledge with the ${title} quiz.`} />
-        <meta property="og:url" content={`https://belgocanadian.com/${name}`} />
-        <link rel="canonical" href={`https://belgocanadian.com/${name}`} />
-      </Helmet>
-      <h1>{title}</h1>
+      <h1>{quiz?.title}</h1>
       {items.map((item, i) => {
         const panelClass =
           item.state === "correct" ? "panel-success" : item.state === "wrong" ? "panel-danger" : "panel-default";
@@ -263,9 +143,11 @@ export function FuzzyImageQuiz({ name, title, labelsUrl, description }: ImageQui
           <QuizPhotoPanel key={i} className={`panel ${panelClass}`}>
             <div className="panel-heading">{i + 1}</div>
             <div className="panel-body">
-              <img
+              <SiteImg
+                image={item.photo}
+                sizes="300px"
+                maxWidth={640}
                 className="img-responsive img-rounded"
-                src={`/${name}/${item.file}`}
                 alt=""
                 style={{ marginBottom: 10 }}
               />

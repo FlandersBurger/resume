@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
 import styled from "styled-components";
-import { Helmet } from "react-helmet-async";
+import { Fragment } from "react";
 import { PageContainer } from "../components/layout";
-import avatar from "../assets/profile-avatar.jpg";
+import { SiteImg } from "../components/SiteImg";
+import { useSite, useText } from "../services/site";
 
 const HomeHero = styled.div`
   display: flex;
@@ -15,7 +16,7 @@ const HomeHero = styled.div`
   }
 `;
 
-const HomeAvatar = styled.img`
+const HomeAvatar = styled(SiteImg)`
   width: 160px;
   height: 160px;
   border-radius: 50%;
@@ -100,112 +101,67 @@ const HomeNavBtn = styled(Link)`
 `;
 
 export default function Home() {
+  const { business, languages, nav } = useSite();
+  const t = useText();
   return (
     <PageContainer $maxWidth="700px">
-      <Helmet>
-        <title>Laurent Debacker — Full Stack Developer</title>
-        <meta
-          name="description"
-          content="Personal resume of Laurent Debacker, a Full Stack Developer based in Duncan, BC, Canada. Belgian-born, Canadian since 2015, fluent in 5 languages."
-        />
-        <meta property="og:title" content="Laurent Debacker — Full Stack Developer" />
-        <meta
-          property="og:description"
-          content="Personal resume of Laurent Debacker, a Full Stack Developer based in Duncan, BC, Canada."
-        />
-        <meta property="og:url" content="https://belgocanadian.com/home" />
-        <meta property="og:type" content="profile" />
-        <link rel="canonical" href="https://belgocanadian.com/home" />
-        <script type="application/ld+json">{`
-          {
-            "@context": "https://schema.org",
-            "@type": "Person",
-            "name": "Laurent Debacker",
-            "jobTitle": "Full Stack Developer",
-            "url": "https://belgocanadian.com/home",
-            "image": "https://belgocanadian.com/profile.jpg",
-            "address": {
-              "@type": "PostalAddress",
-              "addressLocality": "Duncan",
-              "addressRegion": "BC",
-              "addressCountry": "CA"
-            },
-            "alumniOf": {
-              "@type": "EducationalOrganization",
-              "name": "Bachelor of Computer Science"
-            },
-            "knowsLanguage": ["French", "English", "Dutch", "German", "West Flemish"],
-            "sameAs": [
-              "https://www.linkedin.com/in/laurent-debacker-1633a916",
-              "https://github.com/FlandersBurger",
-              "https://www.instagram.com/flandersburger/"
-            ]
-          }
-        `}</script>
-      </Helmet>
       <HomeHero>
-        <HomeAvatar src={avatar} alt="Laurent Debacker" width={160} height={160} fetchPriority="high" />
+        {business.logomark && (
+          <HomeAvatar image={business.logomark} sizes="160px" maxWidth={384} alt={business.name} fetchPriority="high" />
+        )}
         <HomeHeroText>
-          <h1>Laurent Debacker</h1>
-          <h2>Full Stack Developer</h2>
-          <HomeTagline>
-            Born and raised in Belgium &middot; In Canada since 2006 &middot; Canadian since 2015
-          </HomeTagline>
+          <h1>{business.name}</h1>
+          <h2>{business.tagline}</h2>
+          <HomeTagline>{t("home.tagline")}</HomeTagline>
         </HomeHeroText>
       </HomeHero>
 
       <HomeInfo>
         <HomeInfoItem>
           <i className="fa fa-certificate" />
-          <span>Bachelor of Computer Science</span>
+          <span>{t("home.degree")}</span>
         </HomeInfoItem>
         <HomeInfoItem>
           <i className="fa fa-map-marker" />
-          <span>Duncan, BC</span>
+          <span>{t("home.location")}</span>
         </HomeInfoItem>
         <HomeInfoItem>
           <i className="fa fa-language" />
           <span>
-            Français &middot; English &middot; Nederlands &middot; Deutsch &middot;{" "}
-            <a href="https://en.wikipedia.org/wiki/West_Flemish" target="_blank" rel="noreferrer">
-              West-Vlams
-            </a>
+            {languages.map((language, i) => (
+              <Fragment key={language.name}>
+                {i > 0 && " · "}
+                {language.link ? (
+                  <a href={language.link} target="_blank" rel="noreferrer">
+                    {language.name}
+                  </a>
+                ) : (
+                  language.name
+                )}
+              </Fragment>
+            ))}
           </span>
         </HomeInfoItem>
         <HomeInfoItem>
           <i className="fa fa-hashtag" />
           <HomeSocial>
-            <a
-              href="https://www.linkedin.com/in/laurent-debacker-1633a916"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="LinkedIn"
-            >
-              <i className="fab fa-linkedin fa-lg" />
-            </a>
-            <a href="https://github.com/FlandersBurger" target="_blank" rel="noreferrer" aria-label="GitHub">
-              <i className="fab fa-github fa-lg" />
-            </a>
-            <a href="https://www.instagram.com/flandersburger/" target="_blank" rel="noreferrer" aria-label="Instagram">
-              <i className="fab fa-instagram fa-lg" />
-            </a>
+            {business.social.map((link) => (
+              <a key={link.href} href={link.href} target="_blank" rel="noreferrer" aria-label={link.label}>
+                <i className={`fab fa-${link.platform} fa-lg`} />
+              </a>
+            ))}
           </HomeSocial>
         </HomeInfoItem>
       </HomeInfo>
 
       <HomeNav>
-        <HomeNavBtn to="/experience" className="btn btn-default">
-          Experience
-        </HomeNavBtn>
-        <HomeNavBtn to="/skills" className="btn btn-default">
-          Skills
-        </HomeNavBtn>
-        <HomeNavBtn to="/doodles" className="btn btn-default">
-          Doodles
-        </HomeNavBtn>
-        <HomeNavBtn to="/contact" className="btn btn-default">
-          Contact
-        </HomeNavBtn>
+        {nav
+          .filter((link) => link.group === "home")
+          .map((link) => (
+            <HomeNavBtn key={link.path} to={link.path} className="btn btn-default">
+              {link.label}
+            </HomeNavBtn>
+          ))}
       </HomeNav>
     </PageContainer>
   );

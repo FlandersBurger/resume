@@ -10,6 +10,8 @@ import Print from "./pages/Print";
 import Home from "./pages/Home";
 import { lazy, Suspense } from "react";
 import { useApp } from "./context/AppContext";
+import { SiteProvider } from "./services/site";
+import { UplinkPageSeo, UplinkPoweredBy, UplinkThemePreview } from "./components/Uplink";
 
 const LoginModal = lazy(() => import("./components/LoginModal"));
 
@@ -54,54 +56,6 @@ const QuizMovies = lazy(() => import("./pages/quizzes/QuizMovies"));
 const QuizSkeletons = lazy(() => import("./pages/quizzes/QuizSkeletons"));
 
 const GlobalStyle = createGlobalStyle`
-  :root {
-    --bg: #ffffff;
-    --surface: #ffffff;
-    --surface-alt: #f5f5f5;
-    --border: #dddddd;
-    --border-soft: #eeeeee;
-    --text: #212529;
-    --text-secondary: #5a5a5a;
-    --text-muted: #999999;
-    --link: #007bff;
-    --accent: #337ab7;
-    --accent-hover: #286090;
-    --accent-soft: #eaf4fb;
-    --accent-border: #9fc8e8;
-    --danger: #d9534f;
-    --danger-hover: #c9302c;
-    --success: #5cb85c;
-    --success-text: #3c763d;
-    --success-strong: #28a745;
-    --success-soft: #d4edda;
-    --warning-text: #e8a000;
-    --warning-soft: #fef9e7;
-    --warning-border: #f5d87a;
-  }
-  [data-theme="dark"] {
-    --bg: #1a1a1a;
-    --surface: #242424;
-    --surface-alt: #2e2e2e;
-    --border: #3a3a3a;
-    --border-soft: #333333;
-    --text: #e8e8e8;
-    --text-secondary: #bbbbbb;
-    --text-muted: #888888;
-    --link: #4dabf7;
-    --accent: #5b9bd5;
-    --accent-hover: #7bb3e0;
-    --accent-soft: #1e2f3d;
-    --accent-border: #3a5a75;
-    --danger: #e57373;
-    --danger-hover: #ef9a9a;
-    --success: #81c784;
-    --success-text: #8fce8f;
-    --success-strong: #2f9e52;
-    --success-soft: #1f3d2a;
-    --warning-text: #f0b429;
-    --warning-soft: #3d341a;
-    --warning-border: #6b5a2a;
-  }
   body {
     min-width: 300px;
     overflow-x: hidden;
@@ -181,7 +135,7 @@ const GlobalStyle = createGlobalStyle`
     a.btn-primary,
     a.btn-primary:hover,
     a.btn-primary:focus {
-      color: #fff;
+      color: var(--c-on-primary);
     }
     hr {
       border-color: var(--border);
@@ -266,10 +220,6 @@ const GlobalStyle = createGlobalStyle`
   }
 `;
 
-function BootstrapTheme() {
-  return null;
-}
-
 function LazyLoginModal() {
   const { showLogin } = useApp();
   if (!showLogin) return null;
@@ -282,97 +232,101 @@ function LazyLoginModal() {
 
 export default function App() {
   return (
-    <AppProvider>
-      <GlobalStyle />
-      <BootstrapTheme />
-      <Navbar />
-      <ToastContainer />
-      <LazyLoginModal />
-      <ChatDrawer />
-      <Print />
-      <main className="container page">
-        <Suspense fallback={null}>
-          <Routes>
-            <Route path="/" element={<Navigate to="/home" replace />} />
-            <Route path="/home" element={<Home />} />
-            <Route path="/experience" element={<Experience />} />
-            <Route path="/skills" element={<Skills />} />
-            <Route path="/doodles" element={<Doodles />} />
-            <Route path="/hobbies" element={<Hobbies />} />
-            <Route path="/hobbies/:hobby" element={<Hobbies />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/posts" element={<Posts />} />
-            <Route
-              path="/profile"
-              element={
-                <RequireUser message="Log in to see your profile.">
-                  <Profile />
-                </RequireUser>
-              }
-            />
-            <Route path="/login" element={<Navigate to="/home" replace />} />
-            <Route path="/policy" element={<Policy />} />
-            <Route path="/terms" element={<Terms />} />
-            <Route path="/workout" element={<Workout />} />
-            <Route path="/charades" element={<Charades />} />
-            <Route path="/bubbles" element={<Bubbles />} />
-            <Route path="/asteroids" element={<Asteroids />} />
-            <Route path="/lemmings" element={<Lemmings />} />
-            <Route path="/minesweeper" element={<Minesweeper />} />
-            <Route path="/yahtzee" element={<Yahtzee />} />
-            <Route path="/stew" element={<Stew />} />
-            <Route path="/care" element={<CareTracker />} />
-            <Route
-              path="/karaoke"
-              element={
-                <RequireUser message="Log in to host a karaoke party.">
-                  <KaraokeHost />
-                </RequireUser>
-              }
-            />
-            <Route path="/karaoke/join" element={<KaraokeJoin />} />
-            <Route path="/karaoke/:code" element={<KaraokeGuest />} />
-            <Route path="/lists" element={<Lists />} />
-            <Route element={<TenThingsLayout />}>
-              <Route path="/tenthings" element={<TenThingsHome />} />
-              <Route path="/tenthings-lists" element={<TenThingsLists />} />
-              <Route element={<RequireUser message="Log in to view your game." />}>
-                <Route path="/tenthings-game/:gameId" element={<TenThingsGame />} />
-                <Route path="/tenthings-game" element={<TenThingsGame />} />
-              </Route>
+    <SiteProvider>
+      <AppProvider>
+        <GlobalStyle />
+        <UplinkThemePreview />
+        <UplinkPageSeo />
+        <Navbar />
+        <ToastContainer />
+        <LazyLoginModal />
+        <ChatDrawer />
+        <Print />
+        <main className="container page">
+          <Suspense fallback={null}>
+            <Routes>
+              <Route path="/" element={<Navigate to="/home" replace />} />
+              <Route path="/home" element={<Home />} />
+              <Route path="/experience" element={<Experience />} />
+              <Route path="/skills" element={<Skills />} />
+              <Route path="/doodles" element={<Doodles />} />
+              <Route path="/hobbies" element={<Hobbies />} />
+              <Route path="/hobbies/:hobby" element={<Hobbies />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/posts" element={<Posts />} />
               <Route
-                path="/tenthings-play"
+                path="/profile"
                 element={
-                  <RequireUser message="Log in to play.">
-                    <TenThingsPlay />
+                  <RequireUser message="Log in to see your profile.">
+                    <Profile />
                   </RequireUser>
                 }
               />
+              <Route path="/login" element={<Navigate to="/home" replace />} />
+              <Route path="/policy" element={<Policy />} />
+              <Route path="/terms" element={<Terms />} />
+              <Route path="/workout" element={<Workout />} />
+              <Route path="/charades" element={<Charades />} />
+              <Route path="/bubbles" element={<Bubbles />} />
+              <Route path="/asteroids" element={<Asteroids />} />
+              <Route path="/lemmings" element={<Lemmings />} />
+              <Route path="/minesweeper" element={<Minesweeper />} />
+              <Route path="/yahtzee" element={<Yahtzee />} />
+              <Route path="/stew" element={<Stew />} />
+              <Route path="/care" element={<CareTracker />} />
               <Route
-                path="/tenthings-stats"
+                path="/karaoke"
                 element={
-                  <RequireUser message="Log in to view stats.">
-                    <TenThingsStats />
+                  <RequireUser message="Log in to host a karaoke party.">
+                    <KaraokeHost />
                   </RequireUser>
                 }
               />
-              <Route element={<RequireAdmin />}>
-                <Route path="/tenthings-admin" element={<TenThingsAdmin />} />
-                <Route path="/tenthings-sass" element={<TenThingsSass />} />
-                <Route path="/tenthings-review" element={<TenThingsReview />} />
-                <Route path="/tenthings-minigames" element={<TenThingsMinigames />} />
+              <Route path="/karaoke/join" element={<KaraokeJoin />} />
+              <Route path="/karaoke/:code" element={<KaraokeGuest />} />
+              <Route path="/lists" element={<Lists />} />
+              <Route element={<TenThingsLayout />}>
+                <Route path="/tenthings" element={<TenThingsHome />} />
+                <Route path="/tenthings-lists" element={<TenThingsLists />} />
+                <Route element={<RequireUser message="Log in to view your game." />}>
+                  <Route path="/tenthings-game/:gameId" element={<TenThingsGame />} />
+                  <Route path="/tenthings-game" element={<TenThingsGame />} />
+                </Route>
+                <Route
+                  path="/tenthings-play"
+                  element={
+                    <RequireUser message="Log in to play.">
+                      <TenThingsPlay />
+                    </RequireUser>
+                  }
+                />
+                <Route
+                  path="/tenthings-stats"
+                  element={
+                    <RequireUser message="Log in to view stats.">
+                      <TenThingsStats />
+                    </RequireUser>
+                  }
+                />
+                <Route element={<RequireAdmin />}>
+                  <Route path="/tenthings-admin" element={<TenThingsAdmin />} />
+                  <Route path="/tenthings-sass" element={<TenThingsSass />} />
+                  <Route path="/tenthings-review" element={<TenThingsReview />} />
+                  <Route path="/tenthings-minigames" element={<TenThingsMinigames />} />
+                </Route>
               </Route>
-            </Route>
-            <Route path="/google" element={<QuizGoogle />} />
-            <Route path="/logos" element={<QuizLogos />} />
-            <Route path="/animals" element={<QuizAnimals />} />
-            <Route path="/flags" element={<QuizFlags />} />
-            <Route path="/movies" element={<QuizMovies />} />
-            <Route path="/skeletons" element={<QuizSkeletons />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
-      </main>
-    </AppProvider>
+              <Route path="/google" element={<QuizGoogle />} />
+              <Route path="/logos" element={<QuizLogos />} />
+              <Route path="/animals" element={<QuizAnimals />} />
+              <Route path="/flags" element={<QuizFlags />} />
+              <Route path="/movies" element={<QuizMovies />} />
+              <Route path="/skeletons" element={<QuizSkeletons />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+        </main>
+        <UplinkPoweredBy />
+      </AppProvider>
+    </SiteProvider>
   );
 }

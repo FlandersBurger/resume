@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import styled from "styled-components";
 import { useNavigate, useParams } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
+import { SiteImg } from "../components/SiteImg";
+import http from "../services/http";
+import type { SiteImage } from "../services/site";
 import { fadeInUp } from "../styles/animations";
 
 const AnimatedButton = styled.button<{ $index: number }>`
@@ -24,7 +26,7 @@ const ImageCell = styled.div<{ $index: number }>`
   animation-delay: ${({ $index }) => Math.min($index * 30, 480)}ms;
 `;
 
-const HobbyImage = styled.img`
+const HobbyImage = styled(SiteImg)`
   width: 100%;
   border-radius: 4px;
   margin-bottom: 8px;
@@ -38,16 +40,16 @@ const HobbyImage = styled.img`
   }
 `;
 
-interface HobbyImage {
-  file: string;
-  name?: string;
-  url?: string;
+interface HobbyPhoto {
+  name: string;
+  link?: string;
+  photo: SiteImage;
 }
 
 interface Hobby {
   name: string;
-  icon?: string;
-  images?: HobbyImage[];
+  icon: string;
+  photos: HobbyPhoto[];
 }
 
 export default function Hobbies() {
@@ -57,32 +59,19 @@ export default function Hobbies() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetch("/hobbies.json")
-      .then((r) => r.json())
-      .then((data: Hobby[]) => {
-        const withImages = data.filter((h) => h.images && h.images.length > 0);
-        const shuffled = withImages.map((h) => ({
-          ...h,
-          images: [...(h.images ?? [])].sort(() => Math.random() - 0.5),
-        }));
-        setHobbies(shuffled);
-        const match = shuffled.find((h) => h.name.toLowerCase() === (hobby ?? "reading")) ?? shuffled[0] ?? null;
-        setSelected(match);
-      });
+    http.get<Hobby[]>("/api/site/hobbies").then(({ data }) => {
+      const shuffled = data.map((h) => ({
+        ...h,
+        photos: [...h.photos].sort(() => Math.random() - 0.5),
+      }));
+      setHobbies(shuffled);
+      const match = shuffled.find((h) => h.name.toLowerCase() === hobby) ?? shuffled[0] ?? null;
+      setSelected(match);
+    });
   }, []);
 
   return (
     <>
-      <Helmet>
-        <title>Hobbies — Laurent Debacker</title>
-        <meta
-          name="description"
-          content="Hobbies and interests of Laurent Debacker: binge-watching, gaming, reading, surfing, and travelling."
-        />
-        <meta property="og:title" content="Hobbies — Laurent Debacker" />
-        <meta property="og:url" content="https://belgocanadian.com/hobbies" />
-        <link rel="canonical" href="https://belgocanadian.com/hobbies" />
-      </Helmet>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 24, justifyContent: "center" }}>
         {hobbies.map((hobby, i) => (
           <AnimatedButton
@@ -102,12 +91,14 @@ export default function Hobbies() {
 
       {selected && (
         <ImageGrid key={selected.name}>
-          {selected.images?.map((image, i) => (
+          {selected.photos.map((image, i) => (
             <ImageCell key={i} $index={i}>
-              <a href={image.url} target="_blank" rel="noreferrer" style={{ display: "block" }}>
+              <a href={image.link} target="_blank" rel="noreferrer" style={{ display: "block" }}>
                 <HobbyImage
-                  src={`/hobbies/${selected.name.toLowerCase()}/${image.file}`}
-                  alt={image.name ?? image.file}
+                  image={image.photo}
+                  sizes="(max-width: 600px) 50vw, 200px"
+                  maxWidth={640}
+                  alt={image.name || image.photo.alt}
                   className="img-rounded"
                   style={{ aspectRatio: "1", objectFit: "cover" }}
                 />
@@ -121,7 +112,7 @@ export default function Hobbies() {
                   minHeight: "2.4em",
                 }}
               >
-                {image.name ?? ""}
+                {image.name}
               </p>
             </ImageCell>
           ))}

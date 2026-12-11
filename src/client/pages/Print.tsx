@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { Job, Skill, useResume, useSite, useText } from "../services/site";
 import styled from "styled-components";
 
 const PrintContent = styled.div`
+  /* The printed résumé keeps a classic serif of its own (not one of the site's theme fonts). */
   font-family: "Georgia", serif;
   font-size: 10pt;
-  color: #111;
+  color: var(--print-text);
   line-height: 1.45;
 `;
 
@@ -12,7 +13,7 @@ const PrHeader = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  border-bottom: 2.5pt solid #2c5f8a;
+  border-bottom: 2.5pt solid var(--print-accent);
   padding-bottom: 8pt;
   margin-bottom: 10pt;
 `;
@@ -21,20 +22,20 @@ const PrName = styled.h1`
   font-size: 22pt;
   font-weight: 700;
   margin: 0 0 2pt;
-  color: #1a1a1a;
+  color: var(--print-name);
 `;
 
 const PrTitle = styled.h2`
   font-size: 12pt;
   font-weight: 400;
   margin: 0;
-  color: #2c5f8a;
+  color: var(--print-accent);
 `;
 
 const PrHeaderRight = styled.div`
   text-align: right;
   font-size: 8.5pt;
-  color: #444;
+  color: var(--print-contact);
   line-height: 1.6;
 `;
 
@@ -43,8 +44,8 @@ const PrSectionTitle = styled.div`
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #2c5f8a;
-  border-bottom: 1pt solid #2c5f8a;
+  color: var(--print-accent);
+  border-bottom: 1pt solid var(--print-accent);
   margin: 10pt 0 5pt;
   padding-bottom: 2pt;
 `;
@@ -64,7 +65,7 @@ const PrSkillCategoryName = styled.div`
   font-size: 7.5pt;
   font-weight: 700;
   text-transform: uppercase;
-  color: #888;
+  color: var(--print-label);
   letter-spacing: 0.06em;
   margin-bottom: 3pt;
 `;
@@ -87,7 +88,7 @@ const PrSkillName = styled.span`
 const PrSkillBarBg = styled.div`
   flex: 1;
   height: 5pt;
-  background: #e0e0e0;
+  background: var(--print-bar-track);
   border-radius: 3pt;
   overflow: hidden;
 `;
@@ -95,7 +96,7 @@ const PrSkillBarBg = styled.div`
 const PrSkillBarFill = styled.div<{ $width: number }>`
   height: 100%;
   width: ${({ $width }) => $width}%;
-  background: #2c5f8a;
+  background: var(--print-accent);
   border-radius: 3pt;
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
@@ -120,13 +121,13 @@ const PrJobCompany = styled.span`
 
 const PrJobTitle = styled.span`
   font-size: 9.5pt;
-  color: #2c5f8a;
+  color: var(--print-accent);
 `;
 
 const PrJobDates = styled.span`
   margin-left: auto;
   font-size: 8.5pt;
-  color: #666;
+  color: var(--print-meta);
 `;
 
 const PrJobStory = styled.p`
@@ -161,69 +162,30 @@ const PrLangName = styled.span`
 
 const PrLangLevel = styled.span`
   font-size: 8pt;
-  color: #666;
+  color: var(--print-meta);
 `;
 
-interface Skill {
-  name: string;
-  type: string;
-  enabled: string | boolean;
-  percentage: number;
-  category: string;
-  since?: number;
-}
-
-interface Responsibility {
-  name: string;
-  description: string;
-}
-
-interface Job {
-  company: string;
-  title: string;
-  startDate: string;
-  endDate?: string;
-  story: string;
-  responsibilities?: Responsibility[];
-}
-
-function getTimeSpan(job: Job) {
+function getTimeSpan(job: Job, present: string) {
   const start = new Date(job.startDate).getFullYear();
-  const end = job.endDate ? new Date(job.endDate).getFullYear() : "Present";
+  const end = job.endDate ? new Date(job.endDate).getFullYear() : present;
   return `${start} – ${end}`;
 }
 
-const CATEGORY_ORDER = [
-  "frontend",
-  "backend",
-  "programming",
-  "databases",
-  "platforms",
-  "tools",
-  "monitoring",
-  "ai",
-  "languages",
-];
-
 export default function Print() {
-  const [skills, setSkills] = useState<Skill[]>([]);
-  const [jobs, setJobs] = useState<Job[]>([]);
-
-  useEffect(() => {
-    fetch("/skills.json")
-      .then((r) => r.json())
-      .then(setSkills)
-      .catch(() => {});
-    fetch("/experience.json")
-      .then((r) => r.json())
-      .then(setJobs)
-      .catch(() => {});
-  }, []);
+  const resume = useResume();
+  const { business, languages } = useSite();
+  const t = useText();
+  const skills = resume?.skills ?? [];
+  const jobs = resume?.jobs ?? [];
+  // Uplink → Site text "print.category_order": the order of the skill categories, comma-separated.
+  const categoryOrder = t("print.category_order")
+    .split(",")
+    .map((category) => category.trim());
 
   const enabledSkills = skills
-    .filter((s) => s.type === "skill" && (s.enabled === true || s.enabled === "true"))
+    .filter((s) => s.kind === "skill" && s.onResume)
     .sort(
-      (a, b) => CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category) || b.percentage - a.percentage,
+      (a, b) => categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category) || b.percentage - a.percentage,
     );
 
   const skillsByCategory = enabledSkills.reduce(
@@ -240,28 +202,24 @@ export default function Print() {
       {/* ── Header ── */}
       <PrHeader>
         <div>
-          <PrName>Laurent Debacker</PrName>
-          <PrTitle>Full Stack Developer</PrTitle>
+          <PrName>{business.name}</PrName>
+          <PrTitle>{business.tagline}</PrTitle>
         </div>
         <PrHeaderRight>
-          <div>debackerlaurent@gmail.com</div>
-          <div>604-505-9305</div>
-          <div>Duncan, BC, Canada</div>
-          <div>belgocanadian.com</div>
-          <div>linkedin.com/in/laurent-debacker-1633a916</div>
+          {business.email && <div>{business.email.display}</div>}
+          {business.phone && <div>{business.phone.display}</div>}
+          <div>{t("print.location")}</div>
+          <div>{t("print.website")}</div>
+          <div>{t("print.linkedin")}</div>
         </PrHeaderRight>
       </PrHeader>
 
       {/* ── Summary ── */}
-      <PrSectionTitle>Summary</PrSectionTitle>
-      <PrSummary>
-        Full Stack Developer with 15+ years of experience building web applications across diverse industries.
-        Comfortable across the full stack — from database design to pixel-perfect UIs. Passionate about clean,
-        maintainable code and shipping products people enjoy using.
-      </PrSummary>
+      <PrSectionTitle>{t("print.summary_heading")}</PrSectionTitle>
+      <PrSummary>{t("print.summary")}</PrSummary>
 
       {/* ── Skills ── */}
-      <PrSectionTitle>Skills</PrSectionTitle>
+      <PrSectionTitle>{t("print.skills_heading")}</PrSectionTitle>
       <PrSkillsGrid>
         {Object.entries(skillsByCategory).map(([category, catSkills]) => (
           <div key={category}>
@@ -279,16 +237,16 @@ export default function Print() {
       </PrSkillsGrid>
 
       {/* ── Experience ── */}
-      <PrSectionTitle>Experience</PrSectionTitle>
+      <PrSectionTitle>{t("print.experience_heading")}</PrSectionTitle>
       {jobs.map((job) => (
-        <PrJob key={job.company}>
+        <PrJob key={job.code}>
           <PrJobHeader>
             <PrJobCompany>{job.company}</PrJobCompany>
             <PrJobTitle>{job.title}</PrJobTitle>
-            <PrJobDates>{getTimeSpan(job)}</PrJobDates>
+            <PrJobDates>{getTimeSpan(job, t("print.present"))}</PrJobDates>
           </PrJobHeader>
           <PrJobStory>{job.story}</PrJobStory>
-          {job.responsibilities && job.responsibilities.length > 0 && (
+          {job.responsibilities.length > 0 && (
             <PrJobResponsibilities>
               {[...job.responsibilities]
                 .sort((a, b) => a.name.localeCompare(b.name))
@@ -303,20 +261,16 @@ export default function Print() {
       ))}
 
       {/* ── Languages ── */}
-      <PrSectionTitle>Languages</PrSectionTitle>
+      <PrSectionTitle>{t("print.languages_heading")}</PrSectionTitle>
       <PrLangs>
-        {[
-          { lang: "West-Flemish", level: "Mother tongue" },
-          { lang: "Dutch", level: "Fluent" },
-          { lang: "English", level: "Fluent" },
-          { lang: "French", level: "Professional" },
-          { lang: "German", level: "Conversational" },
-        ].map(({ lang, level }) => (
-          <PrLangItem key={lang}>
-            <PrLangName>{lang}</PrLangName>
-            <PrLangLevel>{level}</PrLangLevel>
-          </PrLangItem>
-        ))}
+        {[...languages]
+          .sort((a, b) => a.printOrder - b.printOrder)
+          .map((language) => (
+            <PrLangItem key={language.englishName}>
+              <PrLangName>{language.englishName}</PrLangName>
+              <PrLangLevel>{language.level}</PrLangLevel>
+            </PrLangItem>
+          ))}
       </PrLangs>
     </PrintContent>
   );

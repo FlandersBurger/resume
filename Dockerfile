@@ -6,7 +6,6 @@ COPY tsconfig.json vite.config.ts vite.fa-subset.ts ./
 COPY src/ ./src/
 # Inputs for the Font Awesome subsetting done during client:build
 COPY resources/font-awesome/ ./resources/font-awesome/
-COPY data/hobbies.json ./data/hobbies.json
 RUN npm run rebuild && npm run client:build
 
 FROM node:26-bookworm-slim

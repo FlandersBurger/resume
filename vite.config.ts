@@ -52,11 +52,7 @@ const serveStaticDirs = (): import("vite").Plugin => {
 
 export default defineConfig(() => ({
   root: "src/client",
-  plugins: [
-    react(),
-    serveStaticDirs(),
-    fontAwesomeSubset({ scanDirs: ["src/client"], scanFiles: ["data/hobbies.json"] }),
-  ],
+  plugins: [react(), serveStaticDirs(), fontAwesomeSubset({ scanDirs: ["src/client"] })],
   resolve: {
     alias: {
       "@utils": path.resolve(__dirname, "src/utils"),

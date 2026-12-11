@@ -21,6 +21,7 @@ import { postsRoute } from "@api/posts";
 import { staticRoute } from "@root/controllers/static";
 import { sitemapRoute } from "@root/controllers/sitemap";
 import { uplinkRoute } from "@root/controllers/uplink";
+import { uplinkSiteRoute } from "@root/controllers/uplinkSite";
 import { telegramRoute } from "@api/telegram";
 import { tenthingsCategoriesRoute } from "@api/tenthings/categories";
 import { tenthingsGamesRoute } from "@api/tenthings/games";
@@ -90,6 +91,7 @@ app.use("/api/tenthings/web", tenthingsWebBotRoute);
 
 app.use("/bots/tenthings", tenthingsTelegramBotRoute);
 
+app.use(uplinkSiteRoute);
 app.use(sitemapRoute);
 app.use(staticRoute);
 

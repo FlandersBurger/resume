@@ -4,18 +4,17 @@ import { useApp } from "../../../client/context/AppContext";
 import { sendEmail } from "../../../client/services/email";
 import Contact from "../../../client/pages/Contact";
 import { defaultContextValue, AppContextValue } from "../../__mocks__/AppContextMock";
+import { WithSite } from "../../__mocks__/siteFixture";
 
 jest.mock("../../../client/context/AppContext", () => ({ useApp: jest.fn() }));
 jest.mock("../../../client/services/email", () => ({ sendEmail: jest.fn() }));
-// react-helmet-async requires a provider; stub it out
-jest.mock("react-helmet-async", () => ({ Helmet: () => null }));
 
 const mockUseApp = useApp as jest.MockedFunction<typeof useApp>;
 const mockSendEmail = sendEmail as jest.MockedFunction<typeof sendEmail>;
 
 function renderContact(overrides: Partial<AppContextValue> = {}) {
   mockUseApp.mockReturnValue({ ...defaultContextValue, ...overrides });
-  return render(<Contact />);
+  return render(<Contact />, { wrapper: WithSite });
 }
 
 describe("Contact page", () => {

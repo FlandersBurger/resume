@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import styled from "styled-components";
-import { Helmet } from "react-helmet-async";
+import { Fragment } from "react";
+import { useSite, useText } from "../services/site";
 import { PageContainer, SectionLabel } from "../components/layout";
 import { fadeInUp } from "../styles/animations";
 
@@ -54,70 +55,35 @@ const CardDesc = styled.div`
   line-height: 1.3;
 `;
 
-const games = [
-  { to: "/asteroids", icon: "fa fa-rocket", label: "Asteroids", desc: "Shoot rocks in space" },
-  { to: "/bubbles", icon: "far fa-circle", label: "Bubbles", desc: "Watch 'em drift" },
-  { to: "/charades", icon: "fa fa-comments", label: "Charades", desc: "Act it out" },
-  { to: "/karaoke/join", icon: "fa fa-microphone", label: "Karaoke", desc: "Queue up and sing" },
-  { to: "/lemmings", icon: "fa fa-users", label: "Lemmings", desc: "Or something like it" },
-  { to: "/minesweeper", icon: "fa fa-bomb", label: "Minesweeper", desc: "Don't hit the mines" },
-  { to: "/workout", icon: "fa fa-heartbeat", label: "Workout", desc: "Get ripped" },
-  { to: "/yahtzee", icon: "fa fa-dice", label: "Yahtzee", desc: "Roll for glory" },
-  { to: "/stew", icon: "fa fa-fire", label: "Beef Stew", desc: "Carbonnade Flamande" },
-];
-
-const quizzes = [
-  { to: "/google", icon: "fab fa-google", label: "Google", desc: "Name the place" },
-  { to: "/logos", icon: "fa fa-tag", label: "Logos", desc: "Identify the brands" },
-  { to: "/animals", icon: "fa fa-paw", label: "Animals", desc: "Heed the call" },
-  { to: "/flags", icon: "fa fa-flag", label: "Flags", desc: "Match the country" },
-  { to: "/movies", icon: "fa fa-film", label: "Movies", desc: "Name that film" },
-  { to: "/skeletons", icon: "fa fa-male", label: "Skeletons", desc: "Bone up on anatomy" },
-];
-
 export default function Doodles() {
+  const { doodles } = useSite();
+  const t = useText();
+  const sections = [
+    { key: "playground", label: t("doodles.playground") },
+    { key: "quizzes", label: t("doodles.quizzes") },
+  ];
+  let index = 0;
+
   return (
     <PageContainer $maxWidth="860px">
-      <Helmet>
-        <title>Doodles — Laurent Debacker</title>
-        <meta name="description" content="Games, quizzes, and hobby galleries." />
-        <meta property="og:title" content="Doodles — Laurent Debacker" />
-        <meta property="og:url" content="https://belgocanadian.com/doodles" />
-        <link rel="canonical" href="https://belgocanadian.com/doodles" />
-      </Helmet>
-
-      <SectionLabel>Playground</SectionLabel>
-      <CardGrid>
-        <DoodleCard to="/hobbies" $index={0}>
-          <CardIcon>
-            <i className="fa fa-heart" />
-          </CardIcon>
-          <CardTitle>Hobbies</CardTitle>
-          <CardDesc>Photos & interests</CardDesc>
-        </DoodleCard>
-        {games.map((item, i) => (
-          <DoodleCard key={item.to} to={item.to} $index={i + 1}>
-            <CardIcon>
-              <i className={item.icon} />
-            </CardIcon>
-            <CardTitle>{item.label}</CardTitle>
-            <CardDesc>{item.desc}</CardDesc>
-          </DoodleCard>
-        ))}
-      </CardGrid>
-
-      <SectionLabel>Quizzes</SectionLabel>
-      <CardGrid>
-        {quizzes.map((item, i) => (
-          <DoodleCard key={item.to} to={item.to} $index={i + games.length + 1}>
-            <CardIcon>
-              <i className={item.icon} />
-            </CardIcon>
-            <CardTitle>{item.label}</CardTitle>
-            <CardDesc>{item.desc}</CardDesc>
-          </DoodleCard>
-        ))}
-      </CardGrid>
+      {sections.map((section) => (
+        <Fragment key={section.key}>
+          <SectionLabel>{section.label}</SectionLabel>
+          <CardGrid>
+            {doodles
+              .filter((item) => item.section === section.key)
+              .map((item) => (
+                <DoodleCard key={item.path} to={item.path} $index={index++}>
+                  <CardIcon>
+                    <i className={item.icon} />
+                  </CardIcon>
+                  <CardTitle>{item.label}</CardTitle>
+                  <CardDesc>{item.description}</CardDesc>
+                </DoodleCard>
+              ))}
+          </CardGrid>
+        </Fragment>
+      ))}
     </PageContainer>
   );
 }
