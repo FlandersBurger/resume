@@ -244,7 +244,7 @@ export async function renderHead(path: string, site: SiteDataForHead | null): Pr
     business.favicon +
     (seo ? seoHead(seo, extra) : "") +
     (home && business.jsonLd ? `<script type="application/ld+json">${scriptJson(business.jsonLd)}</script>` : "") +
-    integrationsHead(integrations) +
+    integrationsHead(integrations, path) +
     (site ? `<script id="site-data" type="application/json">${scriptJson(site)}</script>` : "")
   );
 }
