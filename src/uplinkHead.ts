@@ -4,7 +4,7 @@
 // Adapted from Uplink's Next.js kit (<UplinkTheme />, uplinkMetadata, <UplinkPageSeo>, <UplinkPageQA>,
 // <UplinkIntegrations />).
 import { getListItems, readUplink, toSiteImage } from "@root/uplinkSite";
-import { getIntegrations, integrationsHead } from "@root/uplinkIntegrations";
+import { getIntegrations, integrationsHead, SiteIntegrations } from "@root/uplinkIntegrations";
 
 const MAX_CSS = 32 * 1024;
 const FONT_FILE = /^[a-f0-9]{64}\.woff2$/;
@@ -227,14 +227,18 @@ async function businessHead(): Promise<{ favicon: string; jsonLd: Record<string,
 }
 
 /** Everything that goes before </head> for one page. */
-export async function renderHead(path: string, site: SiteDataForHead | null): Promise<string> {
+export async function renderHead(
+  path: string,
+  site: SiteDataForHead | null,
+  integrationsRead: Promise<SiteIntegrations> = getIntegrations(),
+): Promise<string> {
   const seoPath = seoPathFor(path);
   const [theme, dark, business, seo, integrations] = await Promise.all([
     themeHead(),
     darkPaletteHead(),
     businessHead(),
     getPageSeo(seoPath),
-    getIntegrations(),
+    integrationsRead,
   ]);
   const home = seoPath === "/home";
   const extra = seo && site && home ? [personJsonLd(site, seo)] : [];
