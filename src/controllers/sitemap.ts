@@ -1,43 +1,83 @@
 import { Router, Request, Response } from "express";
+import { readUplink } from "@root/uplinkSite";
+import { escapeHtml } from "@root/uplinkHead";
 export const sitemapRoute = Router();
+
+// /sitemap.xml and /robots.txt come from Uplink → Search & sharing (the kit's app/sitemap.ts and
+// app/robots.ts): every page, post and legal page there, and its robots rules, including the AI tools
+// switch. What follows is only the fallback for when neither Uplink nor its backup can answer.
 
 const BASE_URL = "https://belgocanadian.com";
 
-// Public, indexable pages with their SEO priority
-const pages = [
-  { path: "/home", priority: "1.0", changefreq: "monthly" },
-  { path: "/experience", priority: "0.9", changefreq: "monthly" },
-  { path: "/skills", priority: "0.9", changefreq: "monthly" },
-  { path: "/hobbies", priority: "0.7", changefreq: "monthly" },
-  { path: "/contact", priority: "0.8", changefreq: "yearly" },
-  { path: "/posts", priority: "0.6", changefreq: "weekly" },
-  { path: "/tenthings", priority: "0.9", changefreq: "daily" },
-  { path: "/google", priority: "0.7", changefreq: "monthly" },
-  { path: "/logos", priority: "0.7", changefreq: "monthly" },
-  { path: "/movies", priority: "0.7", changefreq: "monthly" },
-  { path: "/flags", priority: "0.7", changefreq: "monthly" },
-  { path: "/animals", priority: "0.7", changefreq: "monthly" },
-  { path: "/skeletons", priority: "0.7", changefreq: "monthly" },
+const FALLBACK_PAGES = [
+  "/home",
+  "/experience",
+  "/skills",
+  "/hobbies",
+  "/contact",
+  "/doodles",
+  "/posts",
+  "/tenthings",
+  "/google",
+  "/logos",
+  "/movies",
+  "/flags",
+  "/animals",
+  "/skeletons",
+  "/policy",
+  "/terms",
 ];
 
-sitemapRoute.get("/sitemap.xml", (_req: Request, res: Response) => {
-  const today = new Date().toISOString().split("T")[0];
-  const urls = pages
+const FALLBACK_ROBOTS = `User-agent: *\nAllow: /\nDisallow: /uplink\n\nSitemap: ${BASE_URL}/sitemap.xml\n`;
+
+type SitemapEntry = { url: string; lastModified: string | null };
+
+async function sitemapEntries(): Promise<SitemapEntry[]> {
+  try {
+    const body = await readUplink<{ data: { url: unknown; last_modified: unknown }[] }>("/api/v1/seo", {
+      format: "sitemap",
+    });
+    if (Array.isArray(body?.data)) {
+      return body.data
+        .filter((entry) => typeof entry.url === "string")
+        .map((entry) => ({
+          url: entry.url as string,
+          lastModified: typeof entry.last_modified === "string" ? entry.last_modified : null,
+        }));
+    }
+  } catch {
+    // Fall through to the site's own list.
+  }
+  return FALLBACK_PAGES.map((path) => ({ url: BASE_URL + path, lastModified: null }));
+}
+
+export function sitemapXml(entries: SitemapEntry[]): string {
+  const urls = entries
     .map(
-      (p) => `  <url>
-    <loc>${BASE_URL}${p.path}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>${p.changefreq}</changefreq>
-    <priority>${p.priority}</priority>
-  </url>`,
+      (entry) =>
+        `  <url>\n    <loc>${escapeHtml(entry.url)}</loc>\n` +
+        (entry.lastModified ? `    <lastmod>${escapeHtml(entry.lastModified)}</lastmod>\n` : "") +
+        `  </url>`,
     )
     .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}
 
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls}
-</urlset>`;
-
+sitemapRoute.get("/sitemap.xml", async (_req: Request, res: Response) => {
   res.setHeader("Content-Type", "application/xml");
-  res.send(xml);
+  res.setHeader("Cache-Control", "public, max-age=3600");
+  res.send(sitemapXml(await sitemapEntries()));
+});
+
+sitemapRoute.get("/robots.txt", async (_req: Request, res: Response) => {
+  let text = FALLBACK_ROBOTS;
+  try {
+    const body = await readUplink<{ data: { text?: unknown } | null }>("/api/v1/seo", { format: "robots" });
+    if (typeof body?.data?.text === "string" && body.data.text) text = body.data.text;
+  } catch {
+    // The fallback above.
+  }
+  res.type("text/plain");
+  res.setHeader("Cache-Control", "public, max-age=3600");
+  res.send(text);
 });

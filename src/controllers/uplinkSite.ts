@@ -36,7 +36,7 @@ const fail = (res: Response, error: unknown) => {
 export type SiteData = Awaited<ReturnType<typeof getSiteData>>;
 
 export async function getSiteData() {
-  const [business, copy, nav, languages, doodles, subjects, hobbies, quizzes, integrations] = await Promise.all([
+  const [business, copy, nav, languages, doodles, subjects, hobbies, quizzes, integrations, legal] = await Promise.all([
     getBusinessInfo(),
     getListItems("site-copy"),
     getListItems("nav-links"),
@@ -46,6 +46,7 @@ export async function getSiteData() {
     getListItems("hobbies"),
     getListItems("quizzes"),
     readUplink<{ data: { footer_credit?: { href?: unknown } | null } }>("/api/v1/integrations").catch(() => null),
+    readUplink<{ data: { slug?: unknown; title?: unknown; nav_label?: unknown }[] }>("/api/v1/legal").catch(() => null),
   ]);
 
   const textMap: Record<string, { text: string; link?: string }> = {};
@@ -87,6 +88,10 @@ export async function getSiteData() {
       title: text(item.title),
       description: text(item.description),
     })),
+    // Published legal pages, in Uplink's footer order; each is served at /{slug} (Search & sharing's legal path).
+    legal: (Array.isArray(legal?.data) ? legal.data : [])
+      .filter((page) => typeof page.slug === "string" && /^[a-z0-9-]+$/.test(page.slug))
+      .map((page) => ({ label: optionalText(page.nav_label) ?? text(page.title), path: "/" + String(page.slug) })),
     // Uplink decides whether the "Powered by Uplink" credit shows (required on the Free plan).
     credit: integrations?.data?.footer_credit?.href === "/uplink",
   };

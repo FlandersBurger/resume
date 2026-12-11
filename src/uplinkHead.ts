@@ -1,6 +1,8 @@
-// What goes in index.html's <head> for each page, from Uplink: the theme (colours, fonts, sizes),
-// the dark-mode palette, Search & sharing tags, the analytics loader, and the site data the app starts with.
-// Adapted from Uplink's Next.js kit (<UplinkTheme />, uplinkMetadata, <UplinkPageSeo>, <UplinkIntegrations />).
+// What goes in index.html for each page, from Uplink: in <head> the theme (colours, fonts, sizes),
+// the dark-mode palette, Search & sharing tags, the analytics loader and the site data the app starts with;
+// in #root what a visitor without JavaScript sees until the app mounts (the Q&A spot, the legal links).
+// Adapted from Uplink's Next.js kit (<UplinkTheme />, uplinkMetadata, <UplinkPageSeo>, <UplinkPageQA>,
+// <UplinkIntegrations />).
 import { getListItems, readUplink, toSiteImage } from "@root/uplinkSite";
 import { getIntegrations, integrationsHead } from "@root/uplinkIntegrations";
 
@@ -65,6 +67,9 @@ async function darkPaletteHead(): Promise<string> {
 
 // --- Search & sharing ---
 
+/** Uplink keeps the home page at /home; "/" (which the app redirects to /home) gets the same tags. */
+export const seoPathFor = (path: string) => (path === "/" ? "/home" : path);
+
 type SeoImage = { image_url?: string | null; file_name?: string | null; width?: number | null; height?: number | null };
 
 export interface PageSeo {
@@ -86,6 +91,17 @@ export interface PageSeo {
   x: { card: string; site: string | null; title: string | null; description: string | null };
   json_ld: Record<string, unknown>[];
   verification: { google: string | null; bing: string | null };
+  faq?: {
+    display: string;
+    items: FaqItem[];
+    /** Common questions from Business info, on the one page they were given to. */
+    common?: { display: string; items: FaqItem[] } | null;
+  } | null;
+}
+
+export interface FaqItem {
+  question: string;
+  answer: string;
 }
 
 /**
@@ -125,6 +141,7 @@ export const seoForClient = (seo: PageSeo) => ({
   ogTitle: seo.open_graph.title,
   ogDescription: seo.open_graph.description,
   ogUrl: seo.open_graph.url,
+  questions: visibleQuestions(seo),
 });
 
 function seoHead(seo: PageSeo, extraJsonLd: Record<string, unknown>[]): string {
@@ -190,34 +207,127 @@ export function personJsonLd(site: SiteDataForHead, seo: PageSeo): Record<string
   };
 }
 
-// --- Favicon ---
+// --- Business info: the favicon, and its schema.org JSON-LD for the home page ---
 
-async function faviconHead(): Promise<string> {
+async function businessHead(): Promise<{ favicon: string; jsonLd: Record<string, unknown> | null }> {
   try {
-    const body = await readUplink<{ data: { favicon: unknown } }>("/api/v1/business-info");
+    const body = await readUplink<{ data: { favicon: unknown; json_ld?: unknown } }>("/api/v1/business-info");
     const favicon = toSiteImage(body.data.favicon);
-    return favicon ? `<link rel="icon" href="${escapeHtml(favicon.src + (favicon.fixed ? "" : "&w=64&q=75"))}">` : "";
+    const jsonLd = body.data.json_ld;
+    return {
+      favicon: favicon
+        ? `<link rel="icon" href="${escapeHtml(favicon.src + (favicon.fixed ? "" : "&w=64&q=75"))}">`
+        : "",
+      jsonLd:
+        jsonLd && typeof jsonLd === "object" && !Array.isArray(jsonLd) ? (jsonLd as Record<string, unknown>) : null,
+    };
   } catch {
-    return "";
+    return { favicon: "", jsonLd: null };
   }
 }
 
 /** Everything that goes before </head> for one page. */
 export async function renderHead(path: string, site: SiteDataForHead | null): Promise<string> {
-  const [theme, dark, favicon, seo, integrations] = await Promise.all([
+  const seoPath = seoPathFor(path);
+  const [theme, dark, business, seo, integrations] = await Promise.all([
     themeHead(),
     darkPaletteHead(),
-    faviconHead(),
-    getPageSeo(path),
+    businessHead(),
+    getPageSeo(seoPath),
     getIntegrations(),
   ]);
-  const extra = seo && site && path === "/home" ? [personJsonLd(site, seo)] : [];
+  const home = seoPath === "/home";
+  const extra = seo && site && home ? [personJsonLd(site, seo)] : [];
   return (
     theme +
     dark +
-    favicon +
+    business.favicon +
     (seo ? seoHead(seo, extra) : "") +
+    (home && business.jsonLd ? `<script type="application/ld+json">${scriptJson(business.jsonLd)}</script>` : "") +
     integrationsHead(integrations) +
     (site ? `<script id="site-data" type="application/json">${scriptJson(site)}</script>` : "")
   );
+}
+
+// --- What #root holds until the app mounts: the Q&A spot, and the home page's legal links ---
+
+/** Which version of the Q&A spot this is; Uplink's site check reads it (2: renders common questions). */
+const QA_VERSION = "2";
+export type QaDisplay = "shown" | "collapsed";
+
+const isFaqItem = (value: unknown): value is FaqItem =>
+  !!value && typeof (value as FaqItem).question === "string" && typeof (value as FaqItem).answer === "string";
+
+/**
+ * The questions a visitor can see on this page, as the person chose in Uplink: the page's own, then the
+ * common ones from Business info. Questions set to "ai_only" are left out (AI tools read them from Uplink).
+ */
+export function visibleQuestions(seo: PageSeo | null): { display: QaDisplay; items: FaqItem[] }[] {
+  const faq = seo?.faq;
+  return [
+    { display: faq?.display, items: faq?.items },
+    { display: faq?.common?.display, items: faq?.common?.items },
+  ]
+    .filter((group) => group.display === "shown" || group.display === "collapsed")
+    .map((group) => ({
+      display: group.display as QaDisplay,
+      items: Array.isArray(group.items) ? group.items.filter(isFaqItem) : [],
+    }))
+    .filter((group) => group.items.length > 0);
+}
+
+/** One FAQPage for every question a visitor can see here; never for questions they can't. */
+export const faqJsonLd = (items: FaqItem[]) => ({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: items.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: { "@type": "Answer", text: item.answer },
+  })),
+});
+
+const answerHtml = (text: string) =>
+  `<div class="uplink-qa-a">${text
+    .split(/\n{2,}/)
+    .map((paragraph) => `<p>${paragraph.split("\n").map(escapeHtml).join("<br>")}</p>`)
+    .join("")}</div>`;
+
+/** The Q&A spot (the kit's <UplinkPageQA>): at least a marker, so Uplink's "Check site" finds it. */
+export function qaHtml(path: string, seo: PageSeo | null): string {
+  const marker = `data-uplink-qa="${escapeHtml(path)}" data-uplink-qa-version="${QA_VERSION}"`;
+  const groups = visibleQuestions(seo);
+  if (groups.length === 0) return `<div ${marker} hidden></div>`;
+  const items = groups.flatMap((group) =>
+    group.items.map((item) =>
+      group.display === "collapsed"
+        ? `<details class="uplink-qa-item"><summary class="uplink-qa-q">${escapeHtml(item.question)}</summary>${answerHtml(item.answer)}</details>`
+        : `<div class="uplink-qa-item"><h3 class="uplink-qa-q">${escapeHtml(item.question)}</h3>${answerHtml(item.answer)}</div>`,
+    ),
+  );
+  return (
+    `<section ${marker} class="uplink-qa">` +
+    `<script type="application/ld+json">${scriptJson(faqJsonLd(groups.flatMap((group) => group.items)))}</script>` +
+    `<h2>Frequently asked questions</h2>${items.join("")}</section>`
+  );
+}
+
+/**
+ * What #root holds until the app mounts and replaces it: what a visitor without JavaScript, or a crawler,
+ * sees. The app shows the same things itself: the legal links on Home, the Q&A spot on every page.
+ */
+export async function renderRoot(
+  path: string,
+  site: { legal: { label: string; path: string }[] } | null,
+): Promise<string> {
+  const seoPath = seoPathFor(path);
+  const seo = await getPageSeo(seoPath);
+  if (!seo) return "";
+  const legal =
+    seoPath === "/home" && site && site.legal.length > 0
+      ? `<nav data-uplink-legal="1">${site.legal
+          .map((link) => `<a href="${escapeHtml(link.path)}">${escapeHtml(link.label)}</a>`)
+          .join(" · ")}</nav>`
+      : "";
+  return legal + qaHtml(seoPath, seo);
 }

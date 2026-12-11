@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import styled from "styled-components";
 import http from "../services/http";
@@ -147,6 +147,12 @@ interface ClientSeo {
   ogTitle: string | null;
   ogDescription: string | null;
   ogUrl: string | null;
+  questions?: QaGroup[];
+}
+
+interface QaGroup {
+  display: "shown" | "collapsed";
+  items: { question: string; answer: string }[];
 }
 
 function setHeadTag(selector: string, create: () => HTMLElement, attribute: string, value: string | null) {
@@ -186,28 +192,92 @@ export function applySeo(seo: ClientSeo) {
   setHeadTag('meta[property="og:url"]', meta("property", "og:url"), "content", seo.ogUrl);
 }
 
+// --- The Q&A spot (the kit's <UplinkPageQA>; the server writes the same into #root for crawlers) ---
+// The person chooses in Uplink whether a page's questions show, collapsed or not, or are for AI tools only.
+
+const QaSection = styled.section`
+  margin-block: var(--uplink-section, 3rem);
+  .uplink-qa-item {
+    border-top: 1px solid var(--border-color, rgba(127, 127, 127, 0.3));
+    padding-block: 1rem;
+  }
+  .uplink-qa-q {
+    font-size: 1.1em;
+    font-weight: 600;
+    margin: 0;
+  }
+  summary.uplink-qa-q {
+    cursor: pointer;
+  }
+  .uplink-qa-a {
+    color: var(--text-secondary);
+    margin-top: 0.5rem;
+    p {
+      margin: 0 0 0.5rem;
+      white-space: pre-line;
+    }
+  }
+`;
+
+function Answer({ text }: { text: string }) {
+  return (
+    <div className="uplink-qa-a">
+      {text.split(/\n{2,}/).map((paragraph, i) => (
+        <p key={i}>{paragraph}</p>
+      ))}
+    </div>
+  );
+}
+
+function PageQA({ path, groups }: { path: string; groups: QaGroup[] }) {
+  if (groups.length === 0) return null;
+  return (
+    <QaSection className="uplink-qa" data-uplink-qa={path} data-uplink-qa-version="2">
+      <h2>Frequently asked questions</h2>
+      {groups.flatMap((group, g) =>
+        group.items.map((item, i) =>
+          group.display === "collapsed" ? (
+            <details key={`${g}-${i}`} className="uplink-qa-item">
+              <summary className="uplink-qa-q">{item.question}</summary>
+              <Answer text={item.answer} />
+            </details>
+          ) : (
+            <div key={`${g}-${i}`} className="uplink-qa-item">
+              <h3 className="uplink-qa-q">{item.question}</h3>
+              <Answer text={item.answer} />
+            </div>
+          ),
+        ),
+      )}
+    </QaSection>
+  );
+}
+
+/** Keeps the head's tags in step on client-side navigation, and shows the page's visible questions. */
 export function UplinkPageSeo() {
   const { pathname } = useLocation();
   const first = useRef(true);
+  const [page, setPage] = useState<{ path: string; questions: QaGroup[] } | null>(null);
   useEffect(() => {
-    // The server already put this page's tags in the HTML.
-    if (first.current && document.getElementById("site-data")) {
-      first.current = false;
-      return;
-    }
+    // On the first load the server already put this page's tags in the HTML.
+    const serverRendered = first.current && !!document.getElementById("site-data");
     first.current = false;
     let active = true;
     http
       .get<ClientSeo | null>("/api/site/seo", { params: { path: pathname } })
       .then(({ data }) => {
-        if (active && data) applySeo(data);
+        if (!active) return;
+        if (data && !serverRendered) applySeo(data);
+        setPage({ path: pathname, questions: data?.questions ?? [] });
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) setPage(null);
+      });
     return () => {
       active = false;
     };
   }, [pathname]);
-  return null;
+  return page && page.path === pathname ? <PageQA path={pathname} groups={page.questions} /> : null;
 }
 
 // --- "Powered by Uplink" (adapted from the kit's lib/uplink-credit.tsx) ---
