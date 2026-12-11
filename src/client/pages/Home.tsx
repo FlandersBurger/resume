@@ -100,8 +100,18 @@ const HomeNavBtn = styled(Link)`
   text-align: center;
 `;
 
+const HomeLegal = styled.nav`
+  margin-top: 24px;
+  text-align: center;
+  font-size: 0.8em;
+  color: var(--text-muted);
+  a {
+    color: inherit;
+  }
+`;
+
 export default function Home() {
-  const { business, languages, nav } = useSite();
+  const { business, languages, nav, legal } = useSite();
   const t = useText();
   return (
     <PageContainer $maxWidth="700px">
@@ -163,6 +173,17 @@ export default function Home() {
             </HomeNavBtn>
           ))}
       </HomeNav>
+
+      {legal.length > 0 && (
+        <HomeLegal aria-label="Legal">
+          {legal.map((link, i) => (
+            <Fragment key={link.path}>
+              {i > 0 && " · "}
+              <Link to={link.path}>{link.label}</Link>
+            </Fragment>
+          ))}
+        </HomeLegal>
+      )}
     </PageContainer>
   );
 }

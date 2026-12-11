@@ -236,7 +236,6 @@ export default function App() {
       <AppProvider>
         <GlobalStyle />
         <UplinkThemePreview />
-        <UplinkPageSeo />
         <Navbar />
         <ToastContainer />
         <LazyLoginModal />
@@ -324,6 +323,7 @@ export default function App() {
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
+          <UplinkPageSeo />
         </main>
         <UplinkPoweredBy />
       </AppProvider>

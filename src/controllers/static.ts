@@ -1,7 +1,7 @@
 import express, { NextFunction, Request, Response, Router } from "express";
 import fs from "fs";
 import path from "path";
-import { renderHead } from "@root/uplinkHead";
+import { renderHead, renderRoot } from "@root/uplinkHead";
 import { getSiteData } from "@root/controllers/uplinkSite";
 export const staticRoute = Router();
 
@@ -49,11 +49,16 @@ const readIndex = () => {
   return indexTemplate.html;
 };
 
-/** index.html with this page's theme, Search & sharing and site content from Uplink in its <head>. */
+/**
+ * index.html with this page's theme, Search & sharing and site content from Uplink in its <head>, and in
+ * #root what a visitor without JavaScript sees (the app replaces it when it mounts).
+ */
 export async function renderPage(pagePath: string): Promise<string> {
   const site = await getSiteData().catch(() => null);
-  const head = await renderHead(pagePath, site);
-  return readIndex().replace("</head>", head + "</head>");
+  const [head, root] = await Promise.all([renderHead(pagePath, site), renderRoot(pagePath, site)]);
+  return readIndex()
+    .replace("</head>", () => head + "</head>")
+    .replace('<div id="root"></div>', () => `<div id="root">${root}</div>`);
 }
 
 staticRoute.get("/{*splat}", async function (req: Request, res: Response, next: NextFunction) {

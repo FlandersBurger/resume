@@ -30,6 +30,8 @@ export interface SiteData {
   contactSubjects: { name: string; icon: string; text: string }[];
   hobbies: { name: string; icon: string }[];
   quizzes: { slug: string; title: string; description: string }[];
+  /** The published legal pages, in Uplink's footer order. */
+  legal: { label: string; path: string }[];
   credit: boolean;
 }
 
@@ -80,6 +82,7 @@ export const EMPTY_SITE: SiteData = {
   contactSubjects: [],
   hobbies: [],
   quizzes: [],
+  legal: [],
   credit: false,
 };
 
