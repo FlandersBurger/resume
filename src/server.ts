@@ -20,6 +20,7 @@ import { KARAOKE_NOTICE_TOPIC, KARAOKE_ROOM_TOPIC, karaokeChannel, karaokeRoute 
 import { postsRoute } from "@api/posts";
 import { staticRoute } from "@root/controllers/static";
 import { sitemapRoute } from "@root/controllers/sitemap";
+import { llmsRoute } from "@root/controllers/llms";
 import { uplinkRoute } from "@root/controllers/uplink";
 import { uplinkSiteRoute } from "@root/controllers/uplinkSite";
 import { telegramRoute } from "@api/telegram";
@@ -93,6 +94,7 @@ app.use("/bots/tenthings", tenthingsTelegramBotRoute);
 
 app.use(uplinkSiteRoute);
 app.use(sitemapRoute);
+app.use(llmsRoute);
 app.use(staticRoute);
 
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
