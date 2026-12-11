@@ -353,6 +353,11 @@ export default function TenThingsReview() {
         )}
       </div>
 
+      {!reviews && !failed && (
+        <p className="text-muted" role="status">
+          <i className="fas fa-spinner fa-spin" /> Loading the reviews…
+        </p>
+      )}
       {failed && <div className="text-danger">Failed to load the reviews.</div>}
       {reviews && !reviews.length && <p>Nothing to review. Claude vets a few lists every day.</p>}
       {selected && reviews && (

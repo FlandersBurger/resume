@@ -186,6 +186,8 @@ listSchema.index({ plays: -1, language: 1 });
 listSchema.index({ language: 1, starred: 1 });
 // A translation group is an original List plus every List translated from it.
 listSchema.index({ translationOf: 1, language: 1 });
+// Lists due for a review are those that change often and haven't been edited in a while (src/controllers/bots/tenthings/reviews.ts).
+listSchema.index({ frequency: 1, modifyDate: 1 });
 
 for (const name in db) {
   List[name] = db[name].model<IList>("List", listSchema);
