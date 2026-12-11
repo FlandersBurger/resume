@@ -10,3 +10,6 @@
 *.ico binary
 *.wav binary
 *.woff2 binary
+
+# Uplink backup JSON must stay byte-identical to its manifest checksums.
+uplink-backup/*.json text eol=lf

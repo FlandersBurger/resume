@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import express, { Request, Response, Router } from "express";
-import { expireUplinkTags, getUplinkJson, UplinkError } from "@root/uplink";
+import { expireUplinkTags, getLiveUplinkJson, UplinkError } from "@root/uplink";
 
 // Uplink's site routes, adapted from its Next.js kit. Mount this before express.json():
 // the webhook signature covers the raw body bytes.
@@ -50,7 +50,7 @@ const reasonFor = (error: unknown): Reason => {
 
 const checkUplink = async (): Promise<Answer> => {
   try {
-    const body = await getUplinkJson<{ data?: { sites?: unknown } }>("/api/v1/heartbeat", { noCache: true });
+    const body = await getLiveUplinkJson<{ data?: { sites?: unknown } }>("/api/v1/heartbeat", { noCache: true });
     const listed = body.data?.sites;
     const sites = Array.isArray(listed) ? listed.filter((site): site is string => typeof site === "string") : [];
     return { status: 200, body: { uplink: "ok", sites } };

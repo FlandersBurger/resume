@@ -1,1 +1,6 @@
 dist/
+# Uplink backup and the files copied verbatim from Uplink: reformatting breaks checksums and future updates.
+uplink-backup/
+public/uplink-backup/
+src/uplinkFallback.ts
+scripts/uplink-backup.mjs

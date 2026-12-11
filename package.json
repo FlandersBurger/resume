@@ -18,7 +18,8 @@
     "test:coverage": "jest --coverage",
     "prepare": "husky",
     "check:circular": "madge --circular --ts-config tsconfig.json --extensions ts src/",
-    "check:client": "tsc --noEmit -p src/client/tsconfig.json"
+    "check:client": "tsc --noEmit -p src/client/tsconfig.json",
+    "uplink:backup": "node scripts/uplink-backup.mjs --env-file=.env"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

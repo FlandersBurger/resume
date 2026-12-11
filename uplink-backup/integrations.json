@@ -1,0 +1,44 @@
+{
+  "consent_default": null,
+  "credit": {
+    "message": "This site's content is managed with Uplink — a headless CMS that gives editors a studio, developers a typed API, and AI agents a safe way in, while the live site stays as it is until someone publishes.",
+    "name": "Uplink",
+    "url": "https://www.uplinkcms.com/?ref=site-credit"
+  },
+  "footer_credit": {
+    "href": "/uplink",
+    "label": "Uplink",
+    "required": false,
+    "text": "Powered by"
+  },
+  "integrations": [
+    {
+      "category": "analytics",
+      "config": {
+        "site_id": "f4a60ff244005e16"
+      },
+      "consent": null,
+      "consent_category": "necessary",
+      "csp": {
+        "connect": [
+          "https://www.uplinkcms.com"
+        ],
+        "font": [],
+        "frame": [],
+        "img": [],
+        "script": [],
+        "style": []
+      },
+      "provider": "uplink_analytics",
+      "requires_consent": false,
+      "scripts": [
+        {
+          "id": "uplink-analytics",
+          "inline": "(function(){var w=window,d=document,n=navigator;if(w.__uplinkAnalytics)return;w.__uplinkAnalytics=1;var E=\"https://www.uplinkcms.com/api/v1/collect\",S=\"f4a60ff244005e16\",O=null,R=[],last=null,first=1;function screen(c,q){for(var i=0;i<R.length;i++){if(R[i][0]===c&&q.get(R[i][1])===R[i][2])return R[i][3];}return null;}function send(){try{if(w.top!==w||n.webdriver)return;var l=w.location,q=new URLSearchParams(l.search),p=l.pathname||\"/\",c=p.length>1?p.replace(/\\/+$/,\"\"):p,x=screen(c,q);if(x)p=c=x;if(p===last||/^\\/uplink(\\/|$)/.test(p))return;if(O&&O.indexOf(c)<0){last=null;return;}last=p;var b={s:S,p:p,w:w.innerWidth||0},m={utm_source:\"us\",utm_medium:\"um\",utm_campaign:\"uc\"};for(var k in m){var v=q.get(k);if(v)b[m[k]]=v.slice(0,100);}if(first&&d.referrer)b.r=d.referrer.slice(0,500);first=0;if(w.__uplinkVid)b.v=w.__uplinkVid;post(b);}catch(e){}}function post(b){var body=JSON.stringify(b);if(n.sendBeacon&&n.sendBeacon(E,body))return;fetch(E,{method:\"POST\",body:body,keepalive:true,mode:\"no-cors\",credentials:\"omit\"});}w.__uplinkAnalyticsView=function(p){try{if(w.top!==w||n.webdriver||typeof p!==\"string\"||!/^\\/[a-z0-9\\-\\/]*$/.test(p))return;if(O&&O.indexOf(p)<0)return;last=p;var b={s:S,p:p,w:w.innerWidth||0};if(w.__uplinkVid)b.v=w.__uplinkVid;post(b);}catch(e){}};w.__uplinkAnalyticsLink=function(){try{if(last!==null&&w.__uplinkVid)post({s:S,p:last,v:w.__uplinkVid,l:1});}catch(e){}};var h=w.history;[\"pushState\",\"replaceState\"].forEach(function(f){var o=h[f];h[f]=function(){var r=o.apply(this,arguments);setTimeout(send,0);return r;};});w.addEventListener(\"popstate\",function(){setTimeout(send,0);});send();})();",
+          "strategy": "afterInteractive"
+        }
+      ],
+      "styles": []
+    }
+  ]
+}

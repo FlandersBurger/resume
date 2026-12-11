@@ -34,6 +34,8 @@ export interface SiteImage {
 }
 
 type MediaField = {
+  id?: unknown;
+  version?: unknown;
   image_url?: unknown;
   width?: unknown;
   height?: unknown;
@@ -45,6 +47,8 @@ type MediaField = {
 };
 
 const UPLINK_IMAGE_PATH = /\/api\/v1\/media\/([0-9a-f-]{36})\/image$/i;
+const BACKUP_MEDIA_PATH = "/uplink-backup/media/";
+const MEDIA_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const str = (value: unknown): string | null => (typeof value === "string" && value ? value : null);
 const num = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
 
@@ -61,16 +65,16 @@ export function toSiteImage(value: unknown): SiteImage | null {
     return null;
   }
   const match = UPLINK_IMAGE_PATH.exec(parsed.pathname);
-  const version = parsed.searchParams.get("v");
-  if (!match || !version) return null;
+  // Read from the repository backup, image_url is the local copy; id and version still name the asset,
+  // so the image keeps its usual /api/media URL (which serves that copy while Uplink is away).
+  const fromBackup = !match && parsed.pathname.startsWith(BACKUP_MEDIA_PATH);
+  const id = match ? match[1] : fromBackup ? str(media.id) : null;
+  const version = match ? parsed.searchParams.get("v") : fromBackup ? String(num(media.version) ?? "") : null;
+  if (!id || !MEDIA_ID.test(id) || !version) return null;
   const fileName = str(media.file_name);
   return {
     src:
-      "/api/media/" +
-      match[1] +
-      (fileName ? "/" + encodeURIComponent(fileName) : "") +
-      "?v=" +
-      encodeURIComponent(version),
+      "/api/media/" + id + (fileName ? "/" + encodeURIComponent(fileName) : "") + "?v=" + encodeURIComponent(version),
     width: num(media.width),
     height: num(media.height),
     alt: str(media.altText) ?? str(media.alt_text) ?? "",
