@@ -12,7 +12,8 @@ const contentSecurityPolicy = [
   // Profile photos and list images come from arbitrary hosts
   "img-src 'self' data: blob: https:",
   "media-src 'self'",
-  "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com",
+  // Uplink analytics (Uplink → Integrations) reports page views to www.uplinkcms.com
+  "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://www.uplinkcms.com",
   // Uplink studio at /uplink
   "frame-src https://www.uplinkcms.com https://www.youtube.com https://player.vimeo.com https://open.spotify.com https://oauth.telegram.org https://resume-172205.firebaseapp.com",
   "frame-ancestors 'self'",

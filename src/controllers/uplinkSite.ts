@@ -6,6 +6,7 @@ import path from "path";
 import { findBackupMediaFile, getLiveUplinkJson, UPLINK_BACKUP_DIR, UplinkError } from "@root/uplink";
 import { getPageSeo, seoForClient } from "@root/uplinkHead";
 import { MOTION_SCRIPT } from "@root/uplinkMotion";
+import { getIntegrations, inlineScript, integrationsLoader } from "@root/uplinkIntegrations";
 import {
   getBusinessInfo,
   getListItems,
@@ -424,4 +425,25 @@ uplinkSiteRoute.get("/api/uplink-motion.js", (_req: Request, res: Response) => {
   res.type("application/javascript");
   res.setHeader("Cache-Control", "public, max-age=3600");
   res.send(MOTION_SCRIPT);
+});
+
+// --- Analytics tags from Uplink → Integrations (see src/uplinkIntegrations.ts) ---
+
+const INTEGRATIONS_CACHE = "public, max-age=300";
+
+uplinkSiteRoute.get("/api/uplink-integrations.js", async (_req: Request, res: Response) => {
+  res.type("application/javascript");
+  res.setHeader("Cache-Control", INTEGRATIONS_CACHE);
+  res.send(integrationsLoader(await getIntegrations()));
+});
+
+uplinkSiteRoute.get("/api/uplink-integrations/:id.js", async (req: Request, res: Response) => {
+  const code = inlineScript(await getIntegrations(), String(req.params.id));
+  if (code === null) {
+    res.sendStatus(404);
+    return;
+  }
+  res.type("application/javascript");
+  res.setHeader("Cache-Control", INTEGRATIONS_CACHE);
+  res.send(code);
 });

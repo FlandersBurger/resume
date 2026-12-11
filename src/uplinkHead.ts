@@ -1,7 +1,8 @@
 // What goes in index.html's <head> for each page, from Uplink: the theme (colours, fonts, sizes),
-// the dark-mode palette, Search & sharing tags, and the site data the app starts with.
-// Adapted from Uplink's Next.js kit (<UplinkTheme />, uplinkMetadata, <UplinkPageSeo>).
+// the dark-mode palette, Search & sharing tags, the analytics loader, and the site data the app starts with.
+// Adapted from Uplink's Next.js kit (<UplinkTheme />, uplinkMetadata, <UplinkPageSeo>, <UplinkIntegrations />).
 import { getListItems, readUplink, toSiteImage } from "@root/uplinkSite";
+import { getIntegrations, integrationsHead } from "@root/uplinkIntegrations";
 
 const MAX_CSS = 32 * 1024;
 const FONT_FILE = /^[a-f0-9]{64}\.woff2$/;
@@ -203,11 +204,12 @@ async function faviconHead(): Promise<string> {
 
 /** Everything that goes before </head> for one page. */
 export async function renderHead(path: string, site: SiteDataForHead | null): Promise<string> {
-  const [theme, dark, favicon, seo] = await Promise.all([
+  const [theme, dark, favicon, seo, integrations] = await Promise.all([
     themeHead(),
     darkPaletteHead(),
     faviconHead(),
     getPageSeo(path),
+    getIntegrations(),
   ]);
   const extra = seo && site && path === "/home" ? [personJsonLd(site, seo)] : [];
   return (
@@ -215,6 +217,7 @@ export async function renderHead(path: string, site: SiteDataForHead | null): Pr
     dark +
     favicon +
     (seo ? seoHead(seo, extra) : "") +
+    integrationsHead(integrations) +
     (site ? `<script id="site-data" type="application/json">${scriptJson(site)}</script>` : "")
   );
 }
