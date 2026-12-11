@@ -7,11 +7,13 @@
 //   • Only tags that need no consent load (Uplink's own cookieless analytics). Anything marked
 //     requires_consent, and the cookie banner, is left out: no tracking is the safe failure. Adding
 //     Google Analytics or a cookie banner in Uplink needs the kit's consent half ported first.
-//   • The site's Content-Security-Policy has no 'unsafe-inline' for scripts, so nothing is inlined
-//     in the page: /api/uplink-integrations.js injects each tag in Uplink's order, and an inline tag
-//     is served as its own same-origin file, /api/uplink-integrations/{id}.js, so it still runs in
-//     global scope as Uplink wrote it.
+//   • An inline tag that loads straight away goes in the page itself, as Uplink wrote it (Uplink's
+//     "Check site" reads the HTML without running it), and the Content-Security-Policy allows exactly
+//     that code by its sha256 hash (integrationsScriptHashes) — there is no 'unsafe-inline'. Lazy tags,
+//     and code that can't sit safely inside <script>, are served as their own same-origin file,
+//     /api/uplink-integrations/{id}.js, which /api/uplink-integrations.js injects in Uplink's order.
 //   • Nothing loads on /uplink — the studio is not site traffic.
+import { createHash } from "crypto";
 import { readUplink } from "@root/uplinkSite";
 
 type Strategy = "beforeInteractive" | "afterInteractive" | "lazyOnload";
@@ -137,23 +139,35 @@ export function inlineScript({ scripts }: SiteIntegrations, id: string): string 
 
 const attr = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
+/** The tags that load straight away on this page, in Uplink's order; none on /uplink. */
+const eagerScripts = (scripts: IntegrationScript[], path: string) =>
+  /^\/uplink(\/|$)/.test(path) ? [] : scripts.filter((script) => script.strategy !== "lazyOnload");
+
+/** Inline code that can go between <script> tags unchanged: nothing in it could end the tag early. */
+const inlinable = (script: IntegrationScript): script is IntegrationScript & { inline: string } =>
+  script.inline !== undefined && !/<\/script|<!--/i.test(script.inline);
+
+/** The CSP source for each inline tag integrationsHead puts on this page ('sha256-…'). */
+export function integrationsScriptHashes({ scripts }: SiteIntegrations, path = "/"): string[] {
+  return eagerScripts(scripts, path)
+    .filter(inlinable)
+    .map((script) => `'sha256-${createHash("sha256").update(script.inline, "utf8").digest("base64")}'`);
+}
+
 /**
  * What goes in each page's <head>: the generator tag (when Uplink sends a credit), every tag that loads
  * straight away, in Uplink's order (so it is in the HTML itself, where Uplink's "Check site" looks), and
  * the loader, which skips tags already on the page and adds the lazy ones once the page has loaded.
  */
 export function integrationsHead({ scripts, credit }: SiteIntegrations, path = "/"): string {
-  const eager = /^\/uplink(\/|$)/.test(path)
-    ? []
-    : scripts
-        .filter((script) => script.strategy !== "lazyOnload")
-        .map((script) => {
-          const src = script.src ?? `/api/uplink-integrations/${script.id}.js`;
-          const extra = Object.entries(script.attributes)
-            .map(([name, value]) => ` ${name}="${attr(value)}"`)
-            .join("");
-          return `<script id="${script.id}" src="${attr(src)}"${extra} defer></script>`;
-        });
+  const eager = eagerScripts(scripts, path).map((script) => {
+    const extra = Object.entries(script.attributes)
+      .map(([name, value]) => ` ${name}="${attr(value)}"`)
+      .join("");
+    if (inlinable(script)) return `<script id="${script.id}"${extra}>${script.inline}</script>`;
+    const src = script.src ?? `/api/uplink-integrations/${script.id}.js`;
+    return `<script id="${script.id}" src="${attr(src)}"${extra} defer></script>`;
+  });
   return (
     (credit ? `<meta name="generator" content="${credit.name}">` : "") +
     eager.join("") +

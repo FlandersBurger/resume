@@ -2,6 +2,8 @@ import express, { NextFunction, Request, Response, Router } from "express";
 import fs from "fs";
 import path from "path";
 import { renderHead, renderRoot } from "@root/uplinkHead";
+import { getIntegrations, integrationsScriptHashes } from "@root/uplinkIntegrations";
+import { contentSecurityPolicy, CSP_HEADER } from "@root/securityHeaders";
 import { getSiteData } from "@root/controllers/uplinkSite";
 export const staticRoute = Router();
 
@@ -51,19 +53,27 @@ const readIndex = () => {
 
 /**
  * index.html with this page's theme, Search & sharing and site content from Uplink in its <head>, and in
- * #root what a visitor without JavaScript sees (the app replaces it when it mounts).
+ * #root what a visitor without JavaScript sees (the app replaces it when it mounts). scriptHashes are the
+ * CSP sources for the inline scripts it carries.
  */
-export async function renderPage(pagePath: string): Promise<string> {
+export async function renderPage(pagePath: string): Promise<{ html: string; scriptHashes: string[] }> {
   const site = await getSiteData().catch(() => null);
-  const [head, root] = await Promise.all([renderHead(pagePath, site), renderRoot(pagePath, site)]);
-  return readIndex()
+  const integrations = getIntegrations();
+  const [head, root, scriptHashes] = await Promise.all([
+    renderHead(pagePath, site, integrations),
+    renderRoot(pagePath, site),
+    integrations.then((read) => integrationsScriptHashes(read, pagePath)),
+  ]);
+  const html = readIndex()
     .replace("</head>", () => head + "</head>")
     .replace('<div id="root"></div>', () => `<div id="root">${root}</div>`);
+  return { html, scriptHashes };
 }
 
 staticRoute.get("/{*splat}", async function (req: Request, res: Response, next: NextFunction) {
   try {
-    const html = await renderPage(req.path);
+    const { html, scriptHashes } = await renderPage(req.path);
+    res.setHeader(CSP_HEADER, contentSecurityPolicy(scriptHashes));
     res.setHeader("Cache-Control", "no-cache");
     res.type("html").send(html);
   } catch (error) {

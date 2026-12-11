@@ -1,3 +1,4 @@
+import { createHash } from "crypto";
 // The analytics tags from Uplink → Integrations: what loads, in what order, and what never does.
 import { getUplinkJson } from "@root/uplink";
 import { forgetUplinkAnswers } from "@root/uplinkSite";
@@ -5,6 +6,7 @@ import {
   getIntegrations,
   inlineScript,
   integrationsHead,
+  integrationsScriptHashes,
   integrationsLoader,
   parseIntegrations,
 } from "@root/uplinkIntegrations";
@@ -92,7 +94,7 @@ describe("what the site serves", () => {
   it("puts the generator tag, the tags that load straight away and the loader in the head", () => {
     expect(integrationsHead(parsed)).toBe(
       '<meta name="generator" content="Uplink">' +
-        '<script id="uplink-analytics" src="/api/uplink-integrations/uplink-analytics.js" defer></script>' +
+        '<script id="uplink-analytics">window.counted=1;</script>' +
         '<script data-uplink-integrations="4" src="/api/uplink-integrations.js" defer></script>',
     );
     expect(integrationsHead({ scripts: [], credit: null })).not.toContain("generator");
@@ -104,6 +106,23 @@ describe("what the site serves", () => {
     });
     expect(integrationsHead(lazy)).not.toContain('id="later"');
     expect(integrationsHead(parsed, "/uplink")).not.toContain('id="uplink-analytics"');
+  });
+
+  it("allows each inline tag in the page by the hash of exactly its code", () => {
+    const [hash] = integrationsScriptHashes(parsed);
+    const code = integrationsHead(parsed).match(/<script id="uplink-analytics">(.*?)<\/script>/)![1];
+    expect(hash).toBe(`'sha256-${createHash("sha256").update(code).digest("base64")}'`);
+    expect(integrationsScriptHashes(parsed, "/uplink")).toEqual([]);
+  });
+
+  it("serves code that could end the tag early as its own file instead, with no hash", () => {
+    const risky = parseIntegrations({
+      integrations: [
+        { ...analytics, scripts: [{ id: "risky", strategy: "afterInteractive", inline: "a='</script>';" }] },
+      ],
+    });
+    expect(integrationsHead(risky)).toContain('<script id="risky" src="/api/uplink-integrations/risky.js" defer>');
+    expect(integrationsScriptHashes(risky)).toEqual([]);
   });
 
   it("serves an inline tag as its own file, and only a known one", () => {
