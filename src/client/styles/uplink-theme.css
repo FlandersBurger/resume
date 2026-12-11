@@ -1,0 +1,127 @@
+/*
+ * Maps the site's styles onto the theme set in Uplink → Your site → Theme.
+ *
+ * The server puts the theme on every page as --uplink-* variables (see src/uplinkHead.ts);
+ * bootstrap.css and the app's styled-components only use the --c-* and app variables below.
+ *
+ * The second value in each var() is used only when Uplink sends no value for it: the site's
+ * look when it moved to Uplink. To change the look, change the theme in Uplink, not this file.
+ *
+ * Text sizes: Uplink writes them in rem for a 16px root, and Bootstrap 3 sets the root to 10px,
+ * so they are scaled by 1.6 here (fallbacks are in Uplink's units: 39px = 2.4375rem).
+ */
+
+:root {
+  /* Palette (Bootstrap theme) */
+  --c-primary: var(--uplink-color-primary, #2780e3);
+  --c-on-primary: var(--uplink-color-on-primary, #ffffff);
+  --c-secondary: var(--uplink-color-secondary, #222222);
+  --c-on-secondary: var(--uplink-color-on-secondary, #ffffff);
+  --c-tertiary: var(--uplink-color-tertiary, #337ab7);
+  --c-background: var(--uplink-color-background, #ffffff);
+  --c-text: var(--uplink-color-text, #212529);
+  --c-text-muted: var(--uplink-color-text-muted, #999999);
+  --c-border: var(--uplink-color-border, #dddddd);
+  --c-success: var(--uplink-color-success, #3fb618);
+  --c-warning: var(--uplink-color-warning, #ff7518);
+  --c-danger: var(--uplink-color-danger, #ff0039);
+  --c-info: var(--uplink-color-info, #9954bb);
+
+  /* Fonts */
+  --c-font-body: var(--uplink-font-body, "Source Sans Pro", Calibri, Candara, Arial, sans-serif);
+  --c-font-heading: var(--uplink-font-heading, "Source Sans Pro", Calibri, Candara, Arial, sans-serif);
+
+  /* Text sizes, weights and line heights */
+  --c-text-body: calc(var(--uplink-text-body, 0.9375rem) * 1.6);
+  --c-leading-body: var(--uplink-leading-body, 1.42857143);
+  --c-text-lead: calc(var(--uplink-text-lead, 1.0625rem) * 1.6);
+  --c-weight-lead: var(--uplink-weight-lead, 300);
+  --c-leading-lead: var(--uplink-leading-lead, 1.4);
+  --c-text-h1: calc(var(--uplink-text-h1, 2.4375rem) * 1.6);
+  --c-text-h2: calc(var(--uplink-text-h2, 2rem) * 1.6);
+  --c-text-h3: calc(var(--uplink-text-h3, 1.625rem) * 1.6);
+  --c-text-h4: calc(var(--uplink-text-h4, 1.1875rem) * 1.6);
+  --c-text-h5: calc(var(--uplink-text-h5, 0.9375rem) * 1.6);
+  --c-text-h6: calc(var(--uplink-text-h6, 0.8125rem) * 1.6);
+  --c-weight-h1: var(--uplink-weight-h1, 300);
+  --c-weight-h2: var(--uplink-weight-h2, 300);
+  --c-weight-h3: var(--uplink-weight-h3, 300);
+  --c-weight-h4: var(--uplink-weight-h4, 300);
+  --c-weight-h5: var(--uplink-weight-h5, 300);
+  --c-weight-h6: var(--uplink-weight-h6, 300);
+  --c-leading-h1: var(--uplink-leading-h1, 1.1);
+  --c-leading-h2: var(--uplink-leading-h2, 1.1);
+  --c-leading-h3: var(--uplink-leading-h3, 1.1);
+  --c-leading-h4: var(--uplink-leading-h4, 1.1);
+  --c-leading-h5: var(--uplink-leading-h5, 1.1);
+  --c-leading-h6: var(--uplink-leading-h6, 1.1);
+
+  /* The app's own surfaces and accents (light mode) */
+  --bg: var(--c-background);
+  --surface: var(--uplink-color-surface, #ffffff);
+  --surface-alt: var(--uplink-role-surface-alt, #f5f5f5);
+  --border: var(--c-border);
+  --border-soft: var(--uplink-role-border-soft, #eeeeee);
+  --text: var(--c-text);
+  --text-secondary: var(--uplink-role-text-secondary, #5a5a5a);
+  --text-muted: var(--c-text-muted);
+  --link: var(--uplink-role-app-link, #007bff);
+  --accent: var(--c-tertiary);
+  --accent-hover: var(--uplink-role-accent-strong, #286090);
+  --accent-soft: var(--uplink-role-accent-soft, #eaf4fb);
+  --accent-border: var(--uplink-role-accent-border, #9fc8e8);
+  --alert-badge: var(--uplink-role-app-danger, #d9534f);
+  --danger: var(--alert-badge);
+  --danger-hover: var(--uplink-role-app-danger-strong, #c9302c);
+  --success: var(--uplink-role-app-success, #5cb85c);
+  --success-text: var(--uplink-role-success-text, #3c763d);
+  --success-strong: var(--uplink-role-success-strong, #28a745);
+  --success-soft: var(--uplink-role-success-soft, #d4edda);
+  --warning-text: var(--uplink-role-warning-text, #e8a000);
+  --warning-soft: var(--uplink-role-warning-soft, #fef9e7);
+  --warning-border: var(--uplink-role-warning-border, #f5d87a);
+  /* Text on solid accent fills (badges, toasts) */
+  --on-fill: var(--c-on-secondary);
+
+  /* The printed résumé */
+  --print-accent: var(--uplink-role-print-accent, #2c5f8a);
+  --print-text: var(--uplink-role-print-text, #111111);
+  --print-name: var(--uplink-role-print-name, #1a1a1a);
+  --print-contact: var(--uplink-role-print-contact, #444444);
+  --print-label: var(--uplink-role-print-label, #888888);
+  --print-meta: var(--uplink-role-print-meta, #666666);
+  --print-bar-track: var(--uplink-role-print-bar-track, #e0e0e0);
+}
+
+/* Dark mode: the palette from Uplink → Dark mode colours (put on the page as --uplink-dark-*). */
+[data-theme="dark"] {
+  --bg: var(--uplink-dark-bg, #1a1a1a);
+  --surface: var(--uplink-dark-surface, #242424);
+  --surface-alt: var(--uplink-dark-surface-alt, #2e2e2e);
+  --border: var(--uplink-dark-border, #3a3a3a);
+  --border-soft: var(--uplink-dark-border-soft, #333333);
+  --text: var(--uplink-dark-text, #e8e8e8);
+  --text-secondary: var(--uplink-dark-text-secondary, #bbbbbb);
+  --text-muted: var(--uplink-dark-text-muted, #888888);
+  --link: var(--uplink-dark-link, #4dabf7);
+  --accent: var(--uplink-dark-accent, #5b9bd5);
+  --accent-hover: var(--uplink-dark-accent-hover, #7bb3e0);
+  --accent-soft: var(--uplink-dark-accent-soft, #1e2f3d);
+  --accent-border: var(--uplink-dark-accent-border, #3a5a75);
+  --danger: var(--uplink-dark-danger, #e57373);
+  --danger-hover: var(--uplink-dark-danger-hover, #ef9a9a);
+  --success: var(--uplink-dark-success, #81c784);
+  --success-text: var(--uplink-dark-success-text, #8fce8f);
+  --success-strong: var(--uplink-dark-success-strong, #2f9e52);
+  --success-soft: var(--uplink-dark-success-soft, #1f3d2a);
+  --warning-text: var(--uplink-dark-warning-text, #f0b429);
+  --warning-soft: var(--uplink-dark-warning-soft, #3d341a);
+  --warning-border: var(--uplink-dark-warning-border, #6b5a2a);
+}
+
+/* .lead grows on wider screens; with a theme from Uplink its size is already fluid. */
+@media (min-width: 768px) {
+  :root {
+    --c-text-lead: calc(var(--uplink-text-lead, 1.40625rem) * 1.6);
+  }
+}

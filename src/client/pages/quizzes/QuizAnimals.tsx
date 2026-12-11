@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Helmet } from "react-helmet-async";
+import { useSite } from "../../services/site";
 import { getQuizFiles } from "../../services/quizzes";
 
 function shuffle<T>(arr: T[]): T[] {
@@ -11,6 +11,8 @@ function toName(filename: string) {
 }
 
 export default function QuizAnimals() {
+  // The sounds stay in the repository (sounds/animals): Uplink holds images, not audio.
+  const title = useSite().quizzes.find((quiz) => quiz.slug === "animals")?.title;
   const [animals, setAnimals] = useState<{ sound: string; name: string; answers: string[]; guess: string | null }[]>(
     [],
   );
@@ -37,17 +39,7 @@ export default function QuizAnimals() {
 
   return (
     <div className="quiz-page">
-      <Helmet>
-        <title>Animal Sounds Quiz — belgocanadian.com</title>
-        <meta
-          name="description"
-          content="Can you identify animals by their sound? Listen and guess in this fun animal sounds quiz."
-        />
-        <meta property="og:title" content="Animal Sounds Quiz" />
-        <meta property="og:url" content="https://belgocanadian.com/animals" />
-        <link rel="canonical" href="https://belgocanadian.com/animals" />
-      </Helmet>
-      <h1>Animal Sounds</h1>
+      <h1>{title}</h1>
       {animals.map((animal, i) => {
         const panelClass = !animal.guess
           ? "panel-default"

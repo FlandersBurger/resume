@@ -16,8 +16,9 @@ const ToastWrapper = styled.div`
 
 const ToastItem = styled.div`
   pointer-events: auto;
-  background: #333;
-  color: #fff;
+  /* A lighter step of the secondary palette colour (#333 on #222) */
+  background: hsl(from var(--c-secondary) h s calc(l + 6.67));
+  color: var(--on-fill);
   padding: 10px 18px;
   border-radius: 4px;
   margin-bottom: 8px;

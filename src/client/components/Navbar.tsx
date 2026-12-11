@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import { useApp } from "../context/AppContext";
 import { useState, useEffect, useRef } from "react";
+import { useSite, useText } from "../services/site";
 
 const NavbarToggle = styled.button`
   flex-direction: column;
@@ -28,7 +29,7 @@ const HamBar = styled.span<{ $open: boolean; $which: number }>`
   display: block;
   width: 20px;
   height: 2px;
-  background: var(--text-muted, #666);
+  background: var(--text-muted);
   border-radius: 1px;
   transition:
     transform 0.25s ease,
@@ -70,8 +71,8 @@ const Drawer = styled.div<{ $open: boolean }>`
     left: 0;
     bottom: 0;
     width: 240px;
-    background: var(--bg, #fff);
-    border-right: 1px solid var(--border, #ddd);
+    background: var(--bg);
+    border-right: 1px solid var(--border);
     z-index: 99999;
     transform: translateX(${(p) => (p.$open ? "0" : "-100%")});
     transition: transform 0.25s ease;
@@ -89,18 +90,18 @@ const DrawerNav = styled.ul`
   span {
     display: block;
     padding: 10px 20px;
-    color: var(--text, #555);
+    color: var(--text);
     text-decoration: none;
     cursor: pointer;
     &:hover {
-      background: var(--surface, #f5f5f5);
-      color: var(--link, #333);
+      background: var(--surface);
+      color: var(--link);
     }
   }
 `;
 
 const DrawerDivider = styled.li`
-  border-top: 1px solid var(--border-soft, #eee);
+  border-top: 1px solid var(--border-soft);
 `;
 
 const ThemeToggle = styled.a`
@@ -120,8 +121,8 @@ const UnreadBadge = styled.span`
   height: 16px;
   padding: 0 4px;
   border-radius: 8px;
-  background: #d9534f;
-  color: #fff;
+  background: var(--alert-badge);
+  color: var(--on-fill);
   font-size: 10px;
   font-weight: 700;
   line-height: 16px;
@@ -175,42 +176,37 @@ export function Navbar() {
   } = useApp();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { nav } = useSite();
+  const t = useText();
+  const links = nav.filter((link) => link.group === "navbar");
+  const onOff = (on: boolean) => `${t("nav.admin_mode")}: ${t(on ? "nav.on" : "nav.off")}`;
+  const chatLabel = unreadChat ? t("nav.chat_unread", { count: unreadChat }) : t("nav.chat");
 
   return (
     <>
       <Overlay $open={mobileOpen} onClick={() => setMobileOpen(false)} />
       <Drawer $open={mobileOpen} onClick={() => setMobileOpen(false)}>
         <DrawerNav>
-          <li>
-            <Link to="/experience">Experience</Link>
-          </li>
-          <li>
-            <Link to="/skills">Skills</Link>
-          </li>
-          <li>
-            <Link to="/contact">Contact</Link>
-          </li>
-          <li>
-            <Link to="/doodles">Doodles</Link>
-          </li>
-          <li>
-            <Link to="/tenthings">Ten Things</Link>
-          </li>
+          {links.map((link) => (
+            <li key={link.path}>
+              <Link to={link.path}>{link.label}</Link>
+            </li>
+          ))}
           <DrawerDivider />
           <li>
-            <span onClick={toggleDarkMode}>{darkMode ? "Light mode" : "Dark mode"}</span>
+            <span onClick={toggleDarkMode}>{darkMode ? t("nav.light_mode") : t("nav.dark_mode")}</span>
           </li>
           <li>
-            <span onClick={() => window.print()}>Print resume</span>
+            <span onClick={() => window.print()}>{t("nav.print")}</span>
           </li>
           {currentUser ? (
             <>
               <li>
-                <Link to="/profile">Profile</Link>
+                <Link to="/profile">{t("nav.profile")}</Link>
               </li>
               {currentUser.admin && (
                 <li>
-                  <span onClick={toggleAdminMode}>Admin mode: {adminMode ? "on" : "off"}</span>
+                  <span onClick={toggleAdminMode}>{onOff(adminMode)}</span>
                 </li>
               )}
               <li>
@@ -220,13 +216,13 @@ export function Navbar() {
                     navigate("/home");
                   }}
                 >
-                  Logout
+                  {t("nav.logout")}
                 </span>
               </li>
             </>
           ) : (
             <li>
-              <span onClick={loginLoading ? undefined : openLogin}>{loginLoading ? "..." : "Login"}</span>
+              <span onClick={loginLoading ? undefined : openLogin}>{loginLoading ? "..." : t("nav.login")}</span>
             </li>
           )}
         </DrawerNav>
@@ -237,7 +233,7 @@ export function Navbar() {
             <NavbarToggle
               type="button"
               className="navbar-toggle"
-              aria-label="Toggle navigation"
+              aria-label={t("nav.toggle")}
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen((o) => !o)}
             >
@@ -246,33 +242,23 @@ export function Navbar() {
               <HamBar $open={mobileOpen} $which={2} />
             </NavbarToggle>
             <Link className="navbar-brand" to="/home">
-              Resume
+              {t("nav.brand")}
             </Link>
           </div>
           <div className="navbar-collapse collapse" id="navbar-collapse">
             <ul className="nav navbar-nav">
-              <li>
-                <Link to="/experience">Experience</Link>
-              </li>
-              <li>
-                <Link to="/skills">Skills</Link>
-              </li>
-              <li>
-                <Link to="/contact">Contact</Link>
-              </li>
-              <li>
-                <Link to="/doodles">Doodles</Link>
-              </li>
-              <li>
-                <Link to="/tenthings">Ten Things</Link>
-              </li>
+              {links.map((link) => (
+                <li key={link.path}>
+                  <Link to={link.path}>{link.label}</Link>
+                </li>
+              ))}
             </ul>
             <ul className="nav navbar-nav navbar-right">
               <li>
                 <ThemeToggle
                   role="button"
-                  title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-                  aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+                  title={darkMode ? t("nav.switch_light") : t("nav.switch_dark")}
+                  aria-label={darkMode ? t("nav.switch_light") : t("nav.switch_dark")}
                   onClick={toggleDarkMode}
                 >
                   <i className={`fa ${darkMode ? "fa-sun" : "fa-moon"}`} />
@@ -280,12 +266,7 @@ export function Navbar() {
               </li>
               {currentUser && (
                 <li>
-                  <ChatLink
-                    role="button"
-                    title={unreadChat ? `Chat (${unreadChat} unread)` : "Chat"}
-                    aria-label={unreadChat ? `Chat (${unreadChat} unread)` : "Chat"}
-                    onClick={openChat}
-                  >
+                  <ChatLink role="button" title={chatLabel} aria-label={chatLabel} onClick={openChat}>
                     <i className="fa fa-comments" />
                     {unreadChat > 0 && <UnreadBadge>{unreadChat > 9 ? "9+" : unreadChat}</UnreadBadge>}
                   </ChatLink>
@@ -295,8 +276,8 @@ export function Navbar() {
                 <a
                   role="button"
                   style={{ cursor: "pointer" }}
-                  title="Print resume"
-                  aria-label="Print resume"
+                  title={t("nav.print")}
+                  aria-label={t("nav.print")}
                   onClick={() => window.print()}
                 >
                   <i className="fa fa-print" />
@@ -318,20 +299,20 @@ export function Navbar() {
                   }
                 >
                   <li>
-                    <Link to="/profile">Profile</Link>
+                    <Link to="/profile">{t("nav.profile")}</Link>
                   </li>
                   <li>
-                    <Link to="/policy">Privacy Policy</Link>
+                    <Link to="/policy">{t("nav.privacy")}</Link>
                   </li>
                   <li>
-                    <Link to="/terms">Terms of Service</Link>
+                    <Link to="/terms">{t("nav.terms")}</Link>
                   </li>
                   {currentUser.admin && (
                     <>
                       <li role="separator" className="divider" />
                       <li>
                         <a role="button" style={{ cursor: "pointer" }} onClick={toggleAdminMode}>
-                          Admin mode: {adminMode ? "on" : "off"}
+                          {onOff(adminMode)}
                         </a>
                       </li>
                     </>
@@ -346,7 +327,7 @@ export function Navbar() {
                         navigate("/home");
                       }}
                     >
-                      Logout
+                      {t("nav.logout")}
                     </a>
                   </li>
                 </Dropdown>
@@ -354,11 +335,11 @@ export function Navbar() {
                 <li>
                   <a
                     role="button"
-                    aria-label="Login"
+                    aria-label={t("nav.login")}
                     style={{ cursor: loginLoading ? "default" : "pointer" }}
                     onClick={loginLoading ? undefined : openLogin}
                   >
-                    {loginLoading ? <i className="fa fa-spinner fa-spin" /> : "Login"}
+                    {loginLoading ? <i className="fa fa-spinner fa-spin" /> : t("nav.login")}
                   </a>
                 </li>
               )}

@@ -2,7 +2,7 @@ import { useState } from "react";
 import styled from "styled-components";
 import { sendEmail } from "../services/email";
 import { useApp } from "../context/AppContext";
-import { Helmet } from "react-helmet-async";
+import { useSite, useText } from "../services/site";
 import { PageContainer } from "../components/layout";
 
 const FieldRow = styled.div`
@@ -89,76 +89,41 @@ const SuccessBox = styled.div`
   }
 `;
 
-const OPTIONS = [
-  {
-    name: "Spam",
-    icon: "fa fa-bug",
-    text: "I am a spam bot and automatically check the first option I find!",
-  },
-  {
-    name: "Opportunity",
-    icon: "fa fa-briefcase",
-    text: "You seem to have the skills I seek, I'd like to talk about some opportunities.",
-  },
-  {
-    name: "Resume",
-    icon: "fa fa-file-text",
-    text: "I dig the resume, how did you make it?",
-  },
-  {
-    name: "Other",
-    icon: "fa fa-question-circle",
-    text: "Sumtin else!",
-  },
-];
-
 export default function Contact() {
   const { toast } = useApp();
+  const { contactSubjects } = useSite();
+  const t = useText();
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
-  const [contact, setContact] = useState({ email: "", name: "", phone: "", about: "Spam", message: "" });
+  const [contact, setContact] = useState({ email: "", name: "", phone: "", about: "", message: "" });
+  const about = contact.about || contactSubjects[0]?.name || "";
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     setSending(true);
     try {
-      await sendEmail(contact);
-      toast("Message sent");
+      await sendEmail({ ...contact, about });
+      toast(t("contact.toast_sent"));
       setSent(true);
     } catch {
-      toast("Message send failed");
+      toast(t("contact.toast_failed"));
       setSending(false);
     }
   };
 
   return (
     <PageContainer $maxWidth="540px">
-      <Helmet>
-        <title>Contact — Laurent Debacker</title>
-        <meta
-          name="description"
-          content="Get in touch with Laurent Debacker — available for full stack development opportunities in Canada and remotely."
-        />
-        <meta property="og:title" content="Contact — Laurent Debacker" />
-        <meta
-          property="og:description"
-          content="Get in touch with Laurent Debacker — available for full stack development opportunities."
-        />
-        <meta property="og:url" content="https://belgocanadian.com/contact" />
-        <link rel="canonical" href="https://belgocanadian.com/contact" />
-      </Helmet>
-
       {sent ? (
         <SuccessBox>
           <i className="fa fa-check-circle" />
-          <h4>Message sent!</h4>
-          <p>Thanks for dropping a line — I usually read my emails the same day unless I happen to be on holiday :)</p>
+          <h4>{t("contact.sent_title")}</h4>
+          <p>{t("contact.sent_text")}</p>
         </SuccessBox>
       ) : (
         <form onSubmit={handleSend}>
           <FieldRow>
             <Field>
-              <label>Name</label>
+              <label>{t("contact.name")}</label>
               <input
                 className="form-control"
                 type="text"
@@ -167,7 +132,7 @@ export default function Contact() {
               />
             </Field>
             <Field>
-              <label>Email</label>
+              <label>{t("contact.email")}</label>
               <input
                 className="form-control"
                 type="email"
@@ -178,7 +143,7 @@ export default function Contact() {
           </FieldRow>
 
           <Field>
-            <label>Phone</label>
+            <label>{t("contact.phone")}</label>
             <input
               className="form-control"
               type="tel"
@@ -188,13 +153,13 @@ export default function Contact() {
           </Field>
 
           <Field>
-            <label>Subject</label>
+            <label>{t("contact.subject")}</label>
             <SubjectGrid>
-              {OPTIONS.map((option) => (
+              {contactSubjects.map((option) => (
                 <SubjectCard
                   key={option.name}
                   type="button"
-                  $active={contact.about === option.name}
+                  $active={about === option.name}
                   onClick={() => setContact({ ...contact, about: option.name })}
                 >
                   <SubjectLabel>
@@ -208,7 +173,7 @@ export default function Contact() {
           </Field>
 
           <Field>
-            <label htmlFor="message">Message</label>
+            <label htmlFor="message">{t("contact.message")}</label>
             <textarea
               id="message"
               className="form-control"
@@ -219,7 +184,8 @@ export default function Contact() {
           </Field>
 
           <button type="submit" className="btn btn-default btn-block btn-lg" disabled={sending}>
-            <i className={`fa ${sending ? "fa-spinner fa-spin" : "fa-paper-plane"}`} /> {sending ? "Sending…" : "Send"}
+            <i className={`fa ${sending ? "fa-spinner fa-spin" : "fa-paper-plane"}`} />{" "}
+            {sending ? t("contact.sending") : t("contact.send")}
           </button>
         </form>
       )}

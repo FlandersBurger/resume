@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { useApp } from "../../client/context/AppContext";
 import { Navbar } from "../../client/components/Navbar";
 import { defaultContextValue, AppContextValue } from "../__mocks__/AppContextMock";
+import { WithSite } from "../__mocks__/siteFixture";
 
 jest.mock("../../client/context/AppContext", () => ({ useApp: jest.fn() }));
 jest.mock("../../client/services/firebase", () => ({ firebaseSignOut: jest.fn() }));
@@ -12,9 +13,11 @@ const mockUseApp = useApp as jest.MockedFunction<typeof useApp>;
 function renderNavbar(overrides: Partial<AppContextValue> = {}) {
   mockUseApp.mockReturnValue({ ...defaultContextValue, ...overrides });
   return render(
-    <MemoryRouter>
-      <Navbar />
-    </MemoryRouter>,
+    <WithSite>
+      <MemoryRouter>
+        <Navbar />
+      </MemoryRouter>
+    </WithSite>,
   );
 }
 

@@ -1,10 +1,18 @@
 import express, { NextFunction, Request, Response, Router } from "express";
+import fs from "fs";
 import path from "path";
+import { renderHead } from "@root/uplinkHead";
+import { getSiteData } from "@root/controllers/uplinkSite";
 export const staticRoute = Router();
 
+const CLIENT_DIR = path.resolve(__dirname, "../../dist/client");
+const INDEX_HTML = path.join(CLIENT_DIR, "index.html");
+
 // Vite's /assets files are content-hashed, so they can be cached forever; index.html must always revalidate.
+// index: false — "/" goes through the page handler below like every other route, so it gets its head too.
 staticRoute.use(
-  express.static(path.resolve(__dirname, "../../dist/client"), {
+  express.static(CLIENT_DIR, {
+    index: false,
     setHeaders: (res, filePath) => {
       if (filePath.includes(`${path.sep}assets${path.sep}`)) {
         res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
@@ -16,7 +24,6 @@ staticRoute.use(express.static(__dirname + "/../../data"));
 staticRoute.use(express.static(__dirname + "/../../resources", { maxAge: "1d" }));
 staticRoute.use(express.static(__dirname + "/../../images", { maxAge: "1d" }));
 staticRoute.use(express.static(__dirname + "/../../sounds", { maxAge: "1d" }));
-staticRoute.use(express.static(__dirname + "/../../data"));
 
 // A missing hashed chunk means a tab from a previous deploy; don't answer it with index.html.
 staticRoute.use("/assets", (_, res: Response) => {
@@ -32,7 +39,29 @@ staticRoute.get("/*splat", function (req: Request, res: Response, next: NextFunc
   next();
 });
 
-staticRoute.get("/*splat", function (_, res: Response) {
-  const reactIndex = path.resolve(__dirname, "../../dist/client/index.html");
-  res.sendFile(reactIndex);
+let indexTemplate: { mtimeMs: number; html: string } | null = null;
+
+const readIndex = () => {
+  const { mtimeMs } = fs.statSync(INDEX_HTML);
+  if (!indexTemplate || indexTemplate.mtimeMs !== mtimeMs) {
+    indexTemplate = { mtimeMs, html: fs.readFileSync(INDEX_HTML, "utf8") };
+  }
+  return indexTemplate.html;
+};
+
+/** index.html with this page's theme, Search & sharing and site content from Uplink in its <head>. */
+export async function renderPage(pagePath: string): Promise<string> {
+  const site = await getSiteData().catch(() => null);
+  const head = await renderHead(pagePath, site);
+  return readIndex().replace("</head>", head + "</head>");
+}
+
+staticRoute.get("/{*splat}", async function (req: Request, res: Response, next: NextFunction) {
+  try {
+    const html = await renderPage(req.path);
+    res.setHeader("Cache-Control", "no-cache");
+    res.type("html").send(html);
+  } catch (error) {
+    next(error);
+  }
 });

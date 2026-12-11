@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import DOMPurify from "dompurify";
 import styled from "styled-components";
-import { Helmet } from "react-helmet-async";
+import { SiteImg } from "../components/SiteImg";
+import { Skill, SiteImage, useResume, useText } from "../services/site";
 
 const SkillsPage = styled.div`
   width: 100%;
+  /* The skill list is painted in the secondary palette colour (#222) and lighter steps of it. */
+  --skill-item: var(--c-secondary);
+  --skill-item-hover: hsl(from var(--c-secondary) h s calc(l + 6.67));
+  --skill-item-active: hsl(from var(--c-secondary) h s calc(l + 13.33));
 `;
 
 const SkillSelectorWrap = styled.div`
@@ -33,12 +38,12 @@ const SelectableSkill = styled.div<{ $highlighted?: boolean }>`
   border-radius: 8px;
   cursor: pointer;
   &:hover .skill-item-inner {
-    background-color: #333;
+    background-color: var(--skill-item-hover);
   }
   ${({ $highlighted }) =>
     $highlighted &&
     `
-    .skill-item-inner { background-color: #444 !important; }
+    .skill-item-inner { background-color: var(--skill-item-active) !important; }
     .skill-percentage-bar { background-color: rgba(255,255,255,0.9); }
   `}
 `;
@@ -47,7 +52,7 @@ const SkillItem = styled.div`
   display: flex;
   align-items: center;
   position: relative;
-  background-color: #222;
+  background-color: var(--skill-item);
   border-radius: 8px;
   margin: 4px;
   width: calc(100% - 8px);
@@ -66,7 +71,7 @@ const SkillLabel = styled.p`
   margin: 0;
   font-size: 0.85em;
   font-weight: 500;
-  color: #fff;
+  color: var(--c-on-secondary);
 `;
 
 const SkillPercentageBar = styled.div<{ $width: number }>`
@@ -79,26 +84,7 @@ const SkillPercentageBar = styled.div<{ $width: number }>`
   border-radius: 0 0 8px 8px;
 `;
 
-interface Skill {
-  code: string;
-  name: string;
-  image: string;
-  description: string;
-  tldr?: string;
-  enabled: boolean;
-  percentage: number;
-  category: string;
-}
-
-interface Project {
-  name: string;
-  skills?: string[];
-}
-interface Job {
-  projects?: Project[];
-}
-
-function DoughnutChart({ percentage, image }: { percentage: number; image: string }) {
+function DoughnutChart({ percentage, image }: { percentage: number; image: SiteImage | null }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -114,34 +100,42 @@ function DoughnutChart({ percentage, image }: { percentage: number; image: strin
       lineW = 15;
     const start = -Math.PI / 2;
     const end = start + (2 * Math.PI * percentage) / 100;
+    // The ring's track and fill follow the theme: the border colour and the skill list's hover shade.
+    const styles = getComputedStyle(canvas);
+    const track = styles.getPropertyValue("--c-border").trim();
+    const fill = styles.getPropertyValue("--skill-item-hover").trim();
     ctx.clearRect(0, 0, size, size);
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, 2 * Math.PI);
-    ctx.strokeStyle = "#ddd";
+    ctx.strokeStyle = track;
     ctx.lineWidth = lineW;
     ctx.stroke();
     ctx.beginPath();
     ctx.arc(cx, cy, r, start, end);
-    ctx.strokeStyle = "#333";
+    ctx.strokeStyle = fill;
     ctx.lineWidth = lineW;
     ctx.stroke();
   }, [percentage]);
   return (
     <div className="selected-skill" style={{ position: "relative", width: 150, height: 150, margin: "0 auto" }}>
       <canvas ref={canvasRef} />
-      <img
-        src={`/skills/${image}`}
-        alt=""
-        style={{
-          position: "absolute",
-          top: "50%",
-          left: "50%",
-          transform: "translate(-50%, -50%)",
-          maxWidth: 60,
-          maxHeight: 60,
-          pointerEvents: "none",
-        }}
-      />
+      {image && (
+        <SiteImg
+          image={image}
+          sizes="60px"
+          maxWidth={128}
+          alt=""
+          style={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            maxWidth: 60,
+            maxHeight: 60,
+            pointerEvents: "none",
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -149,51 +143,27 @@ function DoughnutChart({ percentage, image }: { percentage: number; image: strin
 export default function Skills() {
   const [categories, setCategories] = useState<Record<string, Skill[]>>({});
   const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null);
-  const [projects, setProjects] = useState<Project[]>([]);
-
-  const helmetNode = (
-    <Helmet>
-      <title>Technical Skills — Laurent Debacker</title>
-      <meta
-        name="description"
-        content="Technical skills of Laurent Debacker: programming languages, frameworks, databases, and tools used across full stack development projects."
-      />
-      <meta property="og:title" content="Technical Skills — Laurent Debacker" />
-      <meta
-        property="og:description"
-        content="Technical skills of Laurent Debacker: programming languages, frameworks, databases, and tools."
-      />
-      <meta property="og:url" content="https://belgocanadian.com/skills" />
-      <link rel="canonical" href="https://belgocanadian.com/skills" />
-    </Helmet>
-  );
+  const resume = useResume();
+  const t = useText();
 
   useEffect(() => {
-    fetch("/skills.json")
-      .then((r) => r.json())
-      .then((data: Skill[]) => {
-        const enabled = data.filter((s) => s.enabled);
-        const cats = enabled.reduce<Record<string, Skill[]>>((acc, skill) => {
-          if (!acc[skill.category]) acc[skill.category] = [];
-          acc[skill.category].push(skill);
-          return acc;
-        }, {});
-        setCategories(cats);
-        if (enabled.length) setSelectedSkill(enabled[0]);
-      });
-    fetch("/experience.json")
-      .then((r) => r.json())
-      .then((jobs: Job[]) => {
-        setProjects(jobs.reduce<Project[]>((acc, j) => (j.projects ? acc.concat(j.projects) : acc), []));
-      });
-  }, []);
+    if (!resume) return;
+    const enabled = resume.skills.filter((s) => s.enabled);
+    const cats = enabled.reduce<Record<string, Skill[]>>((acc, skill) => {
+      if (!acc[skill.category]) acc[skill.category] = [];
+      acc[skill.category].push(skill);
+      return acc;
+    }, {});
+    setCategories(cats);
+    if (enabled.length) setSelectedSkill(enabled[0]);
+  }, [resume]);
 
+  const projects = resume?.jobs.flatMap((job) => job.projects) ?? [];
   const filteredProjects = selectedSkill ? projects.filter((p) => p.skills?.includes(selectedSkill.code)) : [];
 
   return (
     <SkillsPage>
-      {helmetNode}
-      <h1>Skills</h1>
+      <h1>{t("skills.heading")}</h1>
       <SkillSelectorWrap className="col-xs-3" style={{ padding: 0 }}>
         <SkillSelector>
           {Object.entries(categories).map(([categoryName, categorySkills]) => (
@@ -208,7 +178,7 @@ export default function Skills() {
                     onClick={() => setSelectedSkill(skill)}
                   >
                     <SkillItem className="skill-item-inner">
-                      <img src={`/skills/${skill.image}`} alt={skill.name} />
+                      {skill.logo && <SiteImg image={skill.logo} sizes="42px" maxWidth={128} alt={skill.name} />}
                       <SkillLabel>{skill.name}</SkillLabel>
                       <SkillPercentageBar className="skill-percentage-bar" $width={skill.percentage} />
                     </SkillItem>
@@ -221,19 +191,19 @@ export default function Skills() {
       <div className="skill-display col-xs-9">
         {selectedSkill && (
           <>
-            <DoughnutChart percentage={selectedSkill.percentage} image={selectedSkill.image} />
+            <DoughnutChart percentage={selectedSkill.percentage} image={selectedSkill.logo} />
             <div className="selected-skill-text">
               <h1>{selectedSkill.name}</h1>
               <p dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(selectedSkill.description) }} />
               {selectedSkill.tldr && (
                 <p>
-                  <strong title="Too Long; Didn't Read">TL;DR</strong>{" "}
+                  <strong title={t("common.tldr_title")}>{t("common.tldr")}</strong>{" "}
                   <span dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(selectedSkill.tldr) }} />
                 </p>
               )}
               {filteredProjects.length > 0 && (
                 <>
-                  <h3>Used in projects:</h3>
+                  <h3>{t("skills.used_in")}</h3>
                   <ul>
                     {filteredProjects.map((p) => (
                       <li key={p.name}>{p.name}</li>

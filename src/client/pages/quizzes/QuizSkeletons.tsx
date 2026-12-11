@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Helmet } from "react-helmet-async";
-import { getQuizFiles } from "../../services/quizzes";
-import { type ImageCredit, skeletonCredits } from "./skeletonCredits";
+import { SiteImg } from "../../components/SiteImg";
+import type { SiteImage } from "../../services/site";
+import { type ImageCredit, useQuiz } from "./QuizBase";
 
 function ImageCreditLine({ credit }: { credit: ImageCredit }) {
   return (
@@ -27,27 +27,34 @@ function shuffle<T>(arr: T[]): T[] {
   return [...arr].sort(() => Math.random() - 0.5);
 }
 
-function toName(filename: string) {
-  return filename.replace(/\.[^.]+$/, "").replace(/_/g, " ");
+interface Animal {
+  photo: SiteImage;
+  credit: ImageCredit | null;
+  name: string;
+  answers: string[];
+  guess: string | null;
 }
 
 export default function QuizSkeletons() {
-  const [animals, setAnimals] = useState<{ image: string; name: string; answers: string[]; guess: string | null }[]>(
-    [],
-  );
+  const quiz = useQuiz("skeletons");
+  const [animals, setAnimals] = useState<Animal[]>([]);
 
   useEffect(() => {
-    getQuizFiles("skeletons").then((files) => {
-      const names = files.map(toName);
-      setAnimals(
-        files.map((image) => {
-          const name = toName(image);
-          const others = shuffle(names.filter((n) => n !== name)).slice(0, 5);
-          return { image, name, answers: shuffle([name, ...others]), guess: null };
-        }),
-      );
-    });
-  }, []);
+    if (!quiz) return;
+    const names = quiz.items.map((item) => item.answer);
+    setAnimals(
+      quiz.items.map((item) => {
+        const others = shuffle(names.filter((n) => n !== item.answer)).slice(0, 5);
+        return {
+          photo: item.photo,
+          credit: item.credit,
+          name: item.answer,
+          answers: shuffle([item.answer, ...others]),
+          guess: null,
+        };
+      }),
+    );
+  }, [quiz]);
 
   const guess = (index: number, answer: string) => {
     setAnimals((prev) => prev.map((a, i) => (i === index ? { ...a, guess: answer } : a)));
@@ -58,17 +65,7 @@ export default function QuizSkeletons() {
 
   return (
     <div className="quiz-page quiz-photos-page">
-      <Helmet>
-        <title>Animal Skeletons Quiz — belgocanadian.com</title>
-        <meta
-          name="description"
-          content="Can you identify animals from their skeletons? Test your biology knowledge in this unique visual quiz."
-        />
-        <meta property="og:title" content="Animal Skeletons Quiz" />
-        <meta property="og:url" content="https://belgocanadian.com/skeletons" />
-        <link rel="canonical" href="https://belgocanadian.com/skeletons" />
-      </Helmet>
-      <h1>Animal Skeletons</h1>
+      <h1>{quiz?.title}</h1>
       {animals.map((animal, i) => {
         const panelClass = !animal.guess
           ? "panel-default"
@@ -79,8 +76,12 @@ export default function QuizSkeletons() {
           <div key={i} className={`panel ${panelClass}`}>
             <div className="panel-heading">{i + 1}</div>
             <div className="panel-body">
-              <img className="img-responsive img-rounded" src={`/skeletons/${animal.image}`} alt={animal.name} />
-              {skeletonCredits[animal.image] && <ImageCreditLine credit={skeletonCredits[animal.image]} />}
+              <SiteImg
+                className="img-responsive img-rounded"
+                image={animal.photo}
+                sizes="(max-width: 768px) 100vw, 750px"
+              />
+              {animal.credit && <ImageCreditLine credit={animal.credit} />}
               <div className="input-group" style={{ marginTop: 8 }}>
                 {animal.answers.map((answer) => {
                   let btnClass = "btn-default";

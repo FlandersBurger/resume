@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import DOMPurify from "dompurify";
 import styled from "styled-components";
-import { Helmet } from "react-helmet-async";
+import { SiteImg } from "../components/SiteImg";
+import { Job, Skill, useResume, useText } from "../services/site";
 
 const ExperiencePage = styled.div`
   padding-bottom: 100px;
@@ -65,7 +66,7 @@ const ProjectSkill = styled.div`
   max-width: 70px;
 `;
 
-const ProjectSkillImage = styled.img`
+const ProjectSkillImage = styled(SiteImg)`
   max-height: 30px;
   padding-right: 8px;
   padding-top: 4px;
@@ -75,61 +76,26 @@ const ProjectSkillImage = styled.img`
   }
 `;
 
-interface Skill {
-  code: string;
-  name: string;
-  image: string;
-  description: string;
-  enabled: boolean;
-  percentage: number;
-}
-
-interface Project {
-  name: string;
-  url?: string;
-  description?: string;
-  tldr?: string;
-  skills: string[];
-}
-
-interface Responsibility {
-  name: string;
-  description: string;
-}
-
-interface Job {
-  code: string;
-  company: string;
-  title: string;
-  image: string;
-  story: string;
-  startDate: string;
-  endDate?: string;
-  projects?: Project[];
-  responsibilities?: Responsibility[];
-}
-
-function getTimeSpan(job: Job) {
+function getTimeSpan(job: Job, today: string) {
   const start = new Date(job.startDate).getFullYear();
-  const end = job.endDate ? new Date(job.endDate).getFullYear() : "Today";
+  const end = job.endDate ? new Date(job.endDate).getFullYear() : today;
   return `${start} - ${end}`;
 }
 
 function JobSection({ job, skills }: { job: Job; skills: Skill[] }) {
   const [tab, setTab] = useState<"story" | "projects" | "responsibilities">("story");
   const getSkill = (code: string) => skills.find((s) => s.code === code);
+  const t = useText();
 
   return (
     <JobRow>
       <JobLogoArea>
-        <JobImageBox>
-          <img src={`/experience/${job.image}`} alt={job.company} />
-        </JobImageBox>
+        <JobImageBox>{job.logo && <SiteImg image={job.logo} sizes="120px" maxWidth={384} />}</JobImageBox>
       </JobLogoArea>
       <JobTitleArea>
         <h2>{job.company}</h2>
         <h4>
-          {job.title} ~ {getTimeSpan(job)}
+          {job.title} ~ {getTimeSpan(job, t("experience.today"))}
         </h4>
       </JobTitleArea>
       <JobBodyArea>
@@ -137,20 +103,20 @@ function JobSection({ job, skills }: { job: Job; skills: Skill[] }) {
           <ul className="nav nav-pills">
             <li className={tab === "story" ? "active" : ""}>
               <a onClick={() => setTab("story")} style={{ cursor: "pointer" }}>
-                Story
+                {t("experience.tab_story")}
               </a>
             </li>
             {job.projects && job.projects.length > 0 && (
               <li className={tab === "projects" ? "active" : ""}>
                 <a onClick={() => setTab("projects")} style={{ cursor: "pointer" }}>
-                  Projects
+                  {t("experience.tab_projects")}
                 </a>
               </li>
             )}
             {job.responsibilities && job.responsibilities.length > 0 && (
               <li className={tab === "responsibilities" ? "active" : ""}>
                 <a onClick={() => setTab("responsibilities")} style={{ cursor: "pointer" }}>
-                  Responsibilities
+                  {t("experience.tab_responsibilities")}
                 </a>
               </li>
             )}
@@ -174,22 +140,22 @@ function JobSection({ job, skills }: { job: Job; skills: Skill[] }) {
                 )}
                 {project.tldr && (
                   <p>
-                    <strong title="Too Long; Didn't Read">TL;DR</strong>{" "}
+                    <strong title={t("common.tldr_title")}>{t("common.tldr")}</strong>{" "}
                     <span dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(project.tldr) }} />
                   </p>
                 )}
                 <div className="clearfix">
-                  {[...project.skills].sort().map((skillCode) => {
+                  {[...(project.skills ?? [])].sort().map((skillCode) => {
                     const skill = getSkill(skillCode);
-                    if (!skill) return null;
+                    if (!skill?.logo) return null;
                     return (
                       <ProjectSkill key={skillCode} title={skill.name}>
-                        <ProjectSkillImage src={`/skills/${skill.image}`} alt={skill.name} />
+                        <ProjectSkillImage image={skill.logo} sizes="70px" maxWidth={128} alt={skill.name} />
                       </ProjectSkill>
                     );
                   })}
                 </div>
-                {i < job.projects!.length - 1 && <hr />}
+                {i < job.projects.length - 1 && <hr />}
               </div>
             ))}
           </div>
@@ -212,40 +178,16 @@ function JobSection({ job, skills }: { job: Job; skills: Skill[] }) {
 }
 
 export default function Experience() {
-  const [jobs, setJobs] = useState<Job[]>([]);
-  const [skills, setSkills] = useState<Skill[]>([]);
-
-  useEffect(() => {
-    fetch("/experience.json")
-      .then((r) => r.json())
-      .then(setJobs);
-    fetch("/skills.json")
-      .then((r) => r.json())
-      .then((data: Skill[]) => setSkills(data.filter((s) => s.enabled)));
-  }, []);
+  const resume = useResume();
+  const t = useText();
+  const skills = resume?.skills.filter((s) => s.enabled) ?? [];
 
   return (
-    <>
-      <Helmet>
-        <title>Work Experience — Laurent Debacker</title>
-        <meta
-          name="description"
-          content="Full work history of Laurent Debacker: companies, roles, projects and responsibilities across a career in full stack development."
-        />
-        <meta property="og:title" content="Work Experience — Laurent Debacker" />
-        <meta
-          property="og:description"
-          content="Full work history of Laurent Debacker: companies, roles, projects and responsibilities across a career in full stack development."
-        />
-        <meta property="og:url" content="https://belgocanadian.com/experience" />
-        <link rel="canonical" href="https://belgocanadian.com/experience" />
-      </Helmet>
-      <ExperiencePage>
-        <h1>Experience</h1>
-        {jobs.map((job) => (
-          <JobSection key={job.code} job={job} skills={skills} />
-        ))}
-      </ExperiencePage>
-    </>
+    <ExperiencePage>
+      <h1>{t("experience.heading")}</h1>
+      {resume?.jobs.map((job) => (
+        <JobSection key={job.code} job={job} skills={skills} />
+      ))}
+    </ExperiencePage>
   );
 }
