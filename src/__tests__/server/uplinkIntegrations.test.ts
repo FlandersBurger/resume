@@ -89,12 +89,21 @@ describe("getIntegrations", () => {
 describe("what the site serves", () => {
   const parsed = parseIntegrations({ integrations: [analytics], credit: CREDIT });
 
-  it("puts the marker, generator tag and loader in the head", () => {
+  it("puts the generator tag, the tags that load straight away and the loader in the head", () => {
     expect(integrationsHead(parsed)).toBe(
       '<meta name="generator" content="Uplink">' +
+        '<script id="uplink-analytics" src="/api/uplink-integrations/uplink-analytics.js" defer></script>' +
         '<script data-uplink-integrations="4" src="/api/uplink-integrations.js" defer></script>',
     );
     expect(integrationsHead({ scripts: [], credit: null })).not.toContain("generator");
+  });
+
+  it("leaves lazy tags to the loader, and loads nothing on /uplink", () => {
+    const lazy = parseIntegrations({
+      integrations: [{ ...analytics, scripts: [{ id: "later", strategy: "lazyOnload", inline: "1;" }] }],
+    });
+    expect(integrationsHead(lazy)).not.toContain('id="later"');
+    expect(integrationsHead(parsed, "/uplink")).not.toContain('id="uplink-analytics"');
   });
 
   it("serves an inline tag as its own file, and only a known one", () => {
