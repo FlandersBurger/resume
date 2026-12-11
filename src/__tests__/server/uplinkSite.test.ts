@@ -83,6 +83,55 @@ describe("getListItems", () => {
     mockGet.mockRejectedValue(new Error("down"));
     await expect(getListItems("jobs")).resolves.toHaveLength(3);
   });
+
+  describe("images Uplink sent bare", () => {
+    const PATH = "client/Quiz Google/up-1-angkor.png";
+    const answerWithBare = (path: string, params?: Record<string, unknown>) => {
+      if (path === "/api/v1/media")
+        return {
+          data: [
+            {
+              id: ID,
+              version: 3,
+              storage_path: PATH,
+              url: `https://uplink.example/api/v1/media/${ID}/image?v=3`,
+              file_name: "angkor.png",
+              mime_type: "image/png",
+              width: 767,
+              height: 656,
+              alt_text: "Temple",
+              blur_data_url: null,
+            },
+          ],
+        };
+      if (params?.type === "list") return { data: [{ id: "Q", slug: "quiz-items", sort_order: 0, fields: {} }] };
+      if (params?.parent_id === "Q")
+        return {
+          data: [
+            { id: "a", slug: "a", sort_order: 1, fields: { answer: "Angkor", photo: { path: PATH, url: "signed" } } },
+            { id: "b", slug: "b", sort_order: 2, fields: { answer: "Gone", photo: { path: "client/x/missing.png" } } },
+          ],
+        };
+      throw new Error("unexpected " + path);
+    };
+
+    it("looks them up in the media library so they can be shown", async () => {
+      mockGet.mockImplementation(async (path, options) =>
+        answerWithBare(path, options?.searchParams as Record<string, unknown>),
+      );
+      const [found, missing] = await getListItems("quiz-items");
+      expect(toSiteImage(found.photo)).toMatchObject({ src: `/api/media/${ID}/angkor.png?v=3`, alt: "Temple" });
+      expect(toSiteImage(missing.photo)).toBeNull();
+    });
+
+    it("doesn't read the media library when every image came expanded", async () => {
+      mockGet.mockImplementation(async (path, options) =>
+        answer(path, options?.searchParams as Record<string, unknown>),
+      );
+      await getListItems("jobs");
+      expect(mockGet).not.toHaveBeenCalledWith("/api/v1/media", expect.anything());
+    });
+  });
 });
 
 describe("head helpers", () => {

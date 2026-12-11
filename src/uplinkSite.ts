@@ -94,10 +94,38 @@ export async function getListItems(slug: string): Promise<Record<string, unknown
   const list = lists.data.find((item) => item.slug === slug);
   if (!list) return [];
   const items = await readUplink<{ data: ContentItem[] }>("/api/v1/content", { parent_id: list.id });
-  return items.data
+  const fields = items.data
     .slice()
     .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
     .map((item) => item.fields ?? {});
+  return fields.some((item) => Object.values(item).some(isUnexpandedMedia)) ? expandMedia(fields) : fields;
+}
+
+type MediaAsset = { storage_path?: unknown; url?: unknown };
+
+/**
+ * A media field Uplink sent bare ({ path, url } with no image_url). It does that for every image
+ * of a list holding too many of them (the 361 quiz pictures), so the site looks them up itself.
+ */
+const isUnexpandedMedia = (value: unknown): value is { path: string } =>
+  !!value &&
+  typeof value === "object" &&
+  typeof (value as { path?: unknown }).path === "string" &&
+  !("image_url" in value);
+
+async function expandMedia(items: Record<string, unknown>[]): Promise<Record<string, unknown>[]> {
+  const media = await readUplink<{ data: MediaAsset[] }>("/api/v1/media");
+  const byPath = new Map(media.data.map((asset) => [asset.storage_path, asset]));
+  return items.map((item) =>
+    Object.fromEntries(
+      Object.entries(item).map(([key, value]) => {
+        if (!isUnexpandedMedia(value)) return [key, value];
+        const asset = byPath.get(value.path);
+        // Not in the media listing (unpublished or private): leave it bare, so it isn't shown.
+        return [key, asset ? { ...value, ...asset, image_url: asset.url } : value];
+      }),
+    ),
+  );
 }
 
 export const text = (value: unknown): string => (typeof value === "string" ? value : "");
