@@ -135,10 +135,28 @@ export function inlineScript({ scripts }: SiteIntegrations, id: string): string 
   return scripts.find((script) => script.id === id && script.inline !== undefined)?.inline ?? null;
 }
 
-/** What goes in each page's <head>: the generator tag (when Uplink sends a credit) and the loader. */
-export function integrationsHead({ credit }: SiteIntegrations): string {
+const attr = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+/**
+ * What goes in each page's <head>: the generator tag (when Uplink sends a credit), every tag that loads
+ * straight away, in Uplink's order (so it is in the HTML itself, where Uplink's "Check site" looks), and
+ * the loader, which skips tags already on the page and adds the lazy ones once the page has loaded.
+ */
+export function integrationsHead({ scripts, credit }: SiteIntegrations, path = "/"): string {
+  const eager = /^\/uplink(\/|$)/.test(path)
+    ? []
+    : scripts
+        .filter((script) => script.strategy !== "lazyOnload")
+        .map((script) => {
+          const src = script.src ?? `/api/uplink-integrations/${script.id}.js`;
+          const extra = Object.entries(script.attributes)
+            .map(([name, value]) => ` ${name}="${attr(value)}"`)
+            .join("");
+          return `<script id="${script.id}" src="${attr(src)}"${extra} defer></script>`;
+        });
   return (
     (credit ? `<meta name="generator" content="${credit.name}">` : "") +
+    eager.join("") +
     `<script data-uplink-integrations="${INTEGRATIONS_VERSION}" src="/api/uplink-integrations.js" defer></script>`
   );
 }
