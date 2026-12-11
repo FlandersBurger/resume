@@ -86,9 +86,21 @@ export const SINGER_NAME_MAX = 40;
 /** A karaoke video's title without its "(Karaoke Version)"-style tags or channel name. */
 export const songName = (title: string) =>
   title
-    .replace(/[([{][^)\]}]*(karaoke|instrumental|lyrics?|version|backing|sing along)[^)\]}]*[)\]}]/gi, " ")
+    .replace(/\s*@\w+\s*$/, "") // "… @StingrayKaraoke"
+    // 'Song in the Style of "Artist" karaoke video …' → 'Artist - Song karaoke video …'
+    .replace(/^(.+?)\s+in the style of\s+"?([^"]+?)"?(?=\s+karaoke\b)/i, "$2 - $1")
+    // 'Song: Artist | Karaoke with lyrics' → 'Song - Artist | …'
+    .replace(/^([^:|]+):\s+([^:|]+\|)/, "$1 - $2")
+    .replace(/^karaoke\s+/i, "") // KaraFun: "Karaoke Song - Artist *"
+    .replace(
+      /[([{][^)\]}]*(karaoke|instrumental|lyrics?|version|backing|vocals?|bvs|sing along|cc)[^)\]}]*[)\]}]/gi,
+      " ",
+    )
     .replace(/\s*\|.*$/, "") // "… | Sing King"
+    .replace(/\s+(-\s+)?karaoke\b.*$/i, "") // "… karaoke video with lyrics", "… - Karaoke Version from Zoom Karaoke"
+    .replace(/\s+with lyrics on screen.*$/i, "")
     .replace(/\b(karaoke|sing king|karafun)\b/gi, " ")
+    .replace(/[\s*🎤]+$/u, "")
     .replace(/\s+/g, " ")
     .replace(/[\s\-–]+$/, "")
     .trim();
@@ -106,6 +118,7 @@ export const songKey = (title: string) =>
         .normalize("NFD")
         .replace(/[̀-ͯ]/g, "")
         .toLowerCase()
+        .replace(/^the\s+/, "")
         .replace(/[^a-z0-9]+/g, ""),
     )
     .filter(Boolean)

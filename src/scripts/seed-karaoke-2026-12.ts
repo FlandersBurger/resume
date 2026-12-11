@@ -27,10 +27,19 @@ const out = option("out", "karaoke-seed.tsv");
 const cacheFile = option("cache", "karaoke-seed-cache.json");
 
 let units = 0;
-const youtube = async <T>(path: string): Promise<T> => {
+// The key is capped at about 50 requests a minute, and YouTube words that the same as running out of the
+// daily quota. So a quota error waits a minute and retries; five in a row means the day's quota is gone.
+const QUOTA_RETRIES = 5;
+const youtube = async <T>(path: string, retries = QUOTA_RETRIES): Promise<T> => {
   units++;
   const response = await fetch(`https://www.googleapis.com/youtube/v3/${path}&key=${process.env.YOUTUBE_TOKEN}`);
   const body = await response.json();
+  const quota = body?.error?.errors?.some(({ reason }: { reason?: string }) => reason === "quotaExceeded");
+  if (quota && retries > 0) {
+    process.stdout.write(" (rate limited, waiting a minute)");
+    await new Promise((resolve) => setTimeout(resolve, 65_000));
+    return youtube<T>(path, retries - 1);
+  }
   if (!response.ok) throw new Error(`${path.split("?")[0]}: ${body?.error?.message ?? response.status}`);
   return body as T;
 };
