@@ -1,0 +1,681 @@
+[
+  {
+    "created_at": "2026-12-10T20:44:35.453775+00:00",
+    "id": "12684fa4-9465-4e3c-9968-bc09641cfb52",
+    "item_count": 54,
+    "schema": [
+      {
+        "description": "Where the text appears, e.g. home.tagline. Don't change keys: the site looks text up by them.",
+        "fieldId": "8ffca77e-5e92-4e4d-a9fa-9ab952a77423",
+        "key": "key",
+        "label": "Key",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "fieldId": "c2015fbc-f609-4a77-b1d8-0378ba9771b6",
+        "key": "text",
+        "label": "Text",
+        "required": true,
+        "type": "textarea"
+      },
+      {
+        "description": "Optional link for this text.",
+        "fieldId": "2602c93f-1fb0-48ad-b03d-d9c672f49ae8",
+        "key": "link",
+        "label": "Link",
+        "type": "url"
+      }
+    ],
+    "slug": "site-copy",
+    "status": "published",
+    "title": "Site text",
+    "updated_at": "2026-12-10T22:43:57.787908+00:00"
+  },
+  {
+    "created_at": "2026-12-10T20:44:54.522941+00:00",
+    "id": "170ac8d4-7e0a-4c0a-adf0-29c8bbbe8de6",
+    "item_count": 361,
+    "schema": [
+      {
+        "description": "quiz/file, used to match updates",
+        "fieldId": "51109aac-f918-44c8-bdde-28f67d660dcb",
+        "key": "key",
+        "label": "Key",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "fieldId": "65647526-f275-4d5e-b46b-7b69b73cfd57",
+        "key": "quiz",
+        "label": "Quiz",
+        "options": [
+          "google",
+          "logos",
+          "movies",
+          "skeletons",
+          "flags"
+        ],
+        "required": true,
+        "type": "select"
+      },
+      {
+        "fieldId": "49712e4b-b1e6-4b11-9cc2-b5c44e8985b4",
+        "key": "answer",
+        "label": "Answer",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "Other answers that count, e.g. [\"Brussels\"]",
+        "fieldId": "39ee833c-54b2-4072-a571-30d3a3425d8e",
+        "key": "aliases",
+        "label": "Also accepted",
+        "type": "json"
+      },
+      {
+        "fieldId": "3f357ac6-29c3-4d1c-87c7-3aa53a24ba43",
+        "key": "photo",
+        "label": "Picture",
+        "required": true,
+        "type": "media"
+      },
+      {
+        "description": "{ author, license, licenseUrl, source } when the licence requires attribution",
+        "fieldId": "b8d82d12-6194-41fd-a486-06f15177d2a2",
+        "key": "credit",
+        "label": "Image credit",
+        "type": "json"
+      }
+    ],
+    "slug": "quiz-items",
+    "status": "published",
+    "title": "Quiz pictures",
+    "updated_at": "2026-12-10T22:46:29.677808+00:00"
+  },
+  {
+    "created_at": "2026-12-10T20:44:39.359834+00:00",
+    "id": "1bdbd233-7152-43d3-9621-8991894088e4",
+    "item_count": 8,
+    "schema": [
+      {
+        "fieldId": "ef506345-7924-44ad-8ea7-325f96904466",
+        "key": "code",
+        "label": "Code",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "fieldId": "ad9de90d-68db-46fd-8380-f8fd4e9eb143",
+        "key": "company",
+        "label": "Company",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "fieldId": "a546e624-ffda-4534-8843-84af540489ba",
+        "key": "title",
+        "label": "Job title",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "fieldId": "b9e5f46e-bb70-4de7-832b-4d76704a9895",
+        "key": "logo",
+        "label": "Logo",
+        "type": "media"
+      },
+      {
+        "fieldId": "cfd8cbc7-58b9-4377-955a-ff90b2c40775",
+        "key": "story",
+        "label": "Story",
+        "type": "textarea"
+      },
+      {
+        "fieldId": "d13806a1-d012-4672-b371-e24cd3d65b29",
+        "key": "start_date",
+        "label": "Start date",
+        "required": true,
+        "type": "date"
+      },
+      {
+        "description": "Empty = current job (shows 'Today').",
+        "fieldId": "95ac3acb-e509-4827-9b2c-0fff8e34c032",
+        "key": "end_date",
+        "label": "End date",
+        "type": "date"
+      },
+      {
+        "description": "[{ name, url, description (HTML), tldr (HTML), skills: [skill codes] }]",
+        "fieldId": "f248579b-be5d-4242-837a-eeda32ea1698",
+        "key": "projects",
+        "label": "Projects",
+        "type": "json"
+      },
+      {
+        "description": "[{ name, description }]",
+        "fieldId": "377945b7-e6e7-4727-841a-c5bfe4d48c24",
+        "key": "responsibilities",
+        "label": "Responsibilities",
+        "type": "json"
+      },
+      {
+        "description": "Not shown on the site at the moment.",
+        "fieldId": "ec39397d-7d5e-4afc-9830-821ab177b496",
+        "key": "description",
+        "label": "Company description",
+        "type": "textarea"
+      }
+    ],
+    "slug": "jobs",
+    "status": "published",
+    "title": "Jobs",
+    "updated_at": "2026-12-10T22:43:58.539426+00:00"
+  },
+  {
+    "created_at": "2026-12-10T20:44:41.137099+00:00",
+    "id": "24d766bb-f406-4d71-9aa3-c4c59e3427bf",
+    "item_count": 57,
+    "schema": [
+      {
+        "description": "Referenced by job projects.",
+        "fieldId": "46ee3d16-db92-4dc3-a6f4-91c7c84f1cc3",
+        "key": "code",
+        "label": "Code",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "fieldId": "0eb7d752-40d7-4670-9c1d-1f3baca864b1",
+        "key": "name",
+        "label": "Name",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "fieldId": "8c111ad8-4b54-4e0d-bffb-e1c3ec493487",
+        "key": "kind",
+        "label": "Kind",
+        "options": [
+          "skill",
+          "language",
+          "tool"
+        ],
+        "type": "select"
+      },
+      {
+        "fieldId": "9cf0fe4c-f282-428a-8f56-1ec675eeddb8",
+        "key": "category",
+        "label": "Category",
+        "type": "text"
+      },
+      {
+        "fieldId": "55421d95-ed2c-4e61-881d-cb5389b50066",
+        "key": "enabled",
+        "label": "Shown",
+        "type": "boolean"
+      },
+      {
+        "fieldId": "52ce212b-815f-4781-a44b-8b07a1c00012",
+        "key": "percentage",
+        "label": "Level (%)",
+        "type": "number"
+      },
+      {
+        "fieldId": "642b8c76-c203-4936-a585-aacc70d4905f",
+        "key": "since",
+        "label": "Since (year)",
+        "type": "number"
+      },
+      {
+        "description": "HTML allowed (links).",
+        "fieldId": "4fe98d9a-63bc-41fa-b1ec-744f82cdaab7",
+        "key": "description",
+        "label": "Description",
+        "type": "textarea"
+      },
+      {
+        "fieldId": "2674187d-c1e4-4f91-82e1-a90241012866",
+        "key": "tldr",
+        "label": "TL;DR",
+        "type": "textarea"
+      },
+      {
+        "fieldId": "665b7124-787a-4efd-84fb-b345f93ae154",
+        "key": "logo",
+        "label": "Logo",
+        "type": "media"
+      },
+      {
+        "description": "Listed under Skills on the printed résumé (only skills of kind 'skill').",
+        "fieldId": "f87357bc-b9b5-4499-b86f-e2b5bdc0b2db",
+        "key": "on_resume",
+        "label": "On printed résumé",
+        "type": "boolean"
+      }
+    ],
+    "slug": "skills",
+    "status": "published",
+    "title": "Skills",
+    "updated_at": "2026-12-10T22:43:58.932632+00:00"
+  },
+  {
+    "created_at": "2026-12-10T20:44:50.675525+00:00",
+    "id": "36516036-f061-4911-bdff-89cf1cce94d9",
+    "item_count": 5,
+    "schema": [
+      {
+        "fieldId": "5658bd94-a5b2-425d-a016-0d5d40389bee",
+        "key": "name",
+        "label": "Name",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "fieldId": "c3c479dd-b8d3-4f89-b926-c6f8e7494a95",
+        "key": "schema_name",
+        "label": "Name in English (for search engines)",
+        "type": "text"
+      },
+      {
+        "fieldId": "5bcc508e-18a7-4c2a-9c23-bad13fe3ddea",
+        "key": "link",
+        "label": "Link",
+        "type": "url"
+      },
+      {
+        "fieldId": "80b93e79-1e2b-4746-ba21-df4d25053443",
+        "key": "level",
+        "label": "Level (printed résumé)",
+        "type": "text"
+      },
+      {
+        "fieldId": "a5bf1dcb-6010-4d99-b348-b521747012f4",
+        "key": "print_order",
+        "label": "Order on printed résumé",
+        "type": "number"
+      }
+    ],
+    "slug": "languages",
+    "status": "published",
+    "title": "Languages",
+    "updated_at": "2026-12-10T22:43:59.295318+00:00"
+  },
+  {
+    "created_at": "2026-12-10T20:44:52.365204+00:00",
+    "id": "44bc41de-f91b-4e14-b424-ea0e0c4be941",
+    "item_count": 6,
+    "schema": [
+      {
+        "fieldId": "37a53e2f-6af8-4721-a7c7-d41280258237",
+        "key": "slug",
+        "label": "Quiz",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "fieldId": "792b5758-0c99-48e0-bc92-93803dee71ba",
+        "key": "title",
+        "label": "Title",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "fieldId": "b3f8fa8e-f1a7-4f86-9973-5bce05f6687f",
+        "key": "description",
+        "label": "Description",
+        "type": "textarea"
+      }
+    ],
+    "slug": "quizzes",
+    "status": "published",
+    "title": "Quizzes",
+    "updated_at": "2026-12-10T22:44:00.643145+00:00"
+  },
+  {
+    "created_at": "2026-12-10T20:44:56.347931+00:00",
+    "id": "9887967f-fa86-40ef-9afa-86a900782451",
+    "item_count": 1,
+    "schema": [
+      {
+        "fieldId": "04acbb35-5cde-45aa-9c77-e952cf50f09d",
+        "key": "name",
+        "label": "Name",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "fieldId": "be2fac53-f4b2-489b-a87f-15c8df130f39",
+        "key": "bg",
+        "label": "Page background",
+        "type": "color"
+      },
+      {
+        "fieldId": "dd30b99b-004c-4c18-ad70-82348e1dd0c5",
+        "key": "surface",
+        "label": "Surface",
+        "type": "color"
+      },
+      {
+        "fieldId": "bfdd3023-65dc-40ea-8c4c-6826e91d726d",
+        "key": "surface_alt",
+        "label": "Alternate surface",
+        "type": "color"
+      },
+      {
+        "fieldId": "a8b6c363-92eb-4373-9040-8f89d6b7b4f5",
+        "key": "border",
+        "label": "Border",
+        "type": "color"
+      },
+      {
+        "fieldId": "5f4e381b-188e-4ffc-b6c1-3f5845d97974",
+        "key": "border_soft",
+        "label": "Soft divider",
+        "type": "color"
+      },
+      {
+        "fieldId": "e2dca12b-f622-44fd-a49b-abda04230d92",
+        "key": "text",
+        "label": "Text",
+        "type": "color"
+      },
+      {
+        "fieldId": "9543bafd-8c17-4514-8565-079ff3b8dadf",
+        "key": "text_secondary",
+        "label": "Secondary text",
+        "type": "color"
+      },
+      {
+        "fieldId": "59ac5d90-ce97-43d4-9ecb-a2189c0b096d",
+        "key": "text_muted",
+        "label": "Muted text",
+        "type": "color"
+      },
+      {
+        "fieldId": "d3f64848-f563-41b3-b5a3-8e876b125d87",
+        "key": "link",
+        "label": "Link",
+        "type": "color"
+      },
+      {
+        "fieldId": "3184a36a-3954-4d58-a635-c67e4cdbbdec",
+        "key": "accent",
+        "label": "Accent",
+        "type": "color"
+      },
+      {
+        "fieldId": "52aa14c2-b8e9-4448-bdb5-379dea10a346",
+        "key": "accent_hover",
+        "label": "Accent, pressed",
+        "type": "color"
+      },
+      {
+        "fieldId": "72b01b52-bd6f-4e5e-8de8-8d1bb7ff515e",
+        "key": "accent_soft",
+        "label": "Accent tint",
+        "type": "color"
+      },
+      {
+        "fieldId": "09b2319e-88e2-4243-916d-2eb14a41b11b",
+        "key": "accent_border",
+        "label": "Accent outline",
+        "type": "color"
+      },
+      {
+        "fieldId": "5d51d910-0e4f-4584-81d9-e7e9a93495bb",
+        "key": "danger",
+        "label": "Alert badge",
+        "type": "color"
+      },
+      {
+        "fieldId": "d25bad85-bc8d-46ba-9c87-bee2b62ba451",
+        "key": "danger_hover",
+        "label": "Alert badge, pressed",
+        "type": "color"
+      },
+      {
+        "fieldId": "6b8e4205-bd45-42ab-9de4-1a6ac64d926f",
+        "key": "success",
+        "label": "Success icon",
+        "type": "color"
+      },
+      {
+        "fieldId": "ff4bc4af-ce1b-4573-b5ac-546c66b6d24c",
+        "key": "success_text",
+        "label": "Success message text",
+        "type": "color"
+      },
+      {
+        "fieldId": "1ed5a555-da1f-4eea-8d86-9cb98bc04a38",
+        "key": "success_strong",
+        "label": "Success button",
+        "type": "color"
+      },
+      {
+        "fieldId": "04fb1274-9ed9-4baf-91af-62da39709037",
+        "key": "success_soft",
+        "label": "Success tint",
+        "type": "color"
+      },
+      {
+        "fieldId": "62de756b-4d39-426e-9889-577d828eb98b",
+        "key": "warning_text",
+        "label": "Warning text",
+        "type": "color"
+      },
+      {
+        "fieldId": "45e66de8-c9b2-4b99-abb9-c7d0da7a686a",
+        "key": "warning_soft",
+        "label": "Warning tint",
+        "type": "color"
+      },
+      {
+        "fieldId": "2b0ee1c6-e2a3-440b-bdb2-69556d7bebcd",
+        "key": "warning_border",
+        "label": "Warning outline",
+        "type": "color"
+      }
+    ],
+    "slug": "dark-mode-colours",
+    "status": "published",
+    "title": "Dark mode colours",
+    "updated_at": "2026-12-10T22:44:01.627242+00:00"
+  },
+  {
+    "created_at": "2026-12-10T20:44:42.969592+00:00",
+    "id": "a9d88fc6-e60f-433b-8689-e642202801b4",
+    "item_count": 5,
+    "schema": [
+      {
+        "fieldId": "57d795c1-580a-4c74-b8ad-9670b0384705",
+        "key": "name",
+        "label": "Name",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "e.g. fa-book",
+        "fieldId": "da6c900b-41d7-4a1a-9c7c-d4315e721f0e",
+        "key": "icon",
+        "label": "Icon (Font Awesome class)",
+        "type": "text"
+      }
+    ],
+    "slug": "hobbies",
+    "status": "published",
+    "title": "Hobbies",
+    "updated_at": "2026-12-10T22:43:59.614215+00:00"
+  },
+  {
+    "created_at": "2026-12-10T20:44:37.58886+00:00",
+    "id": "c33e65a7-474b-40ed-8c80-467637779a92",
+    "item_count": 9,
+    "schema": [
+      {
+        "description": "navbar = top menu, home = buttons under the home page",
+        "fieldId": "9e2a0063-5edd-45cf-bd94-a8f17d1c30e8",
+        "key": "group",
+        "label": "Group",
+        "options": [
+          "navbar",
+          "home"
+        ],
+        "required": true,
+        "type": "select"
+      },
+      {
+        "fieldId": "7be9478f-b457-4899-b0fc-89d69c3a6668",
+        "key": "label",
+        "label": "Label",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "Site path, e.g. /experience",
+        "fieldId": "cdea15a5-c4dc-4ccf-8a09-608091de87ef",
+        "key": "path",
+        "label": "Path",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "group/path, used to match updates",
+        "fieldId": "638abaa9-0894-43ff-8818-4774acaec1cc",
+        "key": "key",
+        "label": "Key",
+        "type": "text"
+      }
+    ],
+    "slug": "nav-links",
+    "status": "published",
+    "title": "Navigation links",
+    "updated_at": "2026-12-10T22:43:58.164851+00:00"
+  },
+  {
+    "created_at": "2026-12-10T20:44:44.863948+00:00",
+    "id": "eedad2a2-e119-459e-9e12-6e26068ffaa9",
+    "item_count": 195,
+    "schema": [
+      {
+        "description": "hobby/file, used to match updates",
+        "fieldId": "e802468d-729c-4190-a1b3-7c406af68df5",
+        "key": "key",
+        "label": "Key",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "Name of the hobby it belongs to",
+        "fieldId": "10a0084f-2222-4de3-8b4f-34b958c717a3",
+        "key": "hobby",
+        "label": "Hobby",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "fieldId": "23bfc005-4459-4efc-bc11-26411c425b0a",
+        "key": "name",
+        "label": "Caption",
+        "type": "text"
+      },
+      {
+        "fieldId": "c70763cc-a5f6-41e8-ad6c-3ee069f4bc5b",
+        "key": "photo",
+        "label": "Photo",
+        "required": true,
+        "type": "media"
+      },
+      {
+        "fieldId": "5165faf3-392d-4ff2-bf17-ead0c8849a6d",
+        "key": "link",
+        "label": "Link",
+        "type": "url"
+      }
+    ],
+    "slug": "hobby-photos",
+    "status": "published",
+    "title": "Hobby photos",
+    "updated_at": "2026-12-10T22:44:59.285296+00:00"
+  },
+  {
+    "created_at": "2026-12-10T20:44:46.796999+00:00",
+    "id": "f706bb61-a1de-4082-8009-415d77322749",
+    "item_count": 16,
+    "schema": [
+      {
+        "fieldId": "4f2fc747-6550-4922-a57c-f8e9a1431a43",
+        "key": "section",
+        "label": "Section",
+        "options": [
+          "playground",
+          "quizzes"
+        ],
+        "required": true,
+        "type": "select"
+      },
+      {
+        "fieldId": "11a1185e-97ed-4188-8682-2f85b21e8b34",
+        "key": "label",
+        "label": "Title",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "fieldId": "6080b61f-b140-49d3-a15f-112a38d0a608",
+        "key": "description",
+        "label": "Description",
+        "type": "text"
+      },
+      {
+        "description": "e.g. fa fa-rocket",
+        "fieldId": "21dda9d2-3758-4396-b42d-d4f9bfec2a73",
+        "key": "icon",
+        "label": "Icon (Font Awesome classes)",
+        "type": "text"
+      },
+      {
+        "fieldId": "4f58e2b9-abdc-4782-a74d-8c47edfa238e",
+        "key": "path",
+        "label": "Path",
+        "required": true,
+        "type": "text"
+      }
+    ],
+    "slug": "doodles",
+    "status": "published",
+    "title": "Doodles cards",
+    "updated_at": "2026-12-10T22:44:01.046805+00:00"
+  },
+  {
+    "created_at": "2026-12-10T20:44:48.762467+00:00",
+    "id": "f9882a45-04c9-4e83-bffe-d76b1b655fab",
+    "item_count": 4,
+    "schema": [
+      {
+        "description": "Also the subject sent with the message.",
+        "fieldId": "92872bce-9334-4614-8753-ea9959677d1b",
+        "key": "name",
+        "label": "Name",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "fieldId": "760156cf-74fb-463a-874c-e8e24f18ebfe",
+        "key": "icon",
+        "label": "Icon (Font Awesome classes)",
+        "type": "text"
+      },
+      {
+        "fieldId": "0ea79b5e-ad8c-4520-9472-947fbf322192",
+        "key": "text",
+        "label": "Description",
+        "type": "text"
+      }
+    ],
+    "slug": "contact-subjects",
+    "status": "published",
+    "title": "Contact subjects",
+    "updated_at": "2026-12-10T22:43:59.962878+00:00"
+  }
+]

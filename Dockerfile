@@ -17,5 +17,8 @@ COPY data/ ./data/
 COPY images/ ./images/
 COPY sounds/ ./sounds/
 COPY resources/ ./resources/
+# Repository backup of the Uplink content, images and fonts: served when Uplink is unavailable
+COPY uplink-backup/ ./uplink-backup/
+COPY public/uplink-backup/ ./public/uplink-backup/
 EXPOSE 3000
 CMD ["node", "dist/server.js"]

@@ -1,6 +1,16 @@
 // Server-side reader for the Uplink CMS, adapted from Uplink's Next.js site kit (lib/uplink.ts) to Express.
 // Next's fetch cache is replaced by a small in-memory cache keyed by URL and tagged the same way,
 // so the /api/revalidate webhook can drop exactly what changed.
+// When Uplink is unavailable, getUplinkJson answers from the backup committed under uplink-backup/.
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import {
+  answerFromSnapshot,
+  BACKUP_FORMAT_VERSION,
+  type BackupSnapshot,
+  type LiveFailure,
+  shouldServeBackup,
+} from "@root/uplinkFallback";
 
 export type UplinkErrorKind = "config" | "not_found" | "offline" | "server" | "network";
 
@@ -82,7 +92,112 @@ const kindForStatus = (status: number): UplinkErrorKind => {
   return "server";
 };
 
+/**
+ * Reads Uplink, and answers from the repository backup (uplink-backup/, written by
+ * `npm run uplink:backup`) when Uplink can't be reached, answers 5xx, or was switched Offline.
+ * A wrong key, a 404 or a bad request is still thrown: the backup never hides a mistake.
+ */
 export async function getUplinkJson<T>(pathname: string, options: UplinkRequestOptions = {}): Promise<T> {
+  try {
+    return await getLiveUplinkJson<T>(pathname, options, "uplink=" + SITE_KIT_GENERATION + "; fallback=1");
+  } catch (error) {
+    const failure = liveFailure(error);
+    if (!failure || !shouldServeBackup(failure)) throw error;
+
+    const snapshot = await loadUplinkBackup();
+    if (!snapshot) throw error;
+
+    const answer = answerFromSnapshot(snapshot, pathname, options.searchParams);
+    if (answer.kind === "not-found") {
+      throw new UplinkError("Not found in the Uplink backup: " + pathname, "not_found", 404, "not_found");
+    }
+    if (answer.kind !== "ok") throw error;
+
+    if (!warnedBackup) {
+      warnedBackup = true;
+      console.warn(
+        "[uplink] " +
+          (error instanceof Error ? error.message : "Uplink unavailable") +
+          " (serving the repository backup, data as of " +
+          snapshot.manifest.dataAsOf +
+          ")",
+      );
+    }
+    return answer.body as T;
+  }
+}
+
+let warnedBackup = false;
+
+/** Only the failures that can mean "Uplink is unavailable" (see shouldServeBackup). */
+function liveFailure(error: unknown): LiveFailure | null {
+  if (!(error instanceof UplinkError)) return null;
+  if (error.kind === "network") return { kind: "network" };
+  if (error.status > 0) return { kind: "http", status: error.status, code: error.code };
+  return null;
+}
+
+/** Folder holding the backup JSON; overridable for tests. */
+export const UPLINK_BACKUP_DIR = path.join(__dirname, "..", "uplink-backup");
+
+const BACKUP_FILES = {
+  manifest: "manifest.json",
+  content: "content.json",
+  schemas: "schemas.json",
+  media: "media.json",
+  documents: "documents.json",
+  settings: "settings.json",
+  businessInfo: "business-info.json",
+  legal: "legal.json",
+  integrations: "integrations.json",
+  theme: "theme.json",
+  seo: "seo.json",
+  agency: "agency.json",
+} as const;
+
+let backup: Promise<BackupSnapshot | null> | null = null;
+
+/** The committed backup, or null when there is none (or it is in a format this code can't read). */
+export function loadUplinkBackup(dir: string = UPLINK_BACKUP_DIR): Promise<BackupSnapshot | null> {
+  backup ??= (async () => {
+    const entries = await Promise.all(
+      Object.entries(BACKUP_FILES).map(
+        async ([key, file]) => [key, JSON.parse(await readFile(path.join(dir, file), "utf8"))] as const,
+      ),
+    );
+    const snapshot = Object.fromEntries(entries) as unknown as BackupSnapshot;
+    if (snapshot.manifest.formatVersion !== BACKUP_FORMAT_VERSION || snapshot.manifest.dataAsOf === null) return null;
+    return snapshot;
+  })().catch(() => null);
+  return backup;
+}
+
+const BACKUP_FILE = /^public\/uplink-backup\/media\/[A-Za-z0-9._-]+$/;
+
+/**
+ * The backed-up copy of a public image at exactly this version, as an absolute path,
+ * or null when the backup doesn't hold it. Served by /api/media while Uplink is unavailable.
+ */
+export async function findBackupMediaFile(id: string, version: number): Promise<string | null> {
+  const snapshot = await loadUplinkBackup();
+  const asset = snapshot?.media.find((media) => media.id === id);
+  const file = asset?.backup_path;
+  if (!asset || asset.is_private || asset.version !== version || !file || !BACKUP_FILE.test(file)) return null;
+  return path.join(UPLINK_BACKUP_DIR, "..", file);
+}
+
+/** Test hook: forget the loaded backup so the next read loads it again. */
+export const forgetUplinkBackup = () => {
+  backup = null;
+  warnedBackup = false;
+};
+
+/** Reads Uplink only, never the backup: for checks that must see Uplink's real state. */
+export async function getLiveUplinkJson<T>(
+  pathname: string,
+  options: UplinkRequestOptions = {},
+  siteKit = "uplink=" + SITE_KIT_GENERATION,
+): Promise<T> {
   // Uplink's address is built in; UPLINK_HOST only overrides it (a preview or local Uplink).
   const host = process.env.UPLINK_HOST || "https://www.uplinkcms.com";
   const apiKey = process.env.UPLINK_API_KEY;
@@ -104,7 +219,7 @@ export async function getUplinkJson<T>(pathname: string, options: UplinkRequestO
   const headers: Record<string, string> = {
     Authorization: "Bearer " + apiKey,
     Accept: "application/json",
-    "Uplink-Site-Kit": "uplink=" + SITE_KIT_GENERATION,
+    "Uplink-Site-Kit": siteKit,
   };
   const bypass = process.env.UPLINK_PROTECTION_BYPASS;
   if (bypass) headers["x-vercel-protection-bypass"] = bypass;

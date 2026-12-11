@@ -1,0 +1,110 @@
+[
+  {
+    "body_html": "<p><em>Last updated: October 2026</em></p>\n<h2 id=\"1-acceptance-of-terms\">1. Acceptance of Terms</h2>\n<p>By accessing or using this site you agree to be bound by these Terms of Service. If you do not agree, please do not use the site.</p>\n<h2 id=\"2-description-of-service\">2. Description of Service</h2>\n<p>This site is a personal resume and portfolio. It includes interactive features such as a trivia game (Ten Things), mini-games, quizzes, and a blog. Some features require you to log in with Google, Telegram, or an email address and password.</p>\n<h2 id=\"3-youtube-api-services\">3. YouTube API Services</h2>\n<p>This site uses the <a href=\"https://developers.google.com/youtube/v3\" target=\"_blank\" rel=\"noreferrer noopener\">YouTube Data API v3</a> to look up music videos associated with trivia list items. By using features that involve YouTube content, you also agree to the <a href=\"https://www.youtube.com/t/terms\" target=\"_blank\" rel=\"noreferrer noopener\">YouTube Terms of Service</a>.</p>\n<p>YouTube API data is used solely to retrieve publicly available video links. No YouTube account data is accessed or stored on your behalf.</p>\n<h2 id=\"4-user-conduct\">4. User Conduct</h2>\n<p>You agree not to misuse the site, attempt to disrupt its operation, or use it for any unlawful purpose.</p>\n<h2 id=\"5-intellectual-property\">5. Intellectual Property</h2>\n<p>All content on this site (text, code, graphics) is the property of the site owner unless otherwise stated. YouTube video content remains the property of the respective rights holders and is governed by YouTube's terms.</p>\n<h2 id=\"6-disclaimer\">6. Disclaimer</h2>\n<p>This site is provided \"as is\" without warranties of any kind. The owner is not liable for any damages arising from use of the site.</p>\n<h2 id=\"7-changes-to-terms\">7. Changes to Terms</h2>\n<p>These terms may be updated from time to time. Continued use of the site after changes constitutes acceptance of the new terms.</p>\n<h2 id=\"8-contact\">8. Contact</h2>\n<p>For questions about these terms, please reach out via the <a href=\"/contact\">contact page</a>.</p>",
+    "effective_date": "2026-12-11",
+    "id": "11954ef7-e78e-49d2-af53-f430556daca5",
+    "kind": "terms",
+    "nav_label": "Terms of Service",
+    "slug": "terms",
+    "source": null,
+    "status": "published",
+    "title": "Terms of Service",
+    "toc": [
+      {
+        "id": "1-acceptance-of-terms",
+        "level": 2,
+        "text": "1. Acceptance of Terms"
+      },
+      {
+        "id": "2-description-of-service",
+        "level": 2,
+        "text": "2. Description of Service"
+      },
+      {
+        "id": "3-youtube-api-services",
+        "level": 2,
+        "text": "3. YouTube API Services"
+      },
+      {
+        "id": "4-user-conduct",
+        "level": 2,
+        "text": "4. User Conduct"
+      },
+      {
+        "id": "5-intellectual-property",
+        "level": 2,
+        "text": "5. Intellectual Property"
+      },
+      {
+        "id": "6-disclaimer",
+        "level": 2,
+        "text": "6. Disclaimer"
+      },
+      {
+        "id": "7-changes-to-terms",
+        "level": 2,
+        "text": "7. Changes to Terms"
+      },
+      {
+        "id": "8-contact",
+        "level": 2,
+        "text": "8. Contact"
+      }
+    ],
+    "updated_at": "2026-12-11T16:14:32.767805+00:00"
+  },
+  {
+    "body_html": "<p><em>Last updated: October 2026</em></p>\n<h2 id=\"1-overview\">1. Overview</h2>\n<p>This site is a personal resume and portfolio. Your privacy matters. This policy explains what information is collected when you log in and how it is used.</p>\n<h2 id=\"2-information-collected\">2. Information Collected</h2>\n<p>You can sign in with Google, Telegram, or an email address and password. Depending on the method, the following information is received:</p>\n<ul>\n<li><strong>Google</strong> — display name, email address, profile picture URL, and whether your email address has been verified</li>\n<li><strong>Telegram</strong> — your Telegram user ID, first and last name, username, and profile picture URL. Your phone number is not shared with this site.</li>\n<li><strong>Email and password</strong> — the display name and email address you enter</li>\n</ul>\n<p>Passwords for email sign-in are handled by Firebase Authentication and never reach this site's servers. If you set a separate site password on your profile page, only a salted hash of it is stored, never the password itself.</p>\n<p>You can also choose to add a birth date and countries to your profile. These are optional and can be removed at any time.</p>\n<h2 id=\"3-how-your-information-is-used\">3. How Your Information Is Used</h2>\n<p>Your information is used solely to identify your account on this site. It will not be sold, shared with third parties, or used for marketing purposes of any kind.</p>\n<h2 id=\"4-cookies-and-local-storage\">4. Cookies and Local Storage</h2>\n<p>This site stores information directly on your device to support its functionality:</p>\n<ul>\n<li><strong>Authentication token</strong> — when you sign in, a JSON Web Token (JWT) is saved in your browser's local storage so you remain logged in across page loads. It is removed when you sign out.</li>\n<li><strong>Firebase Authentication cookies</strong> — Firebase may set cookies or use IndexedDB/local storage on your device to manage your sign-in session. These are governed by <a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noreferrer noopener\">Google's Privacy Policy</a>.</li>\n<li><strong>Theme preference</strong> — your chosen display theme (light/dark) may be saved in local storage.</li>\n</ul>\n<p>No advertising cookies or third-party tracking cookies are placed by this site.</p>\n<h2 id=\"5-youtube-api-services\">5. YouTube API Services</h2>\n<p>This site uses the <a href=\"https://developers.google.com/youtube/v3\" target=\"_blank\" rel=\"noreferrer noopener\">YouTube Data API v3</a> to look up publicly available music video links for trivia content. No YouTube account data is collected, stored, or shared on your behalf.</p>\n<p>Google's privacy policy applies to data handled via YouTube API Services: <a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noreferrer noopener\">https://policies.google.com/privacy</a>.</p>\n<h2 id=\"6-third-party-authentication\">6. Third-Party Authentication</h2>\n<p>Google and email sign-in are provided by Firebase Authentication (Google). Telegram sign-in uses the Telegram Login Widget. By signing in you are also subject to the privacy policies of the provider you choose:</p>\n<ul>\n<li><a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noreferrer noopener\">Google Privacy Policy</a></li>\n<li><a href=\"https://telegram.org/privacy\" target=\"_blank\" rel=\"noreferrer noopener\">Telegram Privacy Policy</a></li>\n</ul>\n<h2 id=\"7-data-retention\">7. Data Retention</h2>\n<p>Your account data is retained for as long as you have an account on this site. You may request deletion of your data at any time by contacting me.</p>\n<h2 id=\"8-contact\">8. Contact</h2>\n<p>If you have any questions about this policy, please reach out via the <a href=\"/contact\">contact page</a>.</p>",
+    "effective_date": "2026-12-11",
+    "id": "be890c6b-aaec-4cd2-ab05-de5df8c018f7",
+    "kind": "privacy",
+    "nav_label": "Privacy Policy",
+    "slug": "policy",
+    "source": null,
+    "status": "published",
+    "title": "Privacy Policy",
+    "toc": [
+      {
+        "id": "1-overview",
+        "level": 2,
+        "text": "1. Overview"
+      },
+      {
+        "id": "2-information-collected",
+        "level": 2,
+        "text": "2. Information Collected"
+      },
+      {
+        "id": "3-how-your-information-is-used",
+        "level": 2,
+        "text": "3. How Your Information Is Used"
+      },
+      {
+        "id": "4-cookies-and-local-storage",
+        "level": 2,
+        "text": "4. Cookies and Local Storage"
+      },
+      {
+        "id": "5-youtube-api-services",
+        "level": 2,
+        "text": "5. YouTube API Services"
+      },
+      {
+        "id": "6-third-party-authentication",
+        "level": 2,
+        "text": "6. Third-Party Authentication"
+      },
+      {
+        "id": "7-data-retention",
+        "level": 2,
+        "text": "7. Data Retention"
+      },
+      {
+        "id": "8-contact",
+        "level": 2,
+        "text": "8. Contact"
+      }
+    ],
+    "updated_at": "2026-12-11T16:14:32.377006+00:00"
+  }
+]

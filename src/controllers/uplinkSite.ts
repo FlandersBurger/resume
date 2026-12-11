@@ -1,7 +1,9 @@
 import { Request, Response, Router } from "express";
 import { Readable } from "stream";
 import type { ReadableStream as WebReadableStream } from "stream/web";
-import { getUplinkJson, UplinkError } from "@root/uplink";
+import { existsSync } from "fs";
+import path from "path";
+import { findBackupMediaFile, getLiveUplinkJson, UPLINK_BACKUP_DIR, UplinkError } from "@root/uplink";
 import { getPageSeo, seoForClient } from "@root/uplinkHead";
 import { MOTION_SCRIPT } from "@root/uplinkMotion";
 import {
@@ -251,6 +253,17 @@ const pipeBody = (body: globalThis.Response["body"], res: Response) => {
   Readable.fromWeb(body as unknown as WebReadableStream).pipe(res);
 };
 
+/** Sends the backed-up original of this image version; false when the backup doesn't hold it. */
+async function serveBackupMedia(id: string, version: string, res: Response): Promise<boolean> {
+  const file = await findBackupMediaFile(id, Number(version));
+  if (!file) return false;
+  // Short-lived: once Uplink is back, the resized copy should replace this original.
+  res.setHeader("Cache-Control", "public, max-age=300");
+  res.setHeader("CDN-Cache-Control", NO_STORE);
+  await new Promise<void>((resolve) => res.sendFile(file, () => resolve()));
+  return true;
+}
+
 async function serveMedia(req: Request, res: Response) {
   const id = String(req.params.id);
   const version = typeof req.query.v === "string" ? req.query.v : "";
@@ -282,6 +295,7 @@ async function serveMedia(req: Request, res: Response) {
     // A redirect would drop the key on the way, so none is followed.
     upstreamRes = await fetch(upstream, { headers, redirect: "manual" });
   } catch {
+    if (await serveBackupMedia(id, version, res)) return;
     res.setHeader("Cache-Control", NO_STORE);
     res.status(502).send("Uplink could not be reached");
     return;
@@ -297,6 +311,10 @@ async function serveMedia(req: Request, res: Response) {
   }
   if (upstreamRes.status !== 200 && upstreamRes.status !== 206 && upstreamRes.status !== 304) {
     await upstreamRes.body?.cancel();
+    // Uplink down or switched Offline: the repository backup's copy stands in.
+    if ((upstreamRes.status >= 500 || upstreamRes.status === 423) && (await serveBackupMedia(id, version, res))) {
+      return;
+    }
     res.setHeader("Cache-Control", NO_STORE);
     // 404: replaced or unpublished. 423: switched Offline in Uplink.
     res.sendStatus(upstreamRes.status >= 500 || upstreamRes.status < 400 ? 502 : upstreamRes.status);
@@ -352,6 +370,14 @@ uplinkSiteRoute.get("/api/uplink-fonts/:file", async (req: Request, res: Respons
   }
   if (!upstreamRes || upstreamRes.status !== 200 || !upstreamRes.body) {
     await upstreamRes?.body?.cancel();
+    // A font file is named by its hash, so the backup's copy is the same file.
+    const backupFont = path.join(UPLINK_BACKUP_DIR, "..", "public", "uplink-backup", "fonts", file);
+    if (existsSync(backupFont)) {
+      res.setHeader("Content-Type", "font/woff2");
+      res.setHeader("Cache-Control", IMMUTABLE);
+      res.sendFile(backupFont);
+      return;
+    }
     res.setHeader("Cache-Control", NO_STORE);
     res.sendStatus(502);
     return;
@@ -375,7 +401,7 @@ uplinkSiteRoute.get("/api/uplink-theme-preview", async (req: Request, res: Respo
     return;
   }
   try {
-    const body = await getUplinkJson<{
+    const body = await getLiveUplinkJson<{
       data?: { css?: unknown; preview?: { label?: unknown; expires_at?: unknown } };
     }>("/api/v1/theme", { searchParams: { preview: token }, noCache: true });
     const data = body.data ?? {};

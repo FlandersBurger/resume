@@ -1,0 +1,1226 @@
+{
+  "llms": "# Laurent Debacker\n\n> Full Stack Developer\n\n## Pages\n\n- [Animal Sounds quiz](https://belgocanadian.com/llms/animals.md): Can you identify animals by their sound? Listen and guess in this fun animal sounds quiz.\n- [Contact](https://belgocanadian.com/llms/contact.md): Get in touch with Laurent Debacker — available for full stack development opportunities in Canada and remotely.\n- [Doodles](https://belgocanadian.com/llms/doodles.md): Games, quizzes, and hobby galleries.\n- [Experience](https://belgocanadian.com/llms/experience.md): Full work history of Laurent Debacker: companies, roles, projects and responsibilities across a career in full stack development.\n- [Flags quiz](https://belgocanadian.com/llms/flags.md): Can you identify the flags of the world? Test your geography knowledge in this flag quiz.\n- [Google Doodles quiz](https://belgocanadian.com/llms/google.md): Can you identify famous Google Doodles? Guess the blurred images in this fun quiz.\n- [Hobbies](https://belgocanadian.com/llms/hobbies.md): Hobbies and interests of Laurent Debacker: binge-watching, gaming, reading, surfing, and travelling.\n- [Home](https://belgocanadian.com/llms/home.md): Personal resume of Laurent Debacker, a Full Stack Developer based in Duncan, BC, Canada. Belgian-born, Canadian since 2015, fluent in 5 languages.\n- [Pixelated Logos quiz](https://belgocanadian.com/llms/logos.md): Can you identify famous brand logos from pixelated images? Test your logo recognition skills.\n- [Untitled Movies quiz](https://belgocanadian.com/llms/movies.md): Can you guess the movie from its poster with the title removed? Test your film knowledge.\n- [Animal Skeletons quiz](https://belgocanadian.com/llms/skeletons.md): Can you identify animals from their skeletons? Test your biology knowledge in this unique visual quiz.\n- [Skills](https://belgocanadian.com/llms/skills.md): Technical skills of Laurent Debacker: programming languages, frameworks, databases, and tools used across full stack development projects.\n\n## Optional\n\n- [Privacy Policy](https://belgocanadian.com/policy)\n- [Terms of Service](https://belgocanadian.com/terms)\n",
+  "none": {
+    "canonical": "https://belgocanadian.com/",
+    "description": null,
+    "entry": false,
+    "faq": {
+      "common": null,
+      "display": "shown",
+      "items": [],
+      "json_ld": null
+    },
+    "json_ld": [],
+    "kind": "none",
+    "label": null,
+    "open_graph": {
+      "description": null,
+      "image": null,
+      "modified_time": null,
+      "published_time": null,
+      "site_name": "Laurent Debacker",
+      "title": "Laurent Debacker — Full Stack Developer",
+      "type": "website",
+      "url": "https://belgocanadian.com/"
+    },
+    "path": "/",
+    "robots": {
+      "follow": true,
+      "index": true
+    },
+    "summary": null,
+    "title": "Laurent Debacker — Full Stack Developer",
+    "title_template": "%s",
+    "updated_at": null,
+    "verification": {
+      "bing": null,
+      "google": null
+    },
+    "x": {
+      "card": "summary",
+      "description": null,
+      "image": null,
+      "site": null,
+      "title": "Laurent Debacker — Full Stack Developer"
+    }
+  },
+  "page_md": {
+    "/animals": "# Animal Sounds quiz\n\nCan you identify animals by their sound? Listen and guess in this fun animal sounds quiz.\n\nPage: https://belgocanadian.com/animals\n",
+    "/contact": "# Contact\n\nGet in touch with Laurent Debacker — available for full stack development opportunities in Canada and remotely.\n\nPage: https://belgocanadian.com/contact\n",
+    "/doodles": "# Doodles\n\nGames, quizzes, and hobby galleries.\n\nPage: https://belgocanadian.com/doodles\n",
+    "/experience": "# Experience\n\nFull work history of Laurent Debacker: companies, roles, projects and responsibilities across a career in full stack development.\n\nPage: https://belgocanadian.com/experience\n",
+    "/flags": "# Flags quiz\n\nCan you identify the flags of the world? Test your geography knowledge in this flag quiz.\n\nPage: https://belgocanadian.com/flags\n",
+    "/google": "# Google Doodles quiz\n\nCan you identify famous Google Doodles? Guess the blurred images in this fun quiz.\n\nPage: https://belgocanadian.com/google\n",
+    "/hobbies": "# Hobbies\n\nHobbies and interests of Laurent Debacker: binge-watching, gaming, reading, surfing, and travelling.\n\nPage: https://belgocanadian.com/hobbies\n",
+    "/home": "# Home\n\nPersonal resume of Laurent Debacker, a Full Stack Developer based in Duncan, BC, Canada. Belgian-born, Canadian since 2015, fluent in 5 languages.\n\nPage: https://belgocanadian.com/home\n",
+    "/logos": "# Pixelated Logos quiz\n\nCan you identify famous brand logos from pixelated images? Test your logo recognition skills.\n\nPage: https://belgocanadian.com/logos\n",
+    "/movies": "# Untitled Movies quiz\n\nCan you guess the movie from its poster with the title removed? Test your film knowledge.\n\nPage: https://belgocanadian.com/movies\n",
+    "/policy": "# Privacy Policy\n\nPage: https://belgocanadian.com/policy\n",
+    "/skeletons": "# Animal Skeletons quiz\n\nCan you identify animals from their skeletons? Test your biology knowledge in this unique visual quiz.\n\nPage: https://belgocanadian.com/skeletons\n",
+    "/skills": "# Skills\n\nTechnical skills of Laurent Debacker: programming languages, frameworks, databases, and tools used across full stack development projects.\n\nPage: https://belgocanadian.com/skills\n",
+    "/terms": "# Terms of Service\n\nPage: https://belgocanadian.com/terms\n"
+  },
+  "pages": [
+    {
+      "canonical": "https://belgocanadian.com/animals",
+      "description": "Can you identify animals by their sound? Listen and guess in this fun animal sounds quiz.",
+      "entry": true,
+      "faq": {
+        "common": null,
+        "display": "ai_only",
+        "items": [],
+        "json_ld": null
+      },
+      "json_ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          "dateModified": "2026-12-10T20:51:53.913782+00:00",
+          "description": "Can you identify animals by their sound? Listen and guess in this fun animal sounds quiz.",
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "Laurent Debacker",
+            "url": "https://belgocanadian.com/"
+          },
+          "name": "Animal Sounds Quiz — belgocanadian.com",
+          "url": "https://belgocanadian.com/animals"
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/",
+              "name": "Laurent Debacker",
+              "position": 1
+            },
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/animals",
+              "name": "Animal Sounds quiz",
+              "position": 2
+            }
+          ]
+        }
+      ],
+      "kind": "page",
+      "label": "Animal Sounds quiz",
+      "open_graph": {
+        "description": "Can you identify animals by their sound? Listen and guess in this fun animal sounds quiz.",
+        "image": null,
+        "modified_time": null,
+        "published_time": null,
+        "site_name": "Laurent Debacker",
+        "title": "Animal Sounds Quiz",
+        "type": "website",
+        "url": "https://belgocanadian.com/animals"
+      },
+      "path": "/animals",
+      "robots": {
+        "follow": true,
+        "index": true
+      },
+      "summary": null,
+      "title": "Animal Sounds Quiz — belgocanadian.com",
+      "title_template": "%s",
+      "updated_at": "2026-12-10T20:51:53.913782+00:00",
+      "verification": {
+        "bing": null,
+        "google": null
+      },
+      "x": {
+        "card": "summary",
+        "description": "Can you identify animals by their sound? Listen and guess in this fun animal sounds quiz.",
+        "image": null,
+        "site": null,
+        "title": "Animal Sounds Quiz"
+      }
+    },
+    {
+      "canonical": "https://belgocanadian.com/contact",
+      "description": "Get in touch with Laurent Debacker — available for full stack development opportunities in Canada and remotely.",
+      "entry": true,
+      "faq": {
+        "common": null,
+        "display": "ai_only",
+        "items": [],
+        "json_ld": null
+      },
+      "json_ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "ContactPage",
+          "dateModified": "2026-12-10T20:51:51.702514+00:00",
+          "description": "Get in touch with Laurent Debacker — available for full stack development opportunities in Canada and remotely.",
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "Laurent Debacker",
+            "url": "https://belgocanadian.com/"
+          },
+          "name": "Contact — Laurent Debacker",
+          "url": "https://belgocanadian.com/contact"
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/",
+              "name": "Laurent Debacker",
+              "position": 1
+            },
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/contact",
+              "name": "Contact",
+              "position": 2
+            }
+          ]
+        }
+      ],
+      "kind": "page",
+      "label": "Contact",
+      "open_graph": {
+        "description": "Get in touch with Laurent Debacker — available for full stack development opportunities.",
+        "image": null,
+        "modified_time": null,
+        "published_time": null,
+        "site_name": "Laurent Debacker",
+        "title": "Contact — Laurent Debacker",
+        "type": "website",
+        "url": "https://belgocanadian.com/contact"
+      },
+      "path": "/contact",
+      "robots": {
+        "follow": true,
+        "index": true
+      },
+      "summary": null,
+      "title": "Contact — Laurent Debacker",
+      "title_template": "%s",
+      "updated_at": "2026-12-10T20:51:51.702514+00:00",
+      "verification": {
+        "bing": null,
+        "google": null
+      },
+      "x": {
+        "card": "summary",
+        "description": "Get in touch with Laurent Debacker — available for full stack development opportunities.",
+        "image": null,
+        "site": null,
+        "title": "Contact — Laurent Debacker"
+      }
+    },
+    {
+      "canonical": "https://belgocanadian.com/doodles",
+      "description": "Games, quizzes, and hobby galleries.",
+      "entry": true,
+      "faq": {
+        "common": null,
+        "display": "ai_only",
+        "items": [],
+        "json_ld": null
+      },
+      "json_ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          "dateModified": "2026-12-10T20:51:51.996976+00:00",
+          "description": "Games, quizzes, and hobby galleries.",
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "Laurent Debacker",
+            "url": "https://belgocanadian.com/"
+          },
+          "name": "Doodles — Laurent Debacker",
+          "url": "https://belgocanadian.com/doodles"
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/",
+              "name": "Laurent Debacker",
+              "position": 1
+            },
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/doodles",
+              "name": "Doodles",
+              "position": 2
+            }
+          ]
+        }
+      ],
+      "kind": "page",
+      "label": "Doodles",
+      "open_graph": {
+        "description": "Games, quizzes, and hobby galleries.",
+        "image": null,
+        "modified_time": null,
+        "published_time": null,
+        "site_name": "Laurent Debacker",
+        "title": "Doodles — Laurent Debacker",
+        "type": "website",
+        "url": "https://belgocanadian.com/doodles"
+      },
+      "path": "/doodles",
+      "robots": {
+        "follow": true,
+        "index": true
+      },
+      "summary": null,
+      "title": "Doodles — Laurent Debacker",
+      "title_template": "%s",
+      "updated_at": "2026-12-10T20:51:51.996976+00:00",
+      "verification": {
+        "bing": null,
+        "google": null
+      },
+      "x": {
+        "card": "summary",
+        "description": "Games, quizzes, and hobby galleries.",
+        "image": null,
+        "site": null,
+        "title": "Doodles — Laurent Debacker"
+      }
+    },
+    {
+      "canonical": "https://belgocanadian.com/experience",
+      "description": "Full work history of Laurent Debacker: companies, roles, projects and responsibilities across a career in full stack development.",
+      "entry": true,
+      "faq": {
+        "common": null,
+        "display": "ai_only",
+        "items": [],
+        "json_ld": null
+      },
+      "json_ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          "dateModified": "2026-12-10T20:51:50.802973+00:00",
+          "description": "Full work history of Laurent Debacker: companies, roles, projects and responsibilities across a career in full stack development.",
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "Laurent Debacker",
+            "url": "https://belgocanadian.com/"
+          },
+          "name": "Work Experience — Laurent Debacker",
+          "url": "https://belgocanadian.com/experience"
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/",
+              "name": "Laurent Debacker",
+              "position": 1
+            },
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/experience",
+              "name": "Experience",
+              "position": 2
+            }
+          ]
+        }
+      ],
+      "kind": "page",
+      "label": "Experience",
+      "open_graph": {
+        "description": "Full work history of Laurent Debacker: companies, roles, projects and responsibilities across a career in full stack development.",
+        "image": null,
+        "modified_time": null,
+        "published_time": null,
+        "site_name": "Laurent Debacker",
+        "title": "Work Experience — Laurent Debacker",
+        "type": "website",
+        "url": "https://belgocanadian.com/experience"
+      },
+      "path": "/experience",
+      "robots": {
+        "follow": true,
+        "index": true
+      },
+      "summary": null,
+      "title": "Work Experience — Laurent Debacker",
+      "title_template": "%s",
+      "updated_at": "2026-12-10T20:51:50.802973+00:00",
+      "verification": {
+        "bing": null,
+        "google": null
+      },
+      "x": {
+        "card": "summary",
+        "description": "Full work history of Laurent Debacker: companies, roles, projects and responsibilities across a career in full stack development.",
+        "image": null,
+        "site": null,
+        "title": "Work Experience — Laurent Debacker"
+      }
+    },
+    {
+      "canonical": "https://belgocanadian.com/flags",
+      "description": "Can you identify the flags of the world? Test your geography knowledge in this flag quiz.",
+      "entry": true,
+      "faq": {
+        "common": null,
+        "display": "ai_only",
+        "items": [],
+        "json_ld": null
+      },
+      "json_ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          "dateModified": "2026-12-10T20:51:53.173749+00:00",
+          "description": "Can you identify the flags of the world? Test your geography knowledge in this flag quiz.",
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "Laurent Debacker",
+            "url": "https://belgocanadian.com/"
+          },
+          "name": "Flags Quiz — belgocanadian.com",
+          "url": "https://belgocanadian.com/flags"
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/",
+              "name": "Laurent Debacker",
+              "position": 1
+            },
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/flags",
+              "name": "Flags quiz",
+              "position": 2
+            }
+          ]
+        }
+      ],
+      "kind": "page",
+      "label": "Flags quiz",
+      "open_graph": {
+        "description": "Can you identify the flags of the world? Test your geography knowledge in this flag quiz.",
+        "image": null,
+        "modified_time": null,
+        "published_time": null,
+        "site_name": "Laurent Debacker",
+        "title": "Flags Quiz",
+        "type": "website",
+        "url": "https://belgocanadian.com/flags"
+      },
+      "path": "/flags",
+      "robots": {
+        "follow": true,
+        "index": true
+      },
+      "summary": null,
+      "title": "Flags Quiz — belgocanadian.com",
+      "title_template": "%s",
+      "updated_at": "2026-12-10T20:51:53.173749+00:00",
+      "verification": {
+        "bing": null,
+        "google": null
+      },
+      "x": {
+        "card": "summary",
+        "description": "Can you identify the flags of the world? Test your geography knowledge in this flag quiz.",
+        "image": null,
+        "site": null,
+        "title": "Flags Quiz"
+      }
+    },
+    {
+      "canonical": "https://belgocanadian.com/google",
+      "description": "Can you identify famous Google Doodles? Guess the blurred images in this fun quiz.",
+      "entry": true,
+      "faq": {
+        "common": null,
+        "display": "ai_only",
+        "items": [],
+        "json_ld": null
+      },
+      "json_ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          "dateModified": "2026-12-10T20:51:52.25684+00:00",
+          "description": "Can you identify famous Google Doodles? Guess the blurred images in this fun quiz.",
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "Laurent Debacker",
+            "url": "https://belgocanadian.com/"
+          },
+          "name": "Google Doodles Quiz — belgocanadian.com",
+          "url": "https://belgocanadian.com/google"
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/",
+              "name": "Laurent Debacker",
+              "position": 1
+            },
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/google",
+              "name": "Google Doodles quiz",
+              "position": 2
+            }
+          ]
+        }
+      ],
+      "kind": "page",
+      "label": "Google Doodles quiz",
+      "open_graph": {
+        "description": "Can you identify famous Google Doodles? Guess the blurred images in this fun quiz.",
+        "image": null,
+        "modified_time": null,
+        "published_time": null,
+        "site_name": "Laurent Debacker",
+        "title": "Google Doodles Quiz",
+        "type": "website",
+        "url": "https://belgocanadian.com/google"
+      },
+      "path": "/google",
+      "robots": {
+        "follow": true,
+        "index": true
+      },
+      "summary": null,
+      "title": "Google Doodles Quiz — belgocanadian.com",
+      "title_template": "%s",
+      "updated_at": "2026-12-10T20:51:52.25684+00:00",
+      "verification": {
+        "bing": null,
+        "google": null
+      },
+      "x": {
+        "card": "summary",
+        "description": "Can you identify famous Google Doodles? Guess the blurred images in this fun quiz.",
+        "image": null,
+        "site": null,
+        "title": "Google Doodles Quiz"
+      }
+    },
+    {
+      "canonical": "https://belgocanadian.com/hobbies",
+      "description": "Hobbies and interests of Laurent Debacker: binge-watching, gaming, reading, surfing, and travelling.",
+      "entry": true,
+      "faq": {
+        "common": null,
+        "display": "ai_only",
+        "items": [],
+        "json_ld": null
+      },
+      "json_ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          "dateModified": "2026-12-10T20:51:51.401245+00:00",
+          "description": "Hobbies and interests of Laurent Debacker: binge-watching, gaming, reading, surfing, and travelling.",
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "Laurent Debacker",
+            "url": "https://belgocanadian.com/"
+          },
+          "name": "Hobbies — Laurent Debacker",
+          "url": "https://belgocanadian.com/hobbies"
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/",
+              "name": "Laurent Debacker",
+              "position": 1
+            },
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/hobbies",
+              "name": "Hobbies",
+              "position": 2
+            }
+          ]
+        }
+      ],
+      "kind": "page",
+      "label": "Hobbies",
+      "open_graph": {
+        "description": "Hobbies and interests of Laurent Debacker: binge-watching, gaming, reading, surfing, and travelling.",
+        "image": null,
+        "modified_time": null,
+        "published_time": null,
+        "site_name": "Laurent Debacker",
+        "title": "Hobbies — Laurent Debacker",
+        "type": "website",
+        "url": "https://belgocanadian.com/hobbies"
+      },
+      "path": "/hobbies",
+      "robots": {
+        "follow": true,
+        "index": true
+      },
+      "summary": null,
+      "title": "Hobbies — Laurent Debacker",
+      "title_template": "%s",
+      "updated_at": "2026-12-10T20:51:51.401245+00:00",
+      "verification": {
+        "bing": null,
+        "google": null
+      },
+      "x": {
+        "card": "summary",
+        "description": "Hobbies and interests of Laurent Debacker: binge-watching, gaming, reading, surfing, and travelling.",
+        "image": null,
+        "site": null,
+        "title": "Hobbies — Laurent Debacker"
+      }
+    },
+    {
+      "canonical": "https://belgocanadian.com/home",
+      "description": "Personal resume of Laurent Debacker, a Full Stack Developer based in Duncan, BC, Canada. Belgian-born, Canadian since 2015, fluent in 5 languages.",
+      "entry": true,
+      "faq": {
+        "common": null,
+        "display": "ai_only",
+        "items": [],
+        "json_ld": null
+      },
+      "json_ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "AboutPage",
+          "dateModified": "2026-12-10T20:51:50.514551+00:00",
+          "description": "Personal resume of Laurent Debacker, a Full Stack Developer based in Duncan, BC, Canada. Belgian-born, Canadian since 2015, fluent in 5 languages.",
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "Laurent Debacker",
+            "url": "https://belgocanadian.com/"
+          },
+          "name": "Laurent Debacker — Full Stack Developer",
+          "url": "https://belgocanadian.com/home"
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/",
+              "name": "Laurent Debacker",
+              "position": 1
+            },
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/home",
+              "name": "Home",
+              "position": 2
+            }
+          ]
+        }
+      ],
+      "kind": "page",
+      "label": "Home",
+      "open_graph": {
+        "description": "Personal resume of Laurent Debacker, a Full Stack Developer based in Duncan, BC, Canada.",
+        "image": null,
+        "modified_time": null,
+        "published_time": null,
+        "site_name": "Laurent Debacker",
+        "title": "Laurent Debacker — Full Stack Developer",
+        "type": "website",
+        "url": "https://belgocanadian.com/home"
+      },
+      "path": "/home",
+      "robots": {
+        "follow": true,
+        "index": true
+      },
+      "summary": null,
+      "title": "Laurent Debacker — Full Stack Developer",
+      "title_template": "%s",
+      "updated_at": "2026-12-10T20:51:50.514551+00:00",
+      "verification": {
+        "bing": null,
+        "google": null
+      },
+      "x": {
+        "card": "summary",
+        "description": "Personal resume of Laurent Debacker, a Full Stack Developer based in Duncan, BC, Canada.",
+        "image": null,
+        "site": null,
+        "title": "Laurent Debacker — Full Stack Developer"
+      }
+    },
+    {
+      "canonical": "https://belgocanadian.com/logos",
+      "description": "Can you identify famous brand logos from pixelated images? Test your logo recognition skills.",
+      "entry": true,
+      "faq": {
+        "common": null,
+        "display": "ai_only",
+        "items": [],
+        "json_ld": null
+      },
+      "json_ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          "dateModified": "2026-12-10T20:51:52.546603+00:00",
+          "description": "Can you identify famous brand logos from pixelated images? Test your logo recognition skills.",
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "Laurent Debacker",
+            "url": "https://belgocanadian.com/"
+          },
+          "name": "Pixelated Logos Quiz — belgocanadian.com",
+          "url": "https://belgocanadian.com/logos"
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/",
+              "name": "Laurent Debacker",
+              "position": 1
+            },
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/logos",
+              "name": "Pixelated Logos quiz",
+              "position": 2
+            }
+          ]
+        }
+      ],
+      "kind": "page",
+      "label": "Pixelated Logos quiz",
+      "open_graph": {
+        "description": "Can you identify famous brand logos from pixelated images? Test your logo recognition skills.",
+        "image": null,
+        "modified_time": null,
+        "published_time": null,
+        "site_name": "Laurent Debacker",
+        "title": "Pixelated Logos Quiz",
+        "type": "website",
+        "url": "https://belgocanadian.com/logos"
+      },
+      "path": "/logos",
+      "robots": {
+        "follow": true,
+        "index": true
+      },
+      "summary": null,
+      "title": "Pixelated Logos Quiz — belgocanadian.com",
+      "title_template": "%s",
+      "updated_at": "2026-12-10T20:51:52.546603+00:00",
+      "verification": {
+        "bing": null,
+        "google": null
+      },
+      "x": {
+        "card": "summary",
+        "description": "Can you identify famous brand logos from pixelated images? Test your logo recognition skills.",
+        "image": null,
+        "site": null,
+        "title": "Pixelated Logos Quiz"
+      }
+    },
+    {
+      "canonical": "https://belgocanadian.com/movies",
+      "description": "Can you guess the movie from its poster with the title removed? Test your film knowledge.",
+      "entry": true,
+      "faq": {
+        "common": null,
+        "display": "ai_only",
+        "items": [],
+        "json_ld": null
+      },
+      "json_ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          "dateModified": "2026-12-10T20:51:52.842202+00:00",
+          "description": "Can you guess the movie from its poster with the title removed? Test your film knowledge.",
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "Laurent Debacker",
+            "url": "https://belgocanadian.com/"
+          },
+          "name": "Untitled Movies Quiz — belgocanadian.com",
+          "url": "https://belgocanadian.com/movies"
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/",
+              "name": "Laurent Debacker",
+              "position": 1
+            },
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/movies",
+              "name": "Untitled Movies quiz",
+              "position": 2
+            }
+          ]
+        }
+      ],
+      "kind": "page",
+      "label": "Untitled Movies quiz",
+      "open_graph": {
+        "description": "Can you guess the movie from its poster with the title removed? Test your film knowledge.",
+        "image": null,
+        "modified_time": null,
+        "published_time": null,
+        "site_name": "Laurent Debacker",
+        "title": "Untitled Movies Quiz",
+        "type": "website",
+        "url": "https://belgocanadian.com/movies"
+      },
+      "path": "/movies",
+      "robots": {
+        "follow": true,
+        "index": true
+      },
+      "summary": null,
+      "title": "Untitled Movies Quiz — belgocanadian.com",
+      "title_template": "%s",
+      "updated_at": "2026-12-10T20:51:52.842202+00:00",
+      "verification": {
+        "bing": null,
+        "google": null
+      },
+      "x": {
+        "card": "summary",
+        "description": "Can you guess the movie from its poster with the title removed? Test your film knowledge.",
+        "image": null,
+        "site": null,
+        "title": "Untitled Movies Quiz"
+      }
+    },
+    {
+      "canonical": "https://belgocanadian.com/skeletons",
+      "description": "Can you identify animals from their skeletons? Test your biology knowledge in this unique visual quiz.",
+      "entry": true,
+      "faq": {
+        "common": null,
+        "display": "ai_only",
+        "items": [],
+        "json_ld": null
+      },
+      "json_ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          "dateModified": "2026-12-10T20:51:53.509377+00:00",
+          "description": "Can you identify animals from their skeletons? Test your biology knowledge in this unique visual quiz.",
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "Laurent Debacker",
+            "url": "https://belgocanadian.com/"
+          },
+          "name": "Animal Skeletons Quiz — belgocanadian.com",
+          "url": "https://belgocanadian.com/skeletons"
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/",
+              "name": "Laurent Debacker",
+              "position": 1
+            },
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/skeletons",
+              "name": "Animal Skeletons quiz",
+              "position": 2
+            }
+          ]
+        }
+      ],
+      "kind": "page",
+      "label": "Animal Skeletons quiz",
+      "open_graph": {
+        "description": "Can you identify animals from their skeletons? Test your biology knowledge in this unique visual quiz.",
+        "image": null,
+        "modified_time": null,
+        "published_time": null,
+        "site_name": "Laurent Debacker",
+        "title": "Animal Skeletons Quiz",
+        "type": "website",
+        "url": "https://belgocanadian.com/skeletons"
+      },
+      "path": "/skeletons",
+      "robots": {
+        "follow": true,
+        "index": true
+      },
+      "summary": null,
+      "title": "Animal Skeletons Quiz — belgocanadian.com",
+      "title_template": "%s",
+      "updated_at": "2026-12-10T20:51:53.509377+00:00",
+      "verification": {
+        "bing": null,
+        "google": null
+      },
+      "x": {
+        "card": "summary",
+        "description": "Can you identify animals from their skeletons? Test your biology knowledge in this unique visual quiz.",
+        "image": null,
+        "site": null,
+        "title": "Animal Skeletons Quiz"
+      }
+    },
+    {
+      "canonical": "https://belgocanadian.com/skills",
+      "description": "Technical skills of Laurent Debacker: programming languages, frameworks, databases, and tools used across full stack development projects.",
+      "entry": true,
+      "faq": {
+        "common": null,
+        "display": "ai_only",
+        "items": [],
+        "json_ld": null
+      },
+      "json_ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          "dateModified": "2026-12-10T20:51:51.1194+00:00",
+          "description": "Technical skills of Laurent Debacker: programming languages, frameworks, databases, and tools used across full stack development projects.",
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "Laurent Debacker",
+            "url": "https://belgocanadian.com/"
+          },
+          "name": "Technical Skills — Laurent Debacker",
+          "url": "https://belgocanadian.com/skills"
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/",
+              "name": "Laurent Debacker",
+              "position": 1
+            },
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/skills",
+              "name": "Skills",
+              "position": 2
+            }
+          ]
+        }
+      ],
+      "kind": "page",
+      "label": "Skills",
+      "open_graph": {
+        "description": "Technical skills of Laurent Debacker: programming languages, frameworks, databases, and tools.",
+        "image": null,
+        "modified_time": null,
+        "published_time": null,
+        "site_name": "Laurent Debacker",
+        "title": "Technical Skills — Laurent Debacker",
+        "type": "website",
+        "url": "https://belgocanadian.com/skills"
+      },
+      "path": "/skills",
+      "robots": {
+        "follow": true,
+        "index": true
+      },
+      "summary": null,
+      "title": "Technical Skills — Laurent Debacker",
+      "title_template": "%s",
+      "updated_at": "2026-12-10T20:51:51.1194+00:00",
+      "verification": {
+        "bing": null,
+        "google": null
+      },
+      "x": {
+        "card": "summary",
+        "description": "Technical skills of Laurent Debacker: programming languages, frameworks, databases, and tools.",
+        "image": null,
+        "site": null,
+        "title": "Technical Skills — Laurent Debacker"
+      }
+    },
+    {
+      "canonical": "https://belgocanadian.com/policy",
+      "description": null,
+      "entry": true,
+      "faq": {
+        "common": null,
+        "display": "shown",
+        "items": [],
+        "json_ld": null
+      },
+      "json_ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          "dateModified": "2026-12-11T16:14:32.377006+00:00",
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "Laurent Debacker",
+            "url": "https://belgocanadian.com/"
+          },
+          "name": "Privacy Policy",
+          "url": "https://belgocanadian.com/policy"
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/",
+              "name": "Laurent Debacker",
+              "position": 1
+            },
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/policy",
+              "name": "Privacy Policy",
+              "position": 2
+            }
+          ]
+        }
+      ],
+      "kind": "legal",
+      "label": "Privacy Policy",
+      "open_graph": {
+        "description": null,
+        "image": null,
+        "modified_time": null,
+        "published_time": null,
+        "site_name": "Laurent Debacker",
+        "title": "Privacy Policy",
+        "type": "website",
+        "url": "https://belgocanadian.com/policy"
+      },
+      "path": "/policy",
+      "robots": {
+        "follow": true,
+        "index": true
+      },
+      "summary": null,
+      "title": "Privacy Policy",
+      "title_template": "%s",
+      "updated_at": "2026-12-11T16:14:32.377006+00:00",
+      "verification": {
+        "bing": null,
+        "google": null
+      },
+      "x": {
+        "card": "summary",
+        "description": null,
+        "image": null,
+        "site": null,
+        "title": "Privacy Policy"
+      }
+    },
+    {
+      "canonical": "https://belgocanadian.com/terms",
+      "description": null,
+      "entry": true,
+      "faq": {
+        "common": null,
+        "display": "shown",
+        "items": [],
+        "json_ld": null
+      },
+      "json_ld": [
+        {
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          "dateModified": "2026-12-11T16:14:32.767805+00:00",
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "Laurent Debacker",
+            "url": "https://belgocanadian.com/"
+          },
+          "name": "Terms of Service",
+          "url": "https://belgocanadian.com/terms"
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/",
+              "name": "Laurent Debacker",
+              "position": 1
+            },
+            {
+              "@type": "ListItem",
+              "item": "https://belgocanadian.com/terms",
+              "name": "Terms of Service",
+              "position": 2
+            }
+          ]
+        }
+      ],
+      "kind": "legal",
+      "label": "Terms of Service",
+      "open_graph": {
+        "description": null,
+        "image": null,
+        "modified_time": null,
+        "published_time": null,
+        "site_name": "Laurent Debacker",
+        "title": "Terms of Service",
+        "type": "website",
+        "url": "https://belgocanadian.com/terms"
+      },
+      "path": "/terms",
+      "robots": {
+        "follow": true,
+        "index": true
+      },
+      "summary": null,
+      "title": "Terms of Service",
+      "title_template": "%s",
+      "updated_at": "2026-12-11T16:14:32.767805+00:00",
+      "verification": {
+        "bing": null,
+        "google": null
+      },
+      "x": {
+        "card": "summary",
+        "description": null,
+        "image": null,
+        "site": null,
+        "title": "Terms of Service"
+      }
+    }
+  ],
+  "robots": {
+    "rules": [
+      {
+        "allow": "/",
+        "disallow": "/uplink",
+        "user_agent": "*"
+      }
+    ],
+    "sitemap": "https://belgocanadian.com/sitemap.xml",
+    "text": "User-agent: *\nAllow: /\nDisallow: /uplink\n\nSitemap: https://belgocanadian.com/sitemap.xml\n"
+  },
+  "site": {
+    "allow_ai_crawlers": true,
+    "default_description": null,
+    "default_share_image": null,
+    "home_title": "Laurent Debacker — Full Stack Developer",
+    "legal_path_pattern": "/{slug}",
+    "post_path_pattern": "/blog/{slug}",
+    "site_name": "Laurent Debacker",
+    "site_url": "https://belgocanadian.com",
+    "title_template": "%s",
+    "updated_at": "2026-12-10T20:51:47.986233+00:00",
+    "verification": {
+      "bing": null,
+      "google": null
+    }
+  },
+  "sitemap": [
+    {
+      "last_modified": "2026-12-10T20:51:53.913782+00:00",
+      "path": "/animals",
+      "url": "https://belgocanadian.com/animals"
+    },
+    {
+      "last_modified": "2026-12-10T20:51:51.702514+00:00",
+      "path": "/contact",
+      "url": "https://belgocanadian.com/contact"
+    },
+    {
+      "last_modified": "2026-12-10T20:51:51.996976+00:00",
+      "path": "/doodles",
+      "url": "https://belgocanadian.com/doodles"
+    },
+    {
+      "last_modified": "2026-12-10T20:51:50.802973+00:00",
+      "path": "/experience",
+      "url": "https://belgocanadian.com/experience"
+    },
+    {
+      "last_modified": "2026-12-10T20:51:53.173749+00:00",
+      "path": "/flags",
+      "url": "https://belgocanadian.com/flags"
+    },
+    {
+      "last_modified": "2026-12-10T20:51:52.25684+00:00",
+      "path": "/google",
+      "url": "https://belgocanadian.com/google"
+    },
+    {
+      "last_modified": "2026-12-10T20:51:51.401245+00:00",
+      "path": "/hobbies",
+      "url": "https://belgocanadian.com/hobbies"
+    },
+    {
+      "last_modified": "2026-12-10T20:51:50.514551+00:00",
+      "path": "/home",
+      "url": "https://belgocanadian.com/home"
+    },
+    {
+      "last_modified": "2026-12-10T20:51:52.546603+00:00",
+      "path": "/logos",
+      "url": "https://belgocanadian.com/logos"
+    },
+    {
+      "last_modified": "2026-12-10T20:51:52.842202+00:00",
+      "path": "/movies",
+      "url": "https://belgocanadian.com/movies"
+    },
+    {
+      "last_modified": "2026-12-10T20:51:53.509377+00:00",
+      "path": "/skeletons",
+      "url": "https://belgocanadian.com/skeletons"
+    },
+    {
+      "last_modified": "2026-12-10T20:51:51.1194+00:00",
+      "path": "/skills",
+      "url": "https://belgocanadian.com/skills"
+    },
+    {
+      "last_modified": "2026-12-11T16:14:32.377006+00:00",
+      "path": "/policy",
+      "url": "https://belgocanadian.com/policy"
+    },
+    {
+      "last_modified": "2026-12-11T16:14:32.767805+00:00",
+      "path": "/terms",
+      "url": "https://belgocanadian.com/terms"
+    }
+  ]
+}

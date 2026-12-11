@@ -1,0 +1,1403 @@
+{
+  "base_css": ":where(body){background:var(--uplink-color-background);color:var(--uplink-color-text);font-family:var(--uplink-family-body);font-size:var(--uplink-text-body);font-weight:var(--uplink-weight-body);line-height:var(--uplink-leading-body);letter-spacing:var(--uplink-tracking-body)}:where(h1){font-family:var(--uplink-family-h1);font-size:var(--uplink-text-h1);font-weight:var(--uplink-weight-h1);line-height:var(--uplink-leading-h1);letter-spacing:var(--uplink-tracking-h1)}:where(h2){font-family:var(--uplink-family-h2);font-size:var(--uplink-text-h2);font-weight:var(--uplink-weight-h2);line-height:var(--uplink-leading-h2);letter-spacing:var(--uplink-tracking-h2)}:where(h3){font-family:var(--uplink-family-h3);font-size:var(--uplink-text-h3);font-weight:var(--uplink-weight-h3);line-height:var(--uplink-leading-h3);letter-spacing:var(--uplink-tracking-h3)}:where(h4){font-family:var(--uplink-family-h4);font-size:var(--uplink-text-h4);font-weight:var(--uplink-weight-h4);line-height:var(--uplink-leading-h4);letter-spacing:var(--uplink-tracking-h4)}:where(h5){font-family:var(--uplink-family-h5);font-size:var(--uplink-text-h5);font-weight:var(--uplink-weight-h5);line-height:var(--uplink-leading-h5);letter-spacing:var(--uplink-tracking-h5)}:where(h6){font-family:var(--uplink-family-h6);font-size:var(--uplink-text-h6);font-weight:var(--uplink-weight-h6);line-height:var(--uplink-leading-h6);letter-spacing:var(--uplink-tracking-h6)}:where(a){color:var(--uplink-color-link)}:where(a:hover){color:var(--uplink-color-link-hover)}:where(html){scrollbar-color:var(--uplink-color-scrollbar) var(--uplink-color-scrollbar-track)}:where(code,kbd,pre,samp){font-family:var(--uplink-font-mono)}",
+  "contrast": [
+    {
+      "background": "#ffffff",
+      "fix": null,
+      "foreground": "#1d2430",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "text/background",
+      "passes": "aa",
+      "ratio": 15.59,
+      "token": "text"
+    },
+    {
+      "background": "#ffffff",
+      "fix": null,
+      "foreground": "#6b7280",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "text_muted/background",
+      "passes": "aa",
+      "ratio": 4.83,
+      "token": "text_muted"
+    },
+    {
+      "background": "#ffffff",
+      "fix": null,
+      "foreground": "#1d2430",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "text/surface",
+      "passes": "aa",
+      "ratio": 15.59,
+      "token": "text"
+    },
+    {
+      "background": "#ffffff",
+      "fix": null,
+      "foreground": "#6b7280",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "text_muted/surface",
+      "passes": "aa",
+      "ratio": 4.83,
+      "token": "text_muted"
+    },
+    {
+      "background": "#1f6fd1",
+      "fix": null,
+      "foreground": "#ffffff",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "on_primary/primary",
+      "passes": "aa",
+      "ratio": 4.94,
+      "token": "primary"
+    },
+    {
+      "background": "#1d2430",
+      "fix": null,
+      "foreground": "#ffffff",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "on_secondary/secondary",
+      "passes": "aa",
+      "ratio": 15.59,
+      "token": "secondary"
+    },
+    {
+      "background": "#337ab7",
+      "fix": null,
+      "foreground": "#ffffff",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "on_tertiary/tertiary",
+      "passes": "aa",
+      "ratio": 4.56,
+      "token": "tertiary"
+    },
+    {
+      "background": "#ffffff",
+      "fix": null,
+      "foreground": "#1f6fd1",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "link/background",
+      "passes": "aa",
+      "ratio": 4.94,
+      "token": "link"
+    },
+    {
+      "background": "#ffffff",
+      "fix": null,
+      "foreground": "#1f6fd1",
+      "message": "Passes AA.",
+      "needs": 3,
+      "pair": "scrollbar/scrollbar_track",
+      "passes": "aa",
+      "ratio": 4.94,
+      "token": "scrollbar"
+    },
+    {
+      "background": "#ffffff",
+      "fix": null,
+      "foreground": "#909397",
+      "message": "Passes AA.",
+      "needs": 3,
+      "pair": "border/background",
+      "passes": "aa",
+      "ratio": 3.09,
+      "token": "border"
+    },
+    {
+      "background": "#ffffff",
+      "fix": null,
+      "foreground": "#27873b",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "success/background",
+      "passes": "aa",
+      "ratio": 4.55,
+      "token": "success"
+    },
+    {
+      "background": "#ffffff",
+      "fix": null,
+      "foreground": "#c2410c",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "warning/background",
+      "passes": "aa",
+      "ratio": 5.18,
+      "token": "warning"
+    },
+    {
+      "background": "#ffffff",
+      "fix": null,
+      "foreground": "#d63939",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "danger/background",
+      "passes": "aa",
+      "ratio": 4.66,
+      "token": "danger"
+    },
+    {
+      "background": "#ffffff",
+      "fix": null,
+      "foreground": "#7048e8",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "info/background",
+      "passes": "aa",
+      "ratio": 5.55,
+      "token": "info"
+    },
+    {
+      "background": "#f5f7fa",
+      "fix": null,
+      "foreground": "#111111",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "role.surface_alt.on/role.surface_alt",
+      "passes": "aa",
+      "ratio": 17.59,
+      "token": "role.surface_alt"
+    },
+    {
+      "background": "#eef0f3",
+      "fix": null,
+      "foreground": "#111111",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "role.border_soft.on/role.border_soft",
+      "passes": "aa",
+      "ratio": 16.54,
+      "token": "role.border_soft"
+    },
+    {
+      "background": "#4b5563",
+      "fix": null,
+      "foreground": "#ffffff",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "role.text_secondary.on/role.text_secondary",
+      "passes": "aa",
+      "ratio": 7.56,
+      "token": "role.text_secondary"
+    },
+    {
+      "background": "#17569f",
+      "fix": null,
+      "foreground": "#ffffff",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "role.accent_strong.on/role.accent_strong",
+      "passes": "aa",
+      "ratio": 7.32,
+      "token": "role.accent_strong"
+    },
+    {
+      "background": "#eaf2fc",
+      "fix": null,
+      "foreground": "#111111",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "role.accent_soft.on/role.accent_soft",
+      "passes": "aa",
+      "ratio": 16.73,
+      "token": "role.accent_soft"
+    },
+    {
+      "background": "#a9c8ef",
+      "fix": null,
+      "foreground": "#111111",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "role.accent_border.on/role.accent_border",
+      "passes": "aa",
+      "ratio": 10.97,
+      "token": "role.accent_border"
+    },
+    {
+      "background": "#1f6fd1",
+      "fix": null,
+      "foreground": "#ffffff",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "role.app_link.on/role.app_link",
+      "passes": "aa",
+      "ratio": 4.94,
+      "token": "role.app_link"
+    },
+    {
+      "background": "#d9534f",
+      "fix": null,
+      "foreground": "#111111",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "role.app_danger.on/role.app_danger",
+      "passes": "aa",
+      "ratio": 4.77,
+      "token": "role.app_danger"
+    },
+    {
+      "background": "#c9302c",
+      "fix": null,
+      "foreground": "#ffffff",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "role.app_danger_strong.on/role.app_danger_strong",
+      "passes": "aa",
+      "ratio": 5.33,
+      "token": "role.app_danger_strong"
+    },
+    {
+      "background": "#5cb85c",
+      "fix": null,
+      "foreground": "#111111",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "role.app_success.on/role.app_success",
+      "passes": "aa",
+      "ratio": 7.61,
+      "token": "role.app_success"
+    },
+    {
+      "background": "#3c763d",
+      "fix": null,
+      "foreground": "#ffffff",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "role.success_text.on/role.success_text",
+      "passes": "aa",
+      "ratio": 5.45,
+      "token": "role.success_text"
+    },
+    {
+      "background": "#28a745",
+      "fix": null,
+      "foreground": "#111111",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "role.success_strong.on/role.success_strong",
+      "passes": "aa",
+      "ratio": 6.03,
+      "token": "role.success_strong"
+    },
+    {
+      "background": "#d4edda",
+      "fix": null,
+      "foreground": "#111111",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "role.success_soft.on/role.success_soft",
+      "passes": "aa",
+      "ratio": 15.22,
+      "token": "role.success_soft"
+    },
+    {
+      "background": "#e8a000",
+      "fix": null,
+      "foreground": "#111111",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "role.warning_text.on/role.warning_text",
+      "passes": "aa",
+      "ratio": 8.51,
+      "token": "role.warning_text"
+    },
+    {
+      "background": "#fef9e7",
+      "fix": null,
+      "foreground": "#111111",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "role.warning_soft.on/role.warning_soft",
+      "passes": "aa",
+      "ratio": 17.91,
+      "token": "role.warning_soft"
+    },
+    {
+      "background": "#f5d87a",
+      "fix": null,
+      "foreground": "#111111",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "role.warning_border.on/role.warning_border",
+      "passes": "aa",
+      "ratio": 13.48,
+      "token": "role.warning_border"
+    },
+    {
+      "background": "#2c5f8a",
+      "fix": null,
+      "foreground": "#ffffff",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "role.print_accent.on/role.print_accent",
+      "passes": "aa",
+      "ratio": 6.75,
+      "token": "role.print_accent"
+    },
+    {
+      "background": "#111111",
+      "fix": null,
+      "foreground": "#ffffff",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "role.print_text.on/role.print_text",
+      "passes": "aa",
+      "ratio": 18.88,
+      "token": "role.print_text"
+    },
+    {
+      "background": "#1a1a1a",
+      "fix": null,
+      "foreground": "#ffffff",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "role.print_name.on/role.print_name",
+      "passes": "aa",
+      "ratio": 17.4,
+      "token": "role.print_name"
+    },
+    {
+      "background": "#444444",
+      "fix": null,
+      "foreground": "#ffffff",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "role.print_contact.on/role.print_contact",
+      "passes": "aa",
+      "ratio": 9.74,
+      "token": "role.print_contact"
+    },
+    {
+      "background": "#888888",
+      "fix": null,
+      "foreground": "#111111",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "role.print_label.on/role.print_label",
+      "passes": "aa",
+      "ratio": 5.33,
+      "token": "role.print_label"
+    },
+    {
+      "background": "#666666",
+      "fix": null,
+      "foreground": "#ffffff",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "role.print_meta.on/role.print_meta",
+      "passes": "aa",
+      "ratio": 5.74,
+      "token": "role.print_meta"
+    },
+    {
+      "background": "#e0e0e0",
+      "fix": null,
+      "foreground": "#111111",
+      "message": "Passes AA.",
+      "needs": 4.5,
+      "pair": "role.print_bar_track.on/role.print_bar_track",
+      "passes": "aa",
+      "ratio": 14.3,
+      "token": "role.print_bar_track"
+    }
+  ],
+  "css": "@font-face{font-family:\"Source Sans 3\";font-style:normal;font-weight:400 700;font-display:swap;src:url(/api/uplink-fonts/19143dca075972bc84e3fd9eab7416dd40cc565dccb2435a044bdfabe060c7d5.woff2) format(\"woff2\");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}@font-face{font-family:\"Source Sans 3\";font-style:normal;font-weight:400 700;font-display:swap;src:url(/api/uplink-fonts/a85a7459bdb3cdc1136751e151a506bae653fc29ada3ca86237477df6f1b59e6.woff2) format(\"woff2\");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}@font-face{font-family:\"Source Sans 3\";font-style:italic;font-weight:400 700;font-display:swap;src:url(/api/uplink-fonts/5fbc14d56cea35e60596c72ca969b349443c6a536f74e11748eed8b3a396e61d.woff2) format(\"woff2\");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}@font-face{font-family:\"Source Sans 3\";font-style:italic;font-weight:400 700;font-display:swap;src:url(/api/uplink-fonts/6fe10a66ec416f77a26309b645471d032ad8175063bb605b886e9b7e57efaaa8.woff2) format(\"woff2\");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}@font-face{font-family:\"Source Sans 3 Fallback\";src:local(\"Arial\");ascent-override:109.21%;descent-override:42.66%;line-gap-override:0%;size-adjust:93.76%}:root{--uplink-color-primary:#1f6fd1;--uplink-color-on-primary:#ffffff;--uplink-color-primary-hover:#0f58ad;--uplink-color-primary-subtle:#e4eef9;--uplink-color-secondary:#1d2430;--uplink-color-on-secondary:#ffffff;--uplink-color-secondary-hover:#0b111c;--uplink-color-secondary-subtle:#e4e5e6;--uplink-color-tertiary:#337ab7;--uplink-color-on-tertiary:#ffffff;--uplink-color-tertiary-hover:#16629d;--uplink-color-tertiary-subtle:#e7eff6;--uplink-color-background:#ffffff;--uplink-color-surface:#ffffff;--uplink-color-text:#1d2430;--uplink-color-text-muted:#6b7280;--uplink-color-border:#909397;--uplink-color-success:#27873b;--uplink-color-warning:#c2410c;--uplink-color-danger:#d63939;--uplink-color-info:#7048e8;--uplink-color-link:#1f6fd1;--uplink-color-link-hover:#0f58ad;--uplink-color-scrollbar:#1f6fd1;--uplink-color-scrollbar-track:#ffffff;--uplink-role-surface-alt:#f5f7fa;--uplink-role-surface-alt-on:#111111;--uplink-role-surface-alt-hover:#dbdddf;--uplink-role-border-soft:#eef0f3;--uplink-role-border-soft-on:#111111;--uplink-role-border-soft-hover:#d4d6d9;--uplink-role-text-secondary:#4b5563;--uplink-role-text-secondary-on:#ffffff;--uplink-role-text-secondary-hover:#363f4d;--uplink-role-accent-strong:#17569f;--uplink-role-accent-strong-on:#ffffff;--uplink-role-accent-strong-hover:#05407f;--uplink-role-accent-soft:#eaf2fc;--uplink-role-accent-soft-on:#111111;--uplink-role-accent-soft-hover:#d0d8e1;--uplink-role-accent-border:#a9c8ef;--uplink-role-accent-border-on:#111111;--uplink-role-accent-border-hover:#cae1ff;--uplink-role-app-link:#1f6fd1;--uplink-role-app-link-on:#ffffff;--uplink-role-app-link-hover:#0f58ad;--uplink-role-app-danger:#d9534f;--uplink-role-app-danger-on:#111111;--uplink-role-app-danger-hover:#f56d66;--uplink-role-app-danger-strong:#c9302c;--uplink-role-app-danger-strong-on:#ffffff;--uplink-role-app-danger-strong-hover:#ad0410;--uplink-role-app-success:#5cb85c;--uplink-role-app-success-on:#111111;--uplink-role-app-success-hover:#76d275;--uplink-role-success-text:#3c763d;--uplink-role-success-text-on:#ffffff;--uplink-role-success-text-hover:#245f27;--uplink-role-success-strong:#28a745;--uplink-role-success-strong-on:#111111;--uplink-role-success-strong-hover:#49c15e;--uplink-role-success-soft:#d4edda;--uplink-role-success-soft-on:#111111;--uplink-role-success-soft-hover:#bad3c0;--uplink-role-warning-text:#e8a000;--uplink-role-warning-text-on:#111111;--uplink-role-warning-text-hover:#febc51;--uplink-role-warning-soft:#fef9e7;--uplink-role-warning-soft-on:#111111;--uplink-role-warning-soft-hover:#e3decd;--uplink-role-warning-border:#f5d87a;--uplink-role-warning-border-on:#111111;--uplink-role-warning-border-hover:#fff4d2;--uplink-role-print-accent:#2c5f8a;--uplink-role-print-accent-on:#ffffff;--uplink-role-print-accent-hover:#134872;--uplink-role-print-text:#111111;--uplink-role-print-text-on:#ffffff;--uplink-role-print-text-hover:#030303;--uplink-role-print-name:#1a1a1a;--uplink-role-print-name-on:#ffffff;--uplink-role-print-name-hover:#090909;--uplink-role-print-contact:#444444;--uplink-role-print-contact-on:#ffffff;--uplink-role-print-contact-hover:#2f2f2f;--uplink-role-print-label:#888888;--uplink-role-print-label-on:#111111;--uplink-role-print-label-hover:#a0a0a0;--uplink-role-print-meta:#666666;--uplink-role-print-meta-on:#ffffff;--uplink-role-print-meta-hover:#505050;--uplink-role-print-bar-track:#e0e0e0;--uplink-role-print-bar-track-on:#111111;--uplink-role-print-bar-track-hover:#fbfbfb;--uplink-font-heading:\"Source Sans 3\", \"Source Sans 3 Fallback\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif;--uplink-font-body:\"Source Sans 3\", \"Source Sans 3 Fallback\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif;--uplink-font-mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace;--uplink-text-h1:clamp(2rem, 1.8043rem + 0.8696vw, 2.5rem);--uplink-leading-h1:1.15;--uplink-weight-h1:600;--uplink-tracking-h1:0em;--uplink-family-h1:var(--uplink-font-heading);--uplink-text-h2:clamp(1.625rem, 1.4783rem + 0.6522vw, 2rem);--uplink-leading-h2:1.2;--uplink-weight-h2:600;--uplink-tracking-h2:0em;--uplink-family-h2:var(--uplink-font-heading);--uplink-text-h3:clamp(1.375rem, 1.2772rem + 0.4348vw, 1.625rem);--uplink-leading-h3:1.2;--uplink-weight-h3:600;--uplink-tracking-h3:0em;--uplink-family-h3:var(--uplink-font-heading);--uplink-text-h4:clamp(1.1875rem, 1.163rem + 0.1087vw, 1.25rem);--uplink-leading-h4:1.25;--uplink-weight-h4:600;--uplink-tracking-h4:0em;--uplink-family-h4:var(--uplink-font-heading);--uplink-text-h5:1rem;--uplink-leading-h5:1.3;--uplink-weight-h5:600;--uplink-tracking-h5:0em;--uplink-family-h5:var(--uplink-font-heading);--uplink-text-h6:0.875rem;--uplink-leading-h6:1.3;--uplink-weight-h6:600;--uplink-tracking-h6:0em;--uplink-family-h6:var(--uplink-font-heading);--uplink-text-lead:clamp(1.125rem, 1.0516rem + 0.3261vw, 1.3125rem);--uplink-leading-lead:1.45;--uplink-weight-lead:400;--uplink-tracking-lead:0em;--uplink-family-lead:var(--uplink-font-body);--uplink-text-body:1rem;--uplink-leading-body:1.5;--uplink-weight-body:400;--uplink-tracking-body:0em;--uplink-family-body:var(--uplink-font-body);--uplink-text-small:0.875rem;--uplink-leading-small:1.45;--uplink-weight-small:400;--uplink-tracking-small:0em;--uplink-family-small:var(--uplink-font-body);--uplink-radius-sm:0.125rem;--uplink-radius-md:0.25rem;--uplink-radius-lg:0.375rem;--uplink-radius-button:var(--uplink-radius-sm)}",
+  "fonts": {
+    "faces": [
+      {
+        "family": "Source Sans 3",
+        "file": "19143dca075972bc84e3fd9eab7416dd40cc565dccb2435a044bdfabe060c7d5.woff2",
+        "style": "normal",
+        "subset": "latin",
+        "unicode_range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+        "weight": "400 700"
+      },
+      {
+        "family": "Source Sans 3",
+        "file": "a85a7459bdb3cdc1136751e151a506bae653fc29ada3ca86237477df6f1b59e6.woff2",
+        "style": "normal",
+        "subset": "latin-ext",
+        "unicode_range": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF",
+        "weight": "400 700"
+      },
+      {
+        "family": "Source Sans 3",
+        "file": "5fbc14d56cea35e60596c72ca969b349443c6a536f74e11748eed8b3a396e61d.woff2",
+        "style": "italic",
+        "subset": "latin",
+        "unicode_range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+        "weight": "400 700"
+      },
+      {
+        "family": "Source Sans 3",
+        "file": "6fe10a66ec416f77a26309b645471d032ad8175063bb605b886e9b7e57efaaa8.woff2",
+        "style": "italic",
+        "subset": "latin-ext",
+        "unicode_range": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF",
+        "weight": "400 700"
+      }
+    ],
+    "path": "/api/uplink-fonts/",
+    "preload": [
+      "19143dca075972bc84e3fd9eab7416dd40cc565dccb2435a044bdfabe060c7d5.woff2"
+    ],
+    "uploaded": []
+  },
+  "resolved": {
+    "color": {
+      "background": "#ffffff",
+      "border": "#909397",
+      "danger": "#d63939",
+      "info": "#7048e8",
+      "link": "#1f6fd1",
+      "link_hover": "#0f58ad",
+      "on_primary": "#ffffff",
+      "on_secondary": "#ffffff",
+      "on_tertiary": "#ffffff",
+      "primary": "#1f6fd1",
+      "primary_hover": "#0f58ad",
+      "primary_subtle": "#e4eef9",
+      "scrollbar": "#1f6fd1",
+      "scrollbar_track": "#ffffff",
+      "secondary": "#1d2430",
+      "secondary_hover": "#0b111c",
+      "secondary_subtle": "#e4e5e6",
+      "success": "#27873b",
+      "surface": "#ffffff",
+      "tertiary": "#337ab7",
+      "tertiary_hover": "#16629d",
+      "tertiary_subtle": "#e7eff6",
+      "text": "#1d2430",
+      "text_muted": "#6b7280",
+      "warning": "#c2410c"
+    },
+    "color_follows": {
+      "scrollbar": "primary",
+      "scrollbar_track": "background"
+    },
+    "color_roles": [
+      {
+        "color": "#f5f7fa",
+        "default_value": "#f5f5f5",
+        "description": "Striped table rows, image backdrops and secondary panels (--surface-alt).",
+        "follows": null,
+        "from": "theme",
+        "hover": "#dbdddf",
+        "key": "surface_alt",
+        "label": "Alternate surface",
+        "on": "#111111",
+        "value": "#f5f7fa",
+        "variables": {
+          "color": "--uplink-role-surface-alt",
+          "hover": "--uplink-role-surface-alt-hover",
+          "on": "--uplink-role-surface-alt-on"
+        }
+      },
+      {
+        "color": "#eef0f3",
+        "default_value": "#eeeeee",
+        "description": "Faint dividers inside cards and lists (--border-soft).",
+        "follows": null,
+        "from": "theme",
+        "hover": "#d4d6d9",
+        "key": "border_soft",
+        "label": "Soft divider",
+        "on": "#111111",
+        "value": "#eef0f3",
+        "variables": {
+          "color": "--uplink-role-border-soft",
+          "hover": "--uplink-role-border-soft-hover",
+          "on": "--uplink-role-border-soft-on"
+        }
+      },
+      {
+        "color": "#4b5563",
+        "default_value": "#5a5a5a",
+        "description": "Supporting text such as the home page tagline (--text-secondary).",
+        "follows": null,
+        "from": "theme",
+        "hover": "#363f4d",
+        "key": "text_secondary",
+        "label": "Secondary text",
+        "on": "#ffffff",
+        "value": "#4b5563",
+        "variables": {
+          "color": "--uplink-role-text-secondary",
+          "hover": "--uplink-role-text-secondary-hover",
+          "on": "--uplink-role-text-secondary-on"
+        }
+      },
+      {
+        "color": "#17569f",
+        "default_value": "#286090",
+        "description": "Accent links and controls on hover/press, e.g. home page info links (--accent-hover).",
+        "follows": null,
+        "from": "theme",
+        "hover": "#05407f",
+        "key": "accent_strong",
+        "label": "Accent, pressed",
+        "on": "#ffffff",
+        "value": "#17569f",
+        "variables": {
+          "color": "--uplink-role-accent-strong",
+          "hover": "--uplink-role-accent-strong-hover",
+          "on": "--uplink-role-accent-strong-on"
+        }
+      },
+      {
+        "color": "#eaf2fc",
+        "default_value": "#eaf4fb",
+        "description": "Background of selected cards, e.g. the chosen Contact subject (--accent-soft).",
+        "follows": null,
+        "from": "theme",
+        "hover": "#d0d8e1",
+        "key": "accent_soft",
+        "label": "Accent tint",
+        "on": "#111111",
+        "value": "#eaf2fc",
+        "variables": {
+          "color": "--uplink-role-accent-soft",
+          "hover": "--uplink-role-accent-soft-hover",
+          "on": "--uplink-role-accent-soft-on"
+        }
+      },
+      {
+        "color": "#a9c8ef",
+        "default_value": "#9fc8e8",
+        "description": "Outline of highlighted panels (--accent-border).",
+        "follows": null,
+        "from": "theme",
+        "hover": "#cae1ff",
+        "key": "accent_border",
+        "label": "Accent outline",
+        "on": "#111111",
+        "value": "#a9c8ef",
+        "variables": {
+          "color": "--uplink-role-accent-border",
+          "hover": "--uplink-role-accent-border-hover",
+          "on": "--uplink-role-accent-border-on"
+        }
+      },
+      {
+        "color": "#1f6fd1",
+        "default_value": "#007bff",
+        "description": "Links inside the site's own widgets and menus (--link).",
+        "follows": null,
+        "from": "theme",
+        "hover": "#0f58ad",
+        "key": "app_link",
+        "label": "App link",
+        "on": "#ffffff",
+        "value": "#1f6fd1",
+        "variables": {
+          "color": "--uplink-role-app-link",
+          "hover": "--uplink-role-app-link-hover",
+          "on": "--uplink-role-app-link-on"
+        }
+      },
+      {
+        "color": "#d9534f",
+        "default_value": "#d9534f",
+        "description": "Unread badges and destructive buttons in the site's own widgets (--danger).",
+        "follows": null,
+        "from": "default",
+        "hover": "#f56d66",
+        "key": "app_danger",
+        "label": "Alert badge",
+        "on": "#111111",
+        "value": "#d9534f",
+        "variables": {
+          "color": "--uplink-role-app-danger",
+          "hover": "--uplink-role-app-danger-hover",
+          "on": "--uplink-role-app-danger-on"
+        }
+      },
+      {
+        "color": "#c9302c",
+        "default_value": "#c9302c",
+        "description": "Destructive buttons on hover (--danger-hover).",
+        "follows": null,
+        "from": "default",
+        "hover": "#ad0410",
+        "key": "app_danger_strong",
+        "label": "Alert badge, pressed",
+        "on": "#ffffff",
+        "value": "#c9302c",
+        "variables": {
+          "color": "--uplink-role-app-danger-strong",
+          "hover": "--uplink-role-app-danger-strong-hover",
+          "on": "--uplink-role-app-danger-strong-on"
+        }
+      },
+      {
+        "color": "#5cb85c",
+        "default_value": "#5cb85c",
+        "description": "Success ticks, e.g. the Contact page's message-sent check (--success).",
+        "follows": null,
+        "from": "default",
+        "hover": "#76d275",
+        "key": "app_success",
+        "label": "Success icon",
+        "on": "#111111",
+        "value": "#5cb85c",
+        "variables": {
+          "color": "--uplink-role-app-success",
+          "hover": "--uplink-role-app-success-hover",
+          "on": "--uplink-role-app-success-on"
+        }
+      },
+      {
+        "color": "#3c763d",
+        "default_value": "#3c763d",
+        "description": "Text of success messages (--success-text).",
+        "follows": null,
+        "from": "default",
+        "hover": "#245f27",
+        "key": "success_text",
+        "label": "Success message text",
+        "on": "#ffffff",
+        "value": "#3c763d",
+        "variables": {
+          "color": "--uplink-role-success-text",
+          "hover": "--uplink-role-success-text-hover",
+          "on": "--uplink-role-success-text-on"
+        }
+      },
+      {
+        "color": "#28a745",
+        "default_value": "#28a745",
+        "description": "Solid success buttons and markers (--success-strong).",
+        "follows": null,
+        "from": "default",
+        "hover": "#49c15e",
+        "key": "success_strong",
+        "label": "Success button",
+        "on": "#111111",
+        "value": "#28a745",
+        "variables": {
+          "color": "--uplink-role-success-strong",
+          "hover": "--uplink-role-success-strong-hover",
+          "on": "--uplink-role-success-strong-on"
+        }
+      },
+      {
+        "color": "#d4edda",
+        "default_value": "#d4edda",
+        "description": "Background of success notices (--success-soft).",
+        "follows": null,
+        "from": "default",
+        "hover": "#bad3c0",
+        "key": "success_soft",
+        "label": "Success tint",
+        "on": "#111111",
+        "value": "#d4edda",
+        "variables": {
+          "color": "--uplink-role-success-soft",
+          "hover": "--uplink-role-success-soft-hover",
+          "on": "--uplink-role-success-soft-on"
+        }
+      },
+      {
+        "color": "#e8a000",
+        "default_value": "#e8a000",
+        "description": "Text and icons of warnings (--warning-text).",
+        "follows": null,
+        "from": "default",
+        "hover": "#febc51",
+        "key": "warning_text",
+        "label": "Warning text",
+        "on": "#111111",
+        "value": "#e8a000",
+        "variables": {
+          "color": "--uplink-role-warning-text",
+          "hover": "--uplink-role-warning-text-hover",
+          "on": "--uplink-role-warning-text-on"
+        }
+      },
+      {
+        "color": "#fef9e7",
+        "default_value": "#fef9e7",
+        "description": "Background of warning notices (--warning-soft).",
+        "follows": null,
+        "from": "default",
+        "hover": "#e3decd",
+        "key": "warning_soft",
+        "label": "Warning tint",
+        "on": "#111111",
+        "value": "#fef9e7",
+        "variables": {
+          "color": "--uplink-role-warning-soft",
+          "hover": "--uplink-role-warning-soft-hover",
+          "on": "--uplink-role-warning-soft-on"
+        }
+      },
+      {
+        "color": "#f5d87a",
+        "default_value": "#f5d87a",
+        "description": "Outline of warning notices (--warning-border).",
+        "follows": null,
+        "from": "default",
+        "hover": "#fff4d2",
+        "key": "warning_border",
+        "label": "Warning outline",
+        "on": "#111111",
+        "value": "#f5d87a",
+        "variables": {
+          "color": "--uplink-role-warning-border",
+          "hover": "--uplink-role-warning-border-hover",
+          "on": "--uplink-role-warning-border-on"
+        }
+      },
+      {
+        "color": "#2c5f8a",
+        "default_value": "#2c5f8a",
+        "description": "Section titles, rules, job titles and skill bars on the printed résumé.",
+        "follows": null,
+        "from": "default",
+        "hover": "#134872",
+        "key": "print_accent",
+        "label": "Printed résumé: accent",
+        "on": "#ffffff",
+        "value": "#2c5f8a",
+        "variables": {
+          "color": "--uplink-role-print-accent",
+          "hover": "--uplink-role-print-accent-hover",
+          "on": "--uplink-role-print-accent-on"
+        }
+      },
+      {
+        "color": "#111111",
+        "default_value": "#111111",
+        "description": "Body text of the printed résumé.",
+        "follows": null,
+        "from": "default",
+        "hover": "#030303",
+        "key": "print_text",
+        "label": "Printed résumé: text",
+        "on": "#ffffff",
+        "value": "#111111",
+        "variables": {
+          "color": "--uplink-role-print-text",
+          "hover": "--uplink-role-print-text-hover",
+          "on": "--uplink-role-print-text-on"
+        }
+      },
+      {
+        "color": "#1a1a1a",
+        "default_value": "#1a1a1a",
+        "description": "Your name at the top of the printed résumé.",
+        "follows": null,
+        "from": "default",
+        "hover": "#090909",
+        "key": "print_name",
+        "label": "Printed résumé: name",
+        "on": "#ffffff",
+        "value": "#1a1a1a",
+        "variables": {
+          "color": "--uplink-role-print-name",
+          "hover": "--uplink-role-print-name-hover",
+          "on": "--uplink-role-print-name-on"
+        }
+      },
+      {
+        "color": "#444444",
+        "default_value": "#444444",
+        "description": "Email, phone, location and links in the printed résumé header.",
+        "follows": null,
+        "from": "default",
+        "hover": "#2f2f2f",
+        "key": "print_contact",
+        "label": "Printed résumé: contact lines",
+        "on": "#ffffff",
+        "value": "#444444",
+        "variables": {
+          "color": "--uplink-role-print-contact",
+          "hover": "--uplink-role-print-contact-hover",
+          "on": "--uplink-role-print-contact-on"
+        }
+      },
+      {
+        "color": "#888888",
+        "default_value": "#888888",
+        "description": "Skill category names on the printed résumé.",
+        "follows": null,
+        "from": "default",
+        "hover": "#a0a0a0",
+        "key": "print_label",
+        "label": "Printed résumé: category labels",
+        "on": "#111111",
+        "value": "#888888",
+        "variables": {
+          "color": "--uplink-role-print-label",
+          "hover": "--uplink-role-print-label-hover",
+          "on": "--uplink-role-print-label-on"
+        }
+      },
+      {
+        "color": "#666666",
+        "default_value": "#666666",
+        "description": "Job dates and language levels on the printed résumé.",
+        "follows": null,
+        "from": "default",
+        "hover": "#505050",
+        "key": "print_meta",
+        "label": "Printed résumé: dates and levels",
+        "on": "#ffffff",
+        "value": "#666666",
+        "variables": {
+          "color": "--uplink-role-print-meta",
+          "hover": "--uplink-role-print-meta-hover",
+          "on": "--uplink-role-print-meta-on"
+        }
+      },
+      {
+        "color": "#e0e0e0",
+        "default_value": "#e0e0e0",
+        "description": "The empty part of each skill bar on the printed résumé.",
+        "follows": null,
+        "from": "default",
+        "hover": "#fbfbfb",
+        "key": "print_bar_track",
+        "label": "Printed résumé: skill bar track",
+        "on": "#111111",
+        "value": "#e0e0e0",
+        "variables": {
+          "color": "--uplink-role-print-bar-track",
+          "hover": "--uplink-role-print-bar-track-hover",
+          "on": "--uplink-role-print-bar-track-on"
+        }
+      }
+    ],
+    "font": {
+      "body": {
+        "fallback": {
+          "ascentOverride": 1.0921052631578947,
+          "descentOverride": 0.4266036184210526,
+          "family": "Source Sans 3",
+          "lineGapOverride": 0,
+          "local": "Arial",
+          "sizeAdjust": 0.9376385542168675
+        },
+        "family": "Source Sans 3",
+        "source": "google",
+        "stack": "\"Source Sans 3\", \"Source Sans 3 Fallback\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      "heading": {
+        "fallback": {
+          "ascentOverride": 1.0921052631578947,
+          "descentOverride": 0.4266036184210526,
+          "family": "Source Sans 3",
+          "lineGapOverride": 0,
+          "local": "Arial",
+          "sizeAdjust": 0.9376385542168675
+        },
+        "family": "Source Sans 3",
+        "source": "google",
+        "stack": "\"Source Sans 3\", \"Source Sans 3 Fallback\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+      },
+      "mono": {
+        "fallback": null,
+        "family": null,
+        "source": "system",
+        "stack": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace"
+      }
+    },
+    "layout": {
+      "container": null,
+      "prose": null
+    },
+    "motion": {
+      "distance": null,
+      "distance_rem": null,
+      "duration_ms": null,
+      "ease": null,
+      "enabled": false,
+      "phones": null,
+      "repeat": null,
+      "scale": null,
+      "scope": null,
+      "speed": null,
+      "stagger": null,
+      "stagger_ms": null,
+      "style": null
+    },
+    "radius": {
+      "button": 2,
+      "lg": 6,
+      "md": 4,
+      "sm": 2
+    },
+    "space": {
+      "gap": null,
+      "gutter": null,
+      "pad": null,
+      "section": null,
+      "steps": {
+        "2xl": null,
+        "lg": null,
+        "md": null,
+        "sm": null,
+        "xl": null,
+        "xs": null
+      },
+      "unit": null
+    },
+    "type": {
+      "body": {
+        "css_size": "1rem",
+        "font": "body",
+        "letter_spacing": 0,
+        "line_height": 1.5,
+        "size": {
+          "desktop": 16,
+          "mobile": 16
+        },
+        "weight": 400
+      },
+      "h1": {
+        "css_size": "clamp(2rem, 1.8043rem + 0.8696vw, 2.5rem)",
+        "font": "heading",
+        "letter_spacing": 0,
+        "line_height": 1.15,
+        "size": {
+          "desktop": 40,
+          "mobile": 32
+        },
+        "weight": 600
+      },
+      "h2": {
+        "css_size": "clamp(1.625rem, 1.4783rem + 0.6522vw, 2rem)",
+        "font": "heading",
+        "letter_spacing": 0,
+        "line_height": 1.2,
+        "size": {
+          "desktop": 32,
+          "mobile": 26
+        },
+        "weight": 600
+      },
+      "h3": {
+        "css_size": "clamp(1.375rem, 1.2772rem + 0.4348vw, 1.625rem)",
+        "font": "heading",
+        "letter_spacing": 0,
+        "line_height": 1.2,
+        "size": {
+          "desktop": 26,
+          "mobile": 22
+        },
+        "weight": 600
+      },
+      "h4": {
+        "css_size": "clamp(1.1875rem, 1.163rem + 0.1087vw, 1.25rem)",
+        "font": "heading",
+        "letter_spacing": 0,
+        "line_height": 1.25,
+        "size": {
+          "desktop": 20,
+          "mobile": 19
+        },
+        "weight": 600
+      },
+      "h5": {
+        "css_size": "1rem",
+        "font": "heading",
+        "letter_spacing": 0,
+        "line_height": 1.3,
+        "size": {
+          "desktop": 16,
+          "mobile": 16
+        },
+        "weight": 600
+      },
+      "h6": {
+        "css_size": "0.875rem",
+        "font": "heading",
+        "letter_spacing": 0,
+        "line_height": 1.3,
+        "size": {
+          "desktop": 14,
+          "mobile": 14
+        },
+        "weight": 600
+      },
+      "lead": {
+        "css_size": "clamp(1.125rem, 1.0516rem + 0.3261vw, 1.3125rem)",
+        "font": "body",
+        "letter_spacing": 0,
+        "line_height": 1.45,
+        "size": {
+          "desktop": 21,
+          "mobile": 18
+        },
+        "weight": 400
+      },
+      "small": {
+        "css_size": "0.875rem",
+        "font": "body",
+        "letter_spacing": 0,
+        "line_height": 1.45,
+        "size": {
+          "desktop": 14,
+          "mobile": 14
+        },
+        "weight": 400
+      }
+    },
+    "variables": {
+      "--uplink-color-background": "#ffffff",
+      "--uplink-color-border": "#909397",
+      "--uplink-color-danger": "#d63939",
+      "--uplink-color-info": "#7048e8",
+      "--uplink-color-link": "#1f6fd1",
+      "--uplink-color-link-hover": "#0f58ad",
+      "--uplink-color-on-primary": "#ffffff",
+      "--uplink-color-on-secondary": "#ffffff",
+      "--uplink-color-on-tertiary": "#ffffff",
+      "--uplink-color-primary": "#1f6fd1",
+      "--uplink-color-primary-hover": "#0f58ad",
+      "--uplink-color-primary-subtle": "#e4eef9",
+      "--uplink-color-scrollbar": "#1f6fd1",
+      "--uplink-color-scrollbar-track": "#ffffff",
+      "--uplink-color-secondary": "#1d2430",
+      "--uplink-color-secondary-hover": "#0b111c",
+      "--uplink-color-secondary-subtle": "#e4e5e6",
+      "--uplink-color-success": "#27873b",
+      "--uplink-color-surface": "#ffffff",
+      "--uplink-color-tertiary": "#337ab7",
+      "--uplink-color-tertiary-hover": "#16629d",
+      "--uplink-color-tertiary-subtle": "#e7eff6",
+      "--uplink-color-text": "#1d2430",
+      "--uplink-color-text-muted": "#6b7280",
+      "--uplink-color-warning": "#c2410c",
+      "--uplink-family-body": "var(--uplink-font-body)",
+      "--uplink-family-h1": "var(--uplink-font-heading)",
+      "--uplink-family-h2": "var(--uplink-font-heading)",
+      "--uplink-family-h3": "var(--uplink-font-heading)",
+      "--uplink-family-h4": "var(--uplink-font-heading)",
+      "--uplink-family-h5": "var(--uplink-font-heading)",
+      "--uplink-family-h6": "var(--uplink-font-heading)",
+      "--uplink-family-lead": "var(--uplink-font-body)",
+      "--uplink-family-small": "var(--uplink-font-body)",
+      "--uplink-font-body": "\"Source Sans 3\", \"Source Sans 3 Fallback\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+      "--uplink-font-heading": "\"Source Sans 3\", \"Source Sans 3 Fallback\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+      "--uplink-font-mono": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
+      "--uplink-leading-body": "1.5",
+      "--uplink-leading-h1": "1.15",
+      "--uplink-leading-h2": "1.2",
+      "--uplink-leading-h3": "1.2",
+      "--uplink-leading-h4": "1.25",
+      "--uplink-leading-h5": "1.3",
+      "--uplink-leading-h6": "1.3",
+      "--uplink-leading-lead": "1.45",
+      "--uplink-leading-small": "1.45",
+      "--uplink-radius-button": "var(--uplink-radius-sm)",
+      "--uplink-radius-lg": "0.375rem",
+      "--uplink-radius-md": "0.25rem",
+      "--uplink-radius-sm": "0.125rem",
+      "--uplink-role-accent-border": "#a9c8ef",
+      "--uplink-role-accent-border-hover": "#cae1ff",
+      "--uplink-role-accent-border-on": "#111111",
+      "--uplink-role-accent-soft": "#eaf2fc",
+      "--uplink-role-accent-soft-hover": "#d0d8e1",
+      "--uplink-role-accent-soft-on": "#111111",
+      "--uplink-role-accent-strong": "#17569f",
+      "--uplink-role-accent-strong-hover": "#05407f",
+      "--uplink-role-accent-strong-on": "#ffffff",
+      "--uplink-role-app-danger": "#d9534f",
+      "--uplink-role-app-danger-hover": "#f56d66",
+      "--uplink-role-app-danger-on": "#111111",
+      "--uplink-role-app-danger-strong": "#c9302c",
+      "--uplink-role-app-danger-strong-hover": "#ad0410",
+      "--uplink-role-app-danger-strong-on": "#ffffff",
+      "--uplink-role-app-link": "#1f6fd1",
+      "--uplink-role-app-link-hover": "#0f58ad",
+      "--uplink-role-app-link-on": "#ffffff",
+      "--uplink-role-app-success": "#5cb85c",
+      "--uplink-role-app-success-hover": "#76d275",
+      "--uplink-role-app-success-on": "#111111",
+      "--uplink-role-border-soft": "#eef0f3",
+      "--uplink-role-border-soft-hover": "#d4d6d9",
+      "--uplink-role-border-soft-on": "#111111",
+      "--uplink-role-print-accent": "#2c5f8a",
+      "--uplink-role-print-accent-hover": "#134872",
+      "--uplink-role-print-accent-on": "#ffffff",
+      "--uplink-role-print-bar-track": "#e0e0e0",
+      "--uplink-role-print-bar-track-hover": "#fbfbfb",
+      "--uplink-role-print-bar-track-on": "#111111",
+      "--uplink-role-print-contact": "#444444",
+      "--uplink-role-print-contact-hover": "#2f2f2f",
+      "--uplink-role-print-contact-on": "#ffffff",
+      "--uplink-role-print-label": "#888888",
+      "--uplink-role-print-label-hover": "#a0a0a0",
+      "--uplink-role-print-label-on": "#111111",
+      "--uplink-role-print-meta": "#666666",
+      "--uplink-role-print-meta-hover": "#505050",
+      "--uplink-role-print-meta-on": "#ffffff",
+      "--uplink-role-print-name": "#1a1a1a",
+      "--uplink-role-print-name-hover": "#090909",
+      "--uplink-role-print-name-on": "#ffffff",
+      "--uplink-role-print-text": "#111111",
+      "--uplink-role-print-text-hover": "#030303",
+      "--uplink-role-print-text-on": "#ffffff",
+      "--uplink-role-success-soft": "#d4edda",
+      "--uplink-role-success-soft-hover": "#bad3c0",
+      "--uplink-role-success-soft-on": "#111111",
+      "--uplink-role-success-strong": "#28a745",
+      "--uplink-role-success-strong-hover": "#49c15e",
+      "--uplink-role-success-strong-on": "#111111",
+      "--uplink-role-success-text": "#3c763d",
+      "--uplink-role-success-text-hover": "#245f27",
+      "--uplink-role-success-text-on": "#ffffff",
+      "--uplink-role-surface-alt": "#f5f7fa",
+      "--uplink-role-surface-alt-hover": "#dbdddf",
+      "--uplink-role-surface-alt-on": "#111111",
+      "--uplink-role-text-secondary": "#4b5563",
+      "--uplink-role-text-secondary-hover": "#363f4d",
+      "--uplink-role-text-secondary-on": "#ffffff",
+      "--uplink-role-warning-border": "#f5d87a",
+      "--uplink-role-warning-border-hover": "#fff4d2",
+      "--uplink-role-warning-border-on": "#111111",
+      "--uplink-role-warning-soft": "#fef9e7",
+      "--uplink-role-warning-soft-hover": "#e3decd",
+      "--uplink-role-warning-soft-on": "#111111",
+      "--uplink-role-warning-text": "#e8a000",
+      "--uplink-role-warning-text-hover": "#febc51",
+      "--uplink-role-warning-text-on": "#111111",
+      "--uplink-text-body": "1rem",
+      "--uplink-text-h1": "clamp(2rem, 1.8043rem + 0.8696vw, 2.5rem)",
+      "--uplink-text-h2": "clamp(1.625rem, 1.4783rem + 0.6522vw, 2rem)",
+      "--uplink-text-h3": "clamp(1.375rem, 1.2772rem + 0.4348vw, 1.625rem)",
+      "--uplink-text-h4": "clamp(1.1875rem, 1.163rem + 0.1087vw, 1.25rem)",
+      "--uplink-text-h5": "1rem",
+      "--uplink-text-h6": "0.875rem",
+      "--uplink-text-lead": "clamp(1.125rem, 1.0516rem + 0.3261vw, 1.3125rem)",
+      "--uplink-text-small": "0.875rem",
+      "--uplink-tracking-body": "0em",
+      "--uplink-tracking-h1": "0em",
+      "--uplink-tracking-h2": "0em",
+      "--uplink-tracking-h3": "0em",
+      "--uplink-tracking-h4": "0em",
+      "--uplink-tracking-h5": "0em",
+      "--uplink-tracking-h6": "0em",
+      "--uplink-tracking-lead": "0em",
+      "--uplink-tracking-small": "0em",
+      "--uplink-weight-body": "400",
+      "--uplink-weight-h1": "600",
+      "--uplink-weight-h2": "600",
+      "--uplink-weight-h3": "600",
+      "--uplink-weight-h4": "600",
+      "--uplink-weight-h5": "600",
+      "--uplink-weight-h6": "600",
+      "--uplink-weight-lead": "400",
+      "--uplink-weight-small": "400"
+    }
+  },
+  "schema_version": 1,
+  "tokens": {
+    "color": {
+      "background": "#ffffff",
+      "border": "#909397",
+      "danger": "#d63939",
+      "info": "#7048e8",
+      "link": "#1f6fd1",
+      "on_primary": "#ffffff",
+      "on_secondary": "#ffffff",
+      "on_tertiary": "#ffffff",
+      "primary": "#1f6fd1",
+      "scrollbar": null,
+      "scrollbar_track": null,
+      "secondary": "#1d2430",
+      "success": "#27873b",
+      "surface": "#ffffff",
+      "tertiary": "#337ab7",
+      "text": "#1d2430",
+      "text_muted": "#6b7280",
+      "warning": "#c2410c"
+    },
+    "color_roles": {
+      "accent_border": "#a9c8ef",
+      "accent_soft": "#eaf2fc",
+      "accent_strong": "#17569f",
+      "app_link": "#1f6fd1",
+      "border_soft": "#eef0f3",
+      "surface_alt": "#f5f7fa",
+      "text_secondary": "#4b5563"
+    },
+    "font": {
+      "body": {
+        "family": "Source Sans 3",
+        "italic": true,
+        "preload": true,
+        "source": "google",
+        "weights": [
+          400,
+          600,
+          700
+        ]
+      },
+      "heading": {
+        "family": "Source Sans 3",
+        "italic": true,
+        "preload": true,
+        "source": "google",
+        "weights": [
+          400,
+          600,
+          700
+        ]
+      },
+      "mono": {
+        "source": "system",
+        "stack": "mono"
+      },
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ]
+    },
+    "layout": {
+      "container": null,
+      "prose": null
+    },
+    "motion": {
+      "distance": null,
+      "enabled": null,
+      "phones": null,
+      "repeat": null,
+      "scope": null,
+      "speed": null,
+      "stagger": null,
+      "style": null
+    },
+    "radius": {
+      "button": "sm",
+      "lg": 6,
+      "md": 4,
+      "sm": 2
+    },
+    "space": {
+      "gap": null,
+      "gutter": null,
+      "pad": null,
+      "section": null,
+      "steps": {
+        "2xl": null,
+        "lg": null,
+        "md": null,
+        "sm": null,
+        "xl": null,
+        "xs": null
+      },
+      "unit": null
+    },
+    "type": {
+      "base": {
+        "desktop": 16,
+        "mobile": 16
+      },
+      "ratio": null,
+      "roles": {
+        "body": {
+          "font": "body",
+          "letter_spacing": 0,
+          "line_height": 1.5,
+          "size": {
+            "desktop": 16,
+            "mobile": 16
+          },
+          "weight": 400
+        },
+        "h1": {
+          "font": "heading",
+          "letter_spacing": 0,
+          "line_height": 1.15,
+          "size": {
+            "desktop": 40,
+            "mobile": 32
+          },
+          "weight": 600
+        },
+        "h2": {
+          "font": "heading",
+          "letter_spacing": 0,
+          "line_height": 1.2,
+          "size": {
+            "desktop": 32,
+            "mobile": 26
+          },
+          "weight": 600
+        },
+        "h3": {
+          "font": "heading",
+          "letter_spacing": 0,
+          "line_height": 1.2,
+          "size": {
+            "desktop": 26,
+            "mobile": 22
+          },
+          "weight": 600
+        },
+        "h4": {
+          "font": "heading",
+          "letter_spacing": 0,
+          "line_height": 1.25,
+          "size": {
+            "desktop": 20,
+            "mobile": 19
+          },
+          "weight": 600
+        },
+        "h5": {
+          "font": "heading",
+          "letter_spacing": 0,
+          "line_height": 1.3,
+          "size": {
+            "desktop": 16,
+            "mobile": 16
+          },
+          "weight": 600
+        },
+        "h6": {
+          "font": "heading",
+          "letter_spacing": 0,
+          "line_height": 1.3,
+          "size": {
+            "desktop": 14,
+            "mobile": 14
+          },
+          "weight": 600
+        },
+        "lead": {
+          "font": "body",
+          "letter_spacing": 0,
+          "line_height": 1.45,
+          "size": {
+            "desktop": 21,
+            "mobile": 18
+          },
+          "weight": 400
+        },
+        "small": {
+          "font": "body",
+          "letter_spacing": 0,
+          "line_height": 1.45,
+          "size": {
+            "desktop": 14,
+            "mobile": 14
+          },
+          "weight": 400
+        }
+      }
+    }
+  },
+  "updated_at": "2026-12-10T22:38:20.154959+00:00",
+  "version": 1
+}

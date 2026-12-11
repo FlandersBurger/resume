@@ -35,6 +35,18 @@ describe("toSiteImage", () => {
     });
   });
 
+  it("keeps the same media route for an image read from the repository backup", () => {
+    const fromBackup = media({ image_url: "/uplink-backup/media/amazon-logo-aaccb304-v3.png", id: ID, version: 3 });
+    expect(toSiteImage(fromBackup)?.src).toBe(`/api/media/${ID}/amazon%20logo.png?v=3`);
+  });
+
+  it("drops a backed-up image without a valid id or version", () => {
+    const path = "/uplink-backup/media/x-v3.png";
+    expect(toSiteImage(media({ image_url: path, id: "nope", version: 3 }))).toBeNull();
+    expect(toSiteImage(media({ image_url: path, id: ID }))).toBeNull();
+    expect(toSiteImage(media({ image_url: "/elsewhere/x.png", id: ID, version: 3 }))).toBeNull();
+  });
+
   it("sends SVG and GIF as uploaded", () => {
     expect(toSiteImage(media({ mime_type: "image/svg+xml" }))?.fixed).toBe(true);
     expect(toSiteImage(media({ mime_type: "image/gif" }))?.fixed).toBe(true);
