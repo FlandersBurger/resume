@@ -81,6 +81,13 @@ beforeEach(() => {
 });
 
 describe("TenThingsReview", () => {
+  it("shows it is loading until the reviews arrive", async () => {
+    open([soto]);
+    expect(screen.getByRole("status")).toHaveTextContent("Loading the reviews…");
+    expect(await screen.findByText("“Regional soups”")).toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
   it("explains a list in a language the owner doesn't read, ticking only what was confirmed", async () => {
     open([soto]);
     expect(await screen.findByText("“Regional soups”")).toBeInTheDocument();
