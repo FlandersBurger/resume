@@ -36,6 +36,7 @@ const CareTracker = lazy(() => import("./pages/CareTracker"));
 const KaraokeHost = lazy(() => import("./pages/karaoke/KaraokeHost"));
 const KaraokeGuest = lazy(() => import("./pages/karaoke/KaraokeGuest"));
 const KaraokeJoin = lazy(() => import("./pages/karaoke/KaraokeJoin"));
+const KaraokeSongs = lazy(() => import("./pages/karaoke/KaraokeSongs"));
 const Policy = lazy(() => import("./pages/Policy"));
 const Terms = lazy(() => import("./pages/Terms"));
 const TenThingsLayout = lazy(() => import("./pages/tenthings/TenThingsLayout"));
@@ -282,6 +283,14 @@ export default function App() {
                 }
               />
               <Route path="/karaoke/join" element={<KaraokeJoin />} />
+              <Route
+                path="/karaoke/songs"
+                element={
+                  <RequireUser message="Log in to vet the karaoke songs.">
+                    <KaraokeSongs />
+                  </RequireUser>
+                }
+              />
               <Route path="/karaoke/:code" element={<KaraokeGuest />} />
               <Route path="/lists" element={<Lists />} />
               <Route element={<TenThingsLayout />}>

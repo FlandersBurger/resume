@@ -3,7 +3,7 @@ import mongoose, { Types } from "mongoose";
 
 // Straight from the model files: the models index loads every Ten Things model and its connections
 import KaraokeRoomModels, { IKaraokeEntry, IKaraokeRoom, IKaraokeSettings } from "@models/karaoke/room";
-import KaraokeSongModels from "@models/karaoke/song";
+import KaraokeSongModels, { KARAOKE_SONG_STATUSES, KaraokeSongStatus } from "@models/karaoke/song";
 import { publish } from "@root/queue";
 import youtube from "@root/connections/youtube";
 import {
@@ -290,7 +290,9 @@ karaokeRoute.post(
     const singer = readSinger(req.body?.singer);
     const videoId = parseYouTubeId(String(req.body?.url ?? ""));
     if (!videoId) throw new KaraokeError(400, "That isn't a YouTube link.");
-    const title = await fetchVideoTitle(videoId);
+    const fetched = await fetchVideoTitle(videoId); // also turns away videos that can't be embedded
+    const known = await KaraokeSong.findOne({ videoId }, { title: 1, status: 1 }).lean();
+    const title = known?.status === "approved" ? known.title : fetched;
 
     const room = await mutateRoom(code, (room, now) => {
       const cap = room.settings.maxPerSinger;
@@ -303,7 +305,8 @@ karaokeRoute.post(
       return () =>
         KaraokeSong.updateOne(
           { videoId },
-          { $set: { title }, $inc: { timesQueued: 1 }, $setOnInsert: { timesPlayed: 0 } },
+          // The title only on insert: the owner may have fixed it while vetting
+          { $inc: { timesQueued: 1 }, $setOnInsert: { title, timesPlayed: 0, status: "new" } },
           { upsert: true },
         );
     });
@@ -438,19 +441,99 @@ karaokeRoute.post(
 // ---- Catalog ----
 
 const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const titleFilter = (words: string[]) => ({
+  $and: words.map((w) => ({ title: { $regex: escapeRegex(w), $options: "i" } })),
+});
 
 karaokeRoute.get(
   "/songs",
   handle(async (req, res) => {
     const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
     const words = q.split(/\s+/).filter(Boolean);
-    const filter = words.length
-      ? { $and: words.map((w) => ({ title: { $regex: escapeRegex(w), $options: "i" } })) }
-      : {};
+    const filter = {
+      status: { $ne: "hidden" as KaraokeSongStatus },
+      ...(words.length ? titleFilter(words) : {}),
+    };
     const songs = await KaraokeSong.find(filter, { videoId: 1, title: 1, timesPlayed: 1, timesQueued: 1, _id: 0 })
       .sort({ timesPlayed: -1, timesQueued: -1, views: -1 })
       .limit(20)
       .lean();
     res.json(songs);
+  }),
+);
+
+// ---- Vetting (site owner only) ----
+
+const VET_PAGE = 50;
+const TITLE_MAX = 200;
+
+const requireSiteOwner = (res: Response) => {
+  if (!res.locals.isOwner) throw new KaraokeError(403, "Only the site owner can vet songs.");
+};
+
+const readStatus = (value: unknown): KaraokeSongStatus => {
+  if (!KARAOKE_SONG_STATUSES.includes(value as KaraokeSongStatus)) throw new KaraokeError(400, "Unknown status.");
+  return value as KaraokeSongStatus;
+};
+
+/** Songs saved before vetting existed have no status: they count as new. */
+const statusFilter = (status: KaraokeSongStatus) =>
+  status === "new" ? { status: { $nin: ["approved", "hidden"] as KaraokeSongStatus[] } } : { status };
+
+karaokeRoute.get(
+  "/admin/songs",
+  handle(async (req, res) => {
+    requireSiteOwner(res);
+    const status = readStatus(req.query.status ?? "new");
+    const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
+    const words = q.split(/\s+/).filter(Boolean);
+    const skip = Math.max(0, Number(req.query.skip) || 0);
+    const filter = { ...statusFilter(status), ...(words.length ? titleFilter(words) : {}) };
+    const [songs, total, counts] = await Promise.all([
+      KaraokeSong.find(filter, { _id: 0, __v: 0 })
+        .sort({ timesQueued: -1, timesPlayed: -1, views: -1, _id: 1 })
+        .skip(skip)
+        .limit(VET_PAGE)
+        .lean(),
+      KaraokeSong.countDocuments(filter),
+      Promise.all(KARAOKE_SONG_STATUSES.map((s) => KaraokeSong.countDocuments(statusFilter(s)))),
+    ]);
+    res.json({
+      songs: songs.map((song) => ({ ...song, status: song.status ?? "new" })),
+      total,
+      counts: Object.fromEntries(KARAOKE_SONG_STATUSES.map((s, i) => [s, counts[i]])),
+    });
+  }),
+);
+
+karaokeRoute.patch(
+  "/admin/songs/:videoId",
+  handle(async (req, res) => {
+    requireSiteOwner(res);
+    const change: { title?: string; status?: KaraokeSongStatus } = {};
+    if (req.body?.status !== undefined) change.status = readStatus(req.body.status);
+    if (req.body?.title !== undefined) {
+      const title = String(req.body.title).trim().replace(/\s+/g, " ").slice(0, TITLE_MAX);
+      if (!title) throw new KaraokeError(400, "A song needs a title.");
+      change.title = title;
+    }
+    const song = await KaraokeSong.findOneAndUpdate({ videoId: String(req.params.videoId) }, change, {
+      returnDocument: "after",
+      projection: { _id: 0, __v: 0 },
+    }).lean();
+    if (!song) throw new KaraokeError(404, "No such song.");
+    res.json({ ...song, status: song.status ?? "new" });
+  }),
+);
+
+/** Sets the status of many songs at once, like "Approve all on this page". */
+karaokeRoute.post(
+  "/admin/songs/status",
+  handle(async (req, res) => {
+    requireSiteOwner(res);
+    const status = readStatus(req.body?.status);
+    const ids = Array.isArray(req.body?.videoIds) ? req.body.videoIds.map(String).slice(0, VET_PAGE * 4) : [];
+    const { modifiedCount } = await KaraokeSong.updateMany({ videoId: { $in: ids } }, { $set: { status } });
+    res.json({ modified: modifiedCount });
   }),
 );

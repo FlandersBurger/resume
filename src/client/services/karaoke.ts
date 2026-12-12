@@ -101,3 +101,29 @@ export const control = async (code: string, action: KaraokeAction, clientId: str
 
 export const searchSongs = async (q: string) =>
   (await http.get<KaraokeSong[]>("/api/karaoke/songs", { params: { q } })).data;
+
+// ---- Vetting (site owner only) ----
+
+export type KaraokeSongStatus = "new" | "approved" | "hidden";
+
+export interface VetSong extends KaraokeSong {
+  status: KaraokeSongStatus;
+  views?: number;
+  lastSungAt?: string;
+  createdAt?: string;
+}
+
+export interface VetPage {
+  songs: VetSong[];
+  total: number;
+  counts: Record<KaraokeSongStatus, number>;
+}
+
+export const getVetSongs = async (status: KaraokeSongStatus, q: string, skip = 0) =>
+  (await http.get<VetPage>("/api/karaoke/admin/songs", { params: { status, q, skip } })).data;
+
+export const vetSong = async (videoId: string, change: { title?: string; status?: KaraokeSongStatus }) =>
+  (await http.patch<VetSong>(`/api/karaoke/admin/songs/${encodeURIComponent(videoId)}`, change)).data;
+
+export const vetSongs = async (videoIds: string[], status: KaraokeSongStatus) =>
+  (await http.post<{ modified: number }>("/api/karaoke/admin/songs/status", { videoIds, status })).data;

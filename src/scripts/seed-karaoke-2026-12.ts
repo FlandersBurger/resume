@@ -126,6 +126,7 @@ const main = async () => {
               title: song.title,
               timesQueued: 0,
               timesPlayed: 0,
+              status: "new",
               createdAt: now,
               updatedAt: now,
             },
