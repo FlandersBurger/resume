@@ -26,6 +26,7 @@ import { MEMORY_MONGO_TIMEOUT, openOnMemoryMongo } from "../helpers/memoryMongo"
 const HOST = new Types.ObjectId();
 const OTHER = new Types.ObjectId();
 let signedIn: Types.ObjectId | null = HOST;
+let siteOwner = false;
 
 let stop: () => Promise<void>;
 let server: Server;
@@ -43,6 +44,7 @@ beforeAll(async () => {
   app.use((_, res, next) => {
     res.locals.isAuthorized = !!signedIn;
     res.locals.user = signedIn ? { _id: signedIn } : undefined;
+    res.locals.isOwner = siteOwner;
     next();
   });
   app.use("/api/karaoke", karaokeRoute);
@@ -71,6 +73,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   signedIn = HOST;
+  siteOwner = false;
   oembed = { aaaaaaaaaaa: "Song A", bbbbbbbbbbb: "Song B", ccccccccccc: "Song C", nnnnnnnnnnn: 401 };
   (publish as jest.Mock).mockClear();
   await KaraokeRoom.deleteMany({});
@@ -270,5 +273,71 @@ describe("catalog search", () => {
     const { body } = await call("GET", "/songs?q=queen karaoke");
     expect(body.map((s: { videoId: string }) => s.videoId)).toEqual(["bbbbbbbbbbb", "aaaaaaaaaaa"]);
     expect((await call("GET", "/songs?q=(")).status).toBe(200);
+  });
+});
+
+describe("catalog vetting", () => {
+  const seed = () =>
+    KaraokeSong.collection.insertMany([
+      // Saved before vetting existed: no status
+      { videoId: "aaaaaaaaaaa", title: "Song A (Karaoke)", timesQueued: 5, timesPlayed: 0 },
+      { videoId: "bbbbbbbbbbb", title: "Song B", timesQueued: 1, timesPlayed: 0, status: "approved" },
+      { videoId: "ccccccccccc", title: "Song C", timesQueued: 9, timesPlayed: 0, status: "hidden" },
+    ]);
+
+  it("is for the site owner only", async () => {
+    expect((await call("GET", "/admin/songs")).status).toBe(403);
+    expect((await call("PATCH", "/admin/songs/aaaaaaaaaaa", { status: "approved" })).status).toBe(403);
+    expect((await call("POST", "/admin/songs/status", { videoIds: [], status: "approved" })).status).toBe(403);
+  });
+
+  it("lists songs by status, songs without one as new, with the counts", async () => {
+    siteOwner = true;
+    await seed();
+    const { body } = await call("GET", "/admin/songs?status=new");
+    expect(body.songs.map((s: { videoId: string; status: string }) => [s.videoId, s.status])).toEqual([
+      ["aaaaaaaaaaa", "new"],
+    ]);
+    expect(body.counts).toEqual({ new: 1, approved: 1, hidden: 1 });
+    expect((await call("GET", "/admin/songs?status=bogus")).status).toBe(400);
+  });
+
+  it("keeps hidden songs out of guests' search", async () => {
+    await seed();
+    const { body } = await call("GET", "/songs");
+    expect(body.map((s: { videoId: string }) => s.videoId).sort()).toEqual(["aaaaaaaaaaa", "bbbbbbbbbbb"]);
+  });
+
+  it("queues an approved song under its vetted title, and never overwrites it", async () => {
+    siteOwner = true;
+    await seed();
+    const fixed = await call("PATCH", "/admin/songs/aaaaaaaaaaa", { title: "  Artist -  Song A ", status: "approved" });
+    expect(fixed.body).toMatchObject({ title: "Artist - Song A", status: "approved" });
+
+    const code = await newRoom();
+    const { body } = await add(code, "aaaaaaaaaaa");
+    expect(body.current.title).toBe("Artist - Song A");
+    expect(await KaraokeSong.findOne({ videoId: "aaaaaaaaaaa" }).lean()).toMatchObject({
+      title: "Artist - Song A",
+      timesQueued: 6,
+    });
+  });
+
+  it("approves many at once", async () => {
+    siteOwner = true;
+    await seed();
+    const { body } = await call("POST", "/admin/songs/status", {
+      videoIds: ["aaaaaaaaaaa", "ccccccccccc"],
+      status: "approved",
+    });
+    expect(body.modified).toBe(2);
+    expect((await call("GET", "/admin/songs?status=approved")).body.counts).toEqual({ new: 0, approved: 3, hidden: 0 });
+  });
+
+  it("refuses a blank title", async () => {
+    siteOwner = true;
+    await seed();
+    expect((await call("PATCH", "/admin/songs/aaaaaaaaaaa", { title: "  " })).status).toBe(400);
+    expect((await call("PATCH", "/admin/songs/zzzzzzzzzzz", { status: "hidden" })).status).toBe(404);
   });
 });
