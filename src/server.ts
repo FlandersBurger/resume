@@ -23,6 +23,7 @@ import { sitemapRoute } from "@root/controllers/sitemap";
 import { llmsRoute } from "@root/controllers/llms";
 import { uplinkRoute } from "@root/controllers/uplink";
 import { uplinkSiteRoute } from "@root/controllers/uplinkSite";
+import { uplinkAiVisits } from "@root/uplinkAiVisits";
 import { telegramRoute } from "@api/telegram";
 import { tenthingsCategoriesRoute } from "@api/tenthings/categories";
 import { tenthingsGamesRoute } from "@api/tenthings/games";
@@ -60,6 +61,8 @@ export const firebaseAuth = getAuth(firebaseApp);
 
 const app = express();
 app.use(compression());
+// First, so every page an AI tool fetches is reported to Uplink Analytics.
+app.use(uplinkAiVisits);
 // Before express.json(): Uplink's webhook signature covers the raw body.
 app.use(uplinkRoute);
 app.use(express.json({ limit: "5mb" }));
