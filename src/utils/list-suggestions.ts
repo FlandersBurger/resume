@@ -144,7 +144,16 @@ export const reconcileSuggestions = (
     });
 
   const valid = new Set(validCategories);
-  const categories = suggestions.categories?.to.filter((c) => valid.has(c));
+  // A list with a subcategory ("music.kpop") also has its category ("music"), as when an editor ticks one.
+  const suggestedCategories = suggestions.categories?.to.filter((c) => valid.has(c));
+  const categories = suggestedCategories
+    ?.flatMap((c) => [c.split(".")[0], c])
+    .filter((c, i, all) => valid.has(c) && all.indexOf(c) === i);
+  // When Claude kept the categories as they are, the only change is the parents added here, which its reason won't say.
+  const categoriesReason =
+    suggestedCategories && sameSet(suggestedCategories, list.categories)
+      ? "Adds the category of a subcategory the list has."
+      : suggestions.categories?.reason;
   const setting = <T>(s: SettingSuggestion<T> | null | undefined, ok: (to: T) => boolean) => (s && ok(s.to) ? s : null);
   // Players read the description while they guess, so one that names an answer the list will have is no good.
   const answers = [
@@ -166,7 +175,7 @@ export const reconcileSuggestions = (
     source: setting(suggestions.source, (to) => !list.source && /^https?:\/\/\S+$/i.test(to.trim())),
     categories:
       suggestions.categories && categories?.length && !sameSet(categories, list.categories)
-        ? { ...suggestions.categories, to: categories }
+        ? { ...suggestions.categories, to: categories, reason: categoriesReason ?? "" }
         : null,
     difficulty: setting(suggestions.difficulty, (to) => DIFFICULTIES[to] != null && to !== list.difficulty),
     frequency: setting(suggestions.frequency, (to) => FREQUENCIES[to] != null && to !== list.frequency),
