@@ -115,6 +115,38 @@ describe("reconcileSuggestions", () => {
     expect(reconcile({ categories: { to: ["made-up"], reason: "none valid" } }).categories).toBeNull();
   });
 
+  it("adds the category of a suggested subcategory", () => {
+    expect(reconcile({ categories: { to: ["television.animation"], reason: "r" } }).categories?.to).toEqual([
+      "television",
+      "television.animation",
+    ]);
+    expect(
+      reconcile({ categories: { to: ["television.animation", "movies", "television"], reason: "r" } }).categories?.to,
+    ).toEqual(["television", "television.animation", "movies"]);
+    // Keeping a list's categories as they are only adds the missing category, and says so.
+    const kept = reconcileSuggestions(
+      { ...none, categories: { to: ["television.animation"], reason: "fine as is" } },
+      { ...list, categories: ["television.animation"] },
+      valid,
+    ).categories;
+    expect(kept?.to).toEqual(["television", "television.animation"]);
+    expect(kept?.reason).toBe("Adds the category of a subcategory the list has.");
+    // A category that isn't valid is never added, even as a parent.
+    expect(
+      reconcileSuggestions({ ...none, categories: { to: ["television.animation"], reason: "r" } }, list, [
+        "television.animation",
+      ]).categories?.to,
+    ).toEqual(["television.animation"]);
+    // A list already in the category and the subcategory isn't changed by a suggestion that leaves the category out.
+    expect(
+      reconcileSuggestions(
+        { ...none, categories: { to: ["television.animation"], reason: "r" } },
+        { ...list, categories: ["television", "television.animation"] },
+        ["television", "television.animation"],
+      ).categories,
+    ).toBeNull();
+  });
+
   it("drops a description that gives away an answer the list will have", () => {
     const description = (to: string, more: Partial<ListSuggestions> = {}) =>
       reconcile({ description: { to, reason: "r" }, ...more }).description?.to ?? null;
