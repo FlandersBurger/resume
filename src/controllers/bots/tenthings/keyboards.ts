@@ -11,6 +11,7 @@ import languages, {
 import { parseSymbols } from "@utils/string-helpers";
 import i18n from "@root/i18n";
 import emojis from "@tenthings/emojis";
+import { ACCURACY_CHOICES, DEFAULT_MIN_ACCURACY } from "@tenthings/engine/actions";
 
 export type ButtonStyle = "default" | "danger";
 
@@ -223,7 +224,14 @@ export const settingsKeyboard = (game: IGame) => {
       { label: `${i18n(settings.language, "vetoDelay")}: ${settings.vetoDelay}s`, action: "setting", id: "vetoDelay" },
       { label: `${i18n(settings.language, "hintDelay")}: ${settings.hintDelay}s`, action: "setting", id: "hintDelay" },
     ],
-    [{ label: i18n(settings.language, "category", { count: 0 }), action: "setting", id: "cats" }],
+    [
+      {
+        label: `${i18n(settings.language, "minAccuracy")}: ${settings.minAccuracy ?? DEFAULT_MIN_ACCURACY}%`,
+        action: "setting",
+        id: "minAccuracy",
+      },
+      { label: i18n(settings.language, "category", { count: 0 }), action: "setting", id: "cats" },
+    ],
   ]);
 };
 
@@ -344,3 +352,20 @@ export const delayKeyboard = (game: IGame, type: "skipDelay" | "vetoDelay" | "hi
     })),
     [{ label: `⬅️ ${i18n(game.settings.language, "settings")}`, action: "setting", id: "settings" }],
   ]);
+
+// ── Accuracy setting ──────────────────────────────────────────────────────────
+
+// Button id is the percentage.
+export const accuracyKeyboard = (game: IGame) => {
+  const current = game.settings.minAccuracy ?? DEFAULT_MIN_ACCURACY;
+  const button = (v: number) => ({
+    label: `${v}%${current === v ? ` ${emojis.on}` : ""}`,
+    action: "accuracy",
+    id: `${v}`,
+  });
+  return game.provider.keyboardConverter([
+    ACCURACY_CHOICES.slice(0, 4).map(button),
+    ACCURACY_CHOICES.slice(4).map(button),
+    [{ label: `⬅️ ${i18n(game.settings.language, "settings")}`, action: "setting", id: "settings" }],
+  ]);
+};

@@ -93,6 +93,11 @@ export const renderTelegram: Renderer = async (game, events, { action, origin })
         if (origin.messageId)
           bot.editMessage(channel, origin.messageId, i18n(language, "settings"), settingsKeyboard(game));
         break;
+      case "minAccuracySet":
+        answer(`${i18n(language, "minAccuracy")}: ${event.percent}%`);
+        if (origin.messageId)
+          bot.editMessage(channel, origin.messageId, i18n(language, "settings"), settingsKeyboard(game));
+        break;
       case "triviaLanguageToggled":
         answer(`${event.language} -> ${onOff(game, event.on)}`);
         editKeyboard(languagesKeyboard(game, await getLanguageCounts()));

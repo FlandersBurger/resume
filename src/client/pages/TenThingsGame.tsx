@@ -14,6 +14,9 @@ import { useApp } from "../context/AppContext";
 import { ListEditorDrawer } from "./tenthings/ListEditorDrawer";
 import { useTenThingsReference } from "../hooks/useTenThingsReference";
 
+/** Mirrors ACCURACY_CHOICES in the Ten Things engine's actions.ts. */
+const ACCURACY_CHOICES = [60, 70, 75, 80, 85, 90, 95, 100];
+
 const MetricRow = styled.div`
   display: grid;
   grid-template-columns: 140px 1fr;
@@ -401,6 +404,7 @@ export default function TenThingsGame() {
     return g.telegramChatId ? `${name} ${g.telegramChatId}` : name;
   };
   const triviaLanguages: string[] = game?.settings?.languages ?? [];
+  const minAccuracy: number = game?.settings?.minAccuracy ?? 75;
   const currentGame = myGames.find((g) => gameUrlId(g) === gameId);
   const currentGameLabel = currentGame ? gameLabel(currentGame) : gameId ? `Game ${gameId}` : "Select game";
 
@@ -564,6 +568,26 @@ export default function TenThingsGame() {
                       </LanguageToggles>
                     ) : (
                       <span>{triviaLanguages.join(", ") || "-"}</span>
+                    )}
+                  </MetricRow>
+                  <MetricRow>
+                    <b title="How close a guess must be to an answer to count">Min Accuracy</b>
+                    {isAdmin ? (
+                      <LanguageToggles>
+                        {ACCURACY_CHOICES.map((percent) => (
+                          <button
+                            key={percent}
+                            type="button"
+                            className={`btn btn-xs ${minAccuracy === percent ? "btn-primary" : "btn-default"}`}
+                            disabled={settingsSaving}
+                            onClick={() => handleSettingChange("minAccuracy", percent)}
+                          >
+                            {percent}%
+                          </button>
+                        ))}
+                      </LanguageToggles>
+                    ) : (
+                      <span>{minAccuracy}%</span>
                     )}
                   </MetricRow>
                   <MetricRow>

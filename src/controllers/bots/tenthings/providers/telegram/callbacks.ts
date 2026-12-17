@@ -16,6 +16,7 @@ import { dispatch } from "@tenthings/engine/queue";
 import { getLanguageCounts } from "@tenthings/languageCounts";
 import { curateListKeyboard } from "./keyboards";
 import {
+  accuracyKeyboard,
   categoriesKeyboard,
   delayKeyboard,
   languageKeyboard,
@@ -176,6 +177,13 @@ export default async (callbackQuery: TelegramCallbackData) => {
             // } else {
             //   bot.answerCallback(callbackQuery.callbackQueryId, "This setting doesn't apply in private chats");
             // }
+          } else if (callbackQuery.data === "minAccuracy") {
+            bot.editMessage(
+              game.telegramChannel,
+              callbackQuery.id,
+              `${i18n(game.settings.language, "minAccuracy")}\n${i18n(game.settings.language, "sentences.minAccuracy")}`,
+              accuracyKeyboard(game),
+            );
           } else if (isToggleSetting(callbackQuery.data)) {
             dispatch({ type: "toggleSetting", gameId, actor: actor(true), key: callbackQuery.data }, origin);
           }
@@ -269,6 +277,13 @@ export default async (callbackQuery: TelegramCallbackData) => {
       const isAdmin = await bot.checkAdmin(game, callbackQuery.from);
       const seconds = parseInt(callbackQuery.data);
       dispatch({ type: "setDelay", gameId, actor: actor(isAdmin), key: callbackQuery.type, seconds }, origin);
+      break;
+    }
+    case TelegramCallbackDataType.Accuracy: {
+      const isAdmin = await bot.checkAdmin(game, callbackQuery.from);
+      const percent = parseInt(callbackQuery.data);
+      dispatch({ type: "setMinAccuracy", gameId, actor: actor(isAdmin), percent }, origin);
+      break;
     }
   }
 };

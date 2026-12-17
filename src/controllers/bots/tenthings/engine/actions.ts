@@ -28,6 +28,10 @@ export type DelaySettingKey = (typeof DELAY_SETTINGS)[number];
 /** The delays the settings keyboards offer, in seconds. */
 export const DELAY_CHOICES = [0, 2, 3, 5, 10, 15, 20, 30];
 
+/** The least accuracy (in %) a Guess needs to count, as the settings keyboards offer it. */
+export const ACCURACY_CHOICES = [60, 70, 75, 80, 85, 90, 95, 100];
+export const DEFAULT_MIN_ACCURACY = 75;
+
 export const isToggleSetting = (key: string): key is ToggleSettingKey =>
   (TOGGLE_SETTINGS as readonly string[]).includes(key);
 export const isDelaySetting = (key: string): key is DelaySettingKey =>
@@ -38,6 +42,7 @@ export type Action = { gameId: string; actor: Actor } & (
   | { type: "pick"; listId: string }
   | { type: "toggleSetting"; key: ToggleSettingKey }
   | { type: "setDelay"; key: DelaySettingKey; seconds: number }
+  | { type: "setMinAccuracy"; percent: number }
   | { type: "toggleTriviaLanguage"; language: string }
   | { type: "setBotLanguage"; language: string }
   | { type: "toggleCategory"; category: string }
@@ -102,7 +107,11 @@ export type Guess = {
 
 export type SettingsUpdate = Partial<
   Record<ToggleSettingKey, boolean> &
-    Record<DelaySettingKey, number> & { language: BotLanguage; languages: SupportedLanguage[] }
+    Record<DelaySettingKey, number> & {
+      minAccuracy: number;
+      language: BotLanguage;
+      languages: SupportedLanguage[];
+    }
 >;
 
 /**
@@ -114,6 +123,8 @@ export const sanitizeSettingsUpdate = (body: Record<string, unknown>): SettingsU
   for (const [key, value] of Object.entries(body)) {
     if (isToggleSetting(key) && typeof value === "boolean") update[key] = value;
     else if (isDelaySetting(key) && typeof value === "number" && DELAY_CHOICES.includes(value)) update[key] = value;
+    else if (key === "minAccuracy" && typeof value === "number" && ACCURACY_CHOICES.includes(value))
+      update.minAccuracy = value;
     else if (key === "language" && typeof value === "string" && isBotLanguage(value)) update.language = value;
     else if (
       key === "languages" &&

@@ -16,6 +16,7 @@ export type EngineEvent =
   | { type: "listPicked"; listId: string; listName: string; playerName: string }
   | { type: "settingToggled"; key: ToggleSettingKey; on: boolean }
   | { type: "delaySet"; key: DelaySettingKey; seconds: number }
+  | { type: "minAccuracySet"; percent: number }
   | { type: "triviaLanguageToggled"; language: string; on: boolean }
   | { type: "botLanguageSet"; language: string }
   | { type: "categoryToggled"; category: string; on: boolean }
