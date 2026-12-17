@@ -125,6 +125,29 @@ describe("queueGuess", () => {
     expect(queued()).toEqual([{ type: "maingame", value: "Triton", distance: 1 }]);
   });
 
+  test("the Game's minimum accuracy decides what's close enough", async () => {
+    // "Titon" is 0.8 like Titan and 0.83 like Triton: fine at 80%, too far at 85%.
+    const strict = { ...game(), settings: { minAccuracy: 85 } } as unknown as IGame;
+    await queueGuess(strict, player, "Titon");
+    jest.runAllTimers();
+    expect(queued()).toEqual([]);
+    expect(sass).toHaveBeenCalled();
+
+    const lenient = { ...game(), settings: { minAccuracy: 80 } } as unknown as IGame;
+    await queueGuess(lenient, player, "Titon");
+    jest.runAllTimers();
+    expect(queued()).toMatchObject([{ value: "Titan", distance: 0.8 }]);
+  });
+
+  test("at 100% only a right spelling counts", async () => {
+    const exact = { ...game(), settings: { minAccuracy: 100 } } as unknown as IGame;
+    await queueGuess(exact, player, "Triten");
+    jest.runAllTimers();
+    expect(queued()).toEqual([]);
+    await queueGuess(exact, player, "triton");
+    expect(queued()).toEqual([{ type: "maingame", value: "Triton", distance: 1 }]);
+  });
+
   test("nothing close gets sass", async () => {
     await queueGuess(game(), player, "Neptune");
     jest.runAllTimers();

@@ -10,6 +10,7 @@ import { dispatch } from "@tenthings/engine/queue";
 import { getLanguageCounts } from "@tenthings/languageCounts";
 import {
   categoriesKeyboard,
+  accuracyKeyboard,
   delayKeyboard,
   languageKeyboard,
   languagesKeyboard,
@@ -268,6 +269,13 @@ export default async (interaction: DiscordButtonInteraction) => {
             delayKeyboard(game, key),
           );
           break;
+        case "minAccuracy":
+          bot.sendMessageWithComponents(
+            game.discordChannel,
+            `<b>${i18n(game.settings.language, key)}</b>\n${i18n(game.settings.language, `sentences.${key}`)}`,
+            accuracyKeyboard(game),
+          );
+          break;
         default:
           // Admin already checked above.
           if (isToggleSetting(key)) await dispatchAsAdmin(game, interaction, { type: "toggleSetting", key }, true);
@@ -322,6 +330,14 @@ export default async (interaction: DiscordButtonInteraction) => {
       const [key, seconds] = rest;
       if (isDelaySetting(key))
         await dispatchAsAdmin(game, interaction, { type: "setDelay", key, seconds: parseInt(seconds) });
+      break;
+    }
+
+    case "accuracy": {
+      const game = await Game.findOne({ discordChannelId: interaction.channelId });
+      if (!game) break;
+      const [percent] = rest;
+      await dispatchAsAdmin(game, interaction, { type: "setMinAccuracy", percent: parseInt(percent) });
       break;
     }
   }

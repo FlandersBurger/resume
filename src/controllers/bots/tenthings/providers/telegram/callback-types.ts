@@ -19,12 +19,11 @@ export enum TelegramCallbackDataType {
   SkipDelay = "skipDelay",
   VetoDelay = "vetoDelay",
   HintDelay = "hintDelay",
+  Accuracy = "accuracy",
 }
 
 export type TelegramCallbackDataTypeDelay =
-  | TelegramCallbackDataType.SkipDelay
-  | TelegramCallbackDataType.VetoDelay
-  | TelegramCallbackDataType.HintDelay;
+  TelegramCallbackDataType.SkipDelay | TelegramCallbackDataType.VetoDelay | TelegramCallbackDataType.HintDelay;
 
 export const callbackDateTypeDelays: TelegramCallbackDataTypeDelay[] = [
   TelegramCallbackDataType.SkipDelay,

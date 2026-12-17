@@ -113,6 +113,7 @@ export const renderDiscord: Renderer = async (game, events, { action }) => {
         bot.sendMessageWithComponents(channel, `${event.key} → ${onOff(game, event.on)}`, settingsKeyboard(game));
         break;
       case "delaySet":
+      case "minAccuracySet":
         bot.sendMessageWithComponents(channel, `<b>${i18n(language, "settings")}</b>`, settingsKeyboard(game));
         break;
       case "triviaLanguageToggled":

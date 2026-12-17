@@ -1,7 +1,7 @@
 const FuzzyMatching = require("fuzzy-matching");
 import find from "lodash/find";
 import { queueGuessJob } from "./engine/queue";
-import type { Guess } from "./engine/actions";
+import { DEFAULT_MIN_ACCURACY, type Guess } from "./engine/actions";
 
 import { GameType, IGame } from "@models/tenthings/game";
 import { removeAllButLetters } from "@utils/string-helpers";
@@ -16,21 +16,21 @@ const STALE_GUESS_MS = 30_000;
 
 type Candidate = { type: GameType; value: string };
 
-/** How alike a Guess must be to a Candidate to count. */
-const MIN_FUZZY_DISTANCE = 0.75;
+/** How alike (0–1) a Guess must be to a Candidate to count: the Game's setting. */
+const minFuzzyDistance = (game: IGame) => (game.settings?.minAccuracy ?? DEFAULT_MIN_ACCURACY) / 100;
 
 const exactMatch = (candidates: Candidate[], truncatedAnswer: string) =>
   find(candidates, ({ value }) => removeAllButLetters(value) === truncatedAnswer);
 
 /** The Candidate closest to the Guess, if it's close enough and the Guess is a plausible length. */
-const fuzzyMatch = (candidates: Candidate[], truncatedAnswer: string) => {
+const fuzzyMatch = (candidates: Candidate[], truncatedAnswer: string, minDistance: number) => {
   if (candidates.length === 0) return undefined;
   const truncated = candidates.map(({ value }) => removeAllButLetters(value));
   const longest = Math.max(1, ...truncated.map(({ length }) => length));
   const shortest = Math.min(1000, ...truncated.map(({ length }) => length));
   if (truncatedAnswer.length / shortest <= 0.75 || truncatedAnswer.length / longest >= 1.25) return undefined;
-  const matched = new FuzzyMatching(truncated).get(truncatedAnswer, { min: MIN_FUZZY_DISTANCE });
-  if (matched.distance < MIN_FUZZY_DISTANCE) return undefined;
+  const matched = new FuzzyMatching(truncated).get(truncatedAnswer, { min: minDistance });
+  if (matched.distance < minDistance) return undefined;
   return { ...matched, ...exactMatch(candidates, matched.value) } as Candidate & { distance: number };
 };
 
@@ -57,7 +57,8 @@ export const queueGuess = async (game: IGame, player: IPlayer, answer: string) =
     if (player) queueingGuess({ ...guess, match: { ...correctMatch, distance: 1 } });
     return;
   }
-  const match = fuzzyMatch(chosen, truncatedAnswer) ?? fuzzyMatch(extras, truncatedAnswer);
+  const minDistance = minFuzzyDistance(game);
+  const match = fuzzyMatch(chosen, truncatedAnswer, minDistance) ?? fuzzyMatch(extras, truncatedAnswer, minDistance);
   if (!match) {
     sass(game, answer);
     return;

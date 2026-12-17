@@ -11,7 +11,7 @@ import { getListScore } from "@models/tenthings/listMetrics";
 import categories, { setDisabledCategories } from "@tenthings/categories";
 import { isBotLanguage, isSupportedLanguage, SupportedLanguage } from "@tenthings/languages";
 import { searchList } from "@tenthings/lists";
-import { Action, DELAY_CHOICES, isDelaySetting, isToggleSetting } from "./actions";
+import { Action, ACCURACY_CHOICES, DELAY_CHOICES, isDelaySetting, isToggleSetting } from "./actions";
 import { EngineEvent } from "./events";
 import { banCurrentRound, roundHandlers, RoundActionType } from "./round";
 import { Scheduler } from "./scheduler";
@@ -52,6 +52,7 @@ type Handler<T extends Action["type"]> = (
 const ADMIN_ONLY: ReadonlySet<Action["type"]> = new Set([
   "toggleSetting",
   "setDelay",
+  "setMinAccuracy",
   "toggleTriviaLanguage",
   "setBotLanguage",
   "toggleCategory",
@@ -148,6 +149,13 @@ const handlers: {
     game.settings[key] = seconds;
     await game.save();
     return [{ type: "delaySet", key, seconds }];
+  },
+
+  setMinAccuracy: async (game, { percent }) => {
+    if (!ACCURACY_CHOICES.includes(percent)) return [];
+    game.settings.minAccuracy = percent;
+    await game.save();
+    return [{ type: "minAccuracySet", percent }];
   },
 
   toggleTriviaLanguage: async (game, { language }) => {

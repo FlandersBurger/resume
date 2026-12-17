@@ -170,6 +170,19 @@ describe("admin-only Actions", () => {
     expect((await Game.findById(gameId).lean())!.settings.hintDelay).toBe(20);
   });
 
+  test("setMinAccuracy takes the keyboard's choices only, and is admin-only", async () => {
+    const { gameId, admin, actor } = await setup();
+    expect((await Game.findById(gameId).lean())!.settings.minAccuracy).toBe(75);
+    expect((await run({ type: "setMinAccuracy", gameId, actor: admin, percent: 90 })).events).toEqual([
+      { type: "minAccuracySet", percent: 90 },
+    ]);
+    expect((await run({ type: "setMinAccuracy", gameId, actor: admin, percent: 42 })).events).toEqual([]);
+    expect((await run({ type: "setMinAccuracy", gameId, actor, percent: 60 })).events).toMatchObject([
+      { type: "adminOnly" },
+    ]);
+    expect((await Game.findById(gameId).lean())!.settings.minAccuracy).toBe(90);
+  });
+
   test("toggleTriviaLanguage adds and removes, and never leaves a Game without a language", async () => {
     const { gameId, admin } = await setup();
     const toggle = (language: string) => run({ type: "toggleTriviaLanguage", gameId, actor: admin, language });
@@ -336,12 +349,14 @@ describe("sanitizeSettingsUpdate", () => {
         intro: "yes",
         hintDelay: 15,
         skipDelay: 7,
+        minAccuracy: 90,
         language: "NL",
         languages: ["EN", "XX"],
         adminDisabled: true,
         enabled: false,
         __proto__polluted: 1,
       }),
-    ).toEqual({ sass: false, hintDelay: 15, language: "NL" });
+    ).toEqual({ sass: false, hintDelay: 15, minAccuracy: 90, language: "NL" });
+    expect(sanitizeSettingsUpdate({ minAccuracy: 42 })).toEqual({});
   });
 });
