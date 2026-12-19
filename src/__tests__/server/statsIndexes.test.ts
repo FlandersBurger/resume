@@ -40,6 +40,7 @@ beforeAll(async () => {
       hints: 600,
       bans: 2,
       lowQuality: false,
+      categories: ["science"],
     },
     {
       _id: rivers,
@@ -61,6 +62,7 @@ beforeAll(async () => {
       hints: 0,
       bans: 0,
       lowQuality: false,
+      categories: ["geography"],
     },
     { name: "New", language: "EN", date: new Date("2025-08-01"), plays: 3, skips: 0, lowQuality: false },
   ]);
@@ -143,6 +145,11 @@ describe("stats routes read indexes, not documents", () => {
     const { body, queries } = await profile("/stats/list-rankings/mostplayed?language=EN");
     expect(body.map((r: any) => [r.name, r.value])).toEqual([["Planets", 250]]);
     expectNoDocumentsRead(queries);
+  });
+
+  it("/list-rankings by plays, in one category (no index covers categories, so this one reads Lists)", async () => {
+    const { body } = await profile("/stats/list-rankings/mostplayed?categories=geography");
+    expect(body.map((r: any) => [r.name, r.value])).toEqual([["Rivieren", 400]]);
   });
 
   it("/skip-rate-trend", async () => {
