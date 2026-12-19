@@ -121,11 +121,23 @@ const withRoundCounts = async <T extends { _id: Types.ObjectId }>(lists: T[]) =>
   }));
 };
 
+export const DEFAULT_PAGE_LIMIT = 50;
+export const MAX_PAGE_LIMIT = 200;
+
+/**
+ * A page never holds more than MAX_PAGE_LIMIT Lists. Without a cap, a request with no limit loaded every List,
+ * values and all, into memory: a scanner hitting the bare URL ran the server out of heap twice (2026-12-19).
+ */
+const pageLimit = (raw: string | undefined) => {
+  const requested = parseInt(raw ?? "");
+  return requested > 0 ? Math.min(requested, MAX_PAGE_LIMIT) : DEFAULT_PAGE_LIMIT;
+};
+
 tenthingsListsRoute.get("/", async (req: QueryableRequest, res: Response) => {
   const authorized = !!res.locals.isAuthorized;
-  const page = parseInt(req.query.page ?? 1);
-  const limit = parseInt(req.query.limit) || 0;
-  const skip = limit * (page - 1) || 0;
+  const page = Math.max(parseInt(req.query.page ?? 1) || 1, 1);
+  const limit = pageLimit(req.query.limit);
+  const skip = limit * (page - 1);
   const sortBy = req.query.sort_by ?? "date";
   const sortDir: 1 | -1 = req.query.order_by === "asc" || req.query.order_by === "1" ? 1 : -1;
   const query = parseQuery(req.query);
@@ -138,12 +150,12 @@ tenthingsListsRoute.get("/", async (req: QueryableRequest, res: Response) => {
     const sortedIds = await List.aggregate<{ _id: Types.ObjectId }>([
       { $match: query },
       ...(sortBy === "random"
-        ? [{ $sample: { size: limit || 10 } }]
+        ? [{ $sample: { size: limit } }]
         : [
             { $addFields: VIRTUAL_ADD_FIELDS },
             { $sort: { [sortBy]: sortDir } },
             ...(skip ? [{ $skip: skip }] : []),
-            ...(limit ? [{ $limit: limit }] : []),
+            { $limit: limit },
           ]),
       { $project: { _id: 1 } },
     ]);
