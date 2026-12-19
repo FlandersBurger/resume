@@ -5,7 +5,9 @@ export const tenthingsStatsRoute = Router();
 
 // Stats move slowly and are the same for every visitor; each one aggregates a whole collection, so a burst of
 // requests (a scanner walking the API, a busy stats page) would otherwise run every query again each time.
-tenthingsStatsRoute.use(responseCache(5 * 60 * 1000));
+// After five minutes an answer is refreshed in the background while visitors keep getting the previous one, so
+// nobody waits on a query unless the answer is over a day old.
+tenthingsStatsRoute.use(responseCache(5 * 60 * 1000, { staleMs: 24 * 60 * 60 * 1000 }));
 
 import { Types } from "mongoose";
 import { Game, GameRound, List, Stats } from "@root/models";
@@ -19,20 +21,16 @@ import {
 } from "@models/tenthings/listMetrics";
 
 tenthingsStatsRoute.get("/total", async (_: Request, res: Response) => {
-  const total = await List.countDocuments({});
+  // From collection metadata: countDocuments({}) reads every List to count them.
+  const total = await List.estimatedDocumentCount();
   res.json(total);
 });
 
 tenthingsStatsRoute.get("/languages", async (_: Request, res: Response) => {
+  // Read from the { language, date } index alone; with no filter to go on, Mongo would otherwise scan the Lists.
   const languages = await List.aggregate([
-    { $project: { language: 1, year: { $year: "$date" } } },
-    {
-      $group: {
-        _id: { language: "$language", year: "$year" },
-        count: { $sum: 1 },
-      },
-    },
-  ]);
+    { $group: { _id: { language: "$language", year: { $year: "$date" } }, count: { $sum: 1 } } },
+  ]).hint({ language: 1, date: 1 });
   res.json(languages);
 });
 
@@ -162,8 +160,9 @@ tenthingsStatsRoute.get("/list-rankings/:stat", async (req: Request<{ stat: stri
   let rows: RankRow[];
 
   if (!VOTE_STATS.has(req.params.stat)) {
-    // Fast path: load only the fields we need, no votes array
-    const lists = await List.find(match).select("name plays skips hints bans").lean();
+    // Fast path: only the fields we need, no votes array. Without a categories or creator filter these come from
+    // the { plays, language, skips, hints, bans, name, _id } index alone, not the Lists themselves.
+    const lists = await List.find(match).select("_id name plays skips hints bans").lean();
     const valid = lists.filter((l) => getListMetrics(l).actualPlays >= RANKED_MIN_ACTUAL_PLAYS);
 
     const valueOf = (l: (typeof valid)[number]): number => {
