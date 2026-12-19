@@ -188,6 +188,11 @@ listSchema.index({ language: 1, starred: 1 });
 listSchema.index({ translationOf: 1, language: 1 });
 // Lists due for a review are those that change often and haven't been edited in a while (src/controllers/bots/tenthings/reviews.ts).
 listSchema.index({ frequency: 1, modifyDate: 1 });
+// The stats routes read these instead of the Lists themselves (src/controllers/api/tenthings/stats.ts): a List
+// averages 15 KB, so scanning them all pushes the game's own data out of Mongo's cache.
+listSchema.index({ language: 1, date: 1 });
+listSchema.index({ plays: -1, language: 1, skips: 1, hints: 1, bans: 1, name: 1, _id: 1 });
+listSchema.index({ lowQuality: 1, name: 1, _id: 1 }, { partialFilterExpression: { lowQuality: true } });
 
 for (const name in db) {
   List[name] = db[name].model<IList>("List", listSchema);

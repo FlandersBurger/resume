@@ -4,6 +4,7 @@ import { Server } from "http";
 import { responseCache } from "@root/responseCache";
 
 const TTL = 5 * 60 * 1000;
+const STALE = 60 * 60 * 1000;
 
 let server: Server;
 let base: string;
@@ -14,7 +15,16 @@ const gates: (() => void)[] = [];
 beforeAll((done) => {
   jest.spyOn(Date, "now").mockImplementation(() => now);
   const app = express();
-  app.use(responseCache(TTL, 3));
+  const stale = express.Router();
+  stale.use(responseCache(TTL, { staleMs: STALE }));
+  stale.get("/stat", async (req: Request, res: Response) => res.json(await compute(req.query.k)));
+  stale.get("/flaky", async (_: Request, res: Response) => {
+    const body = await compute("flaky");
+    if (body.fail) res.status(500).json({ error: "down" });
+    else res.json(body);
+  });
+  app.use("/stale", stale);
+  app.use(responseCache(TTL, { maxEntries: 3 }));
   app.get("/stat", async (req: Request, res: Response) => res.json(await compute(req.query.k)));
   app.get("/slow", async (_: Request, res: Response) => {
     await new Promise<void>((resolve) => gates.push(resolve));
@@ -102,5 +112,48 @@ describe("responseCache", () => {
     expect(compute).not.toHaveBeenCalled();
     await get("/stat?k=a");
     expect(compute).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("responseCache with a stale window", () => {
+  /** Lets a background refresh, which runs after its response has gone out, reach the cache. */
+  const settle = () => new Promise((r) => setTimeout(r, 30));
+
+  beforeEach(() => {
+    now += (TTL + STALE) * 10; // not even stale answers carry over between tests
+  });
+
+  it("answers with the old body once fresh, and refreshes it in the background", async () => {
+    await get("/stale/stat?k=a");
+    now += TTL + 1;
+    const stale = await get("/stale/stat?k=a");
+    expect(stale.body).toEqual({ k: "a", n: 1 });
+    await settle();
+    expect(compute).toHaveBeenCalledTimes(2);
+    expect((await get("/stale/stat?k=a")).body).toEqual({ k: "a", n: 2 });
+    expect(compute).toHaveBeenCalledTimes(2); // the refreshed body is fresh again
+  });
+
+  it("refreshes once for a burst of stale requests", async () => {
+    await get("/stale/stat?k=a");
+    now += TTL + 1;
+    await Promise.all([get("/stale/stat?k=a"), get("/stale/stat?k=a"), get("/stale/stat?k=a")]);
+    await settle();
+    expect(compute).toHaveBeenCalledTimes(2);
+  });
+
+  it("runs the route in the request once the stale window has passed too", async () => {
+    await get("/stale/stat?k=a");
+    now += TTL + STALE + 1;
+    expect((await get("/stale/stat?k=a")).body).toEqual({ k: "a", n: 2 });
+  });
+
+  it("keeps the old body when a refresh fails", async () => {
+    await get("/stale/flaky");
+    now += TTL + 1;
+    compute.mockResolvedValueOnce({ fail: true });
+    expect((await get("/stale/flaky")).body).toEqual({ k: "flaky", n: 1 });
+    await settle();
+    expect((await get("/stale/flaky")).body).toEqual({ k: "flaky", n: 1 });
   });
 });
