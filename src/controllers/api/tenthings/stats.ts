@@ -1,6 +1,11 @@
 import { Router, Request, Response } from "express";
+import { responseCache } from "@root/responseCache";
 
 export const tenthingsStatsRoute = Router();
+
+// Stats move slowly and are the same for every visitor; each one aggregates a whole collection, so a burst of
+// requests (a scanner walking the API, a busy stats page) would otherwise run every query again each time.
+tenthingsStatsRoute.use(responseCache(5 * 60 * 1000));
 
 import { Types } from "mongoose";
 import { Game, GameRound, List, Stats } from "@root/models";
@@ -134,11 +139,6 @@ const LIST_STAT_CONFIG: Record<string, { sortField: string; dir: 1 | -1 }> = {
 // All other stats use a lean find() which avoids loading votes entirely.
 const VOTE_STATS = new Set(["mostliked", "leastliked", "mostupvoted", "mostdownvoted"]);
 
-// Cache results per (stat, language, categories) for 10 minutes.
-// Rankings change slowly; re-running 11 queries on every page load would slam the DB.
-const rankingCache = new Map<string, { data: RankRow[]; expiresAt: number }>();
-const CACHE_TTL = 10 * 60 * 1000;
-
 tenthingsStatsRoute.get("/list-rankings/:stat", async (req: Request<{ stat: string }>, res: Response) => {
   const config = LIST_STAT_CONFIG[req.params.stat];
   if (!config) {
@@ -157,13 +157,6 @@ tenthingsStatsRoute.get("/list-rankings/:stat", async (req: Request<{ stat: stri
   if (languages.length) match.language = { $in: languages };
   if (categories.length) match.categories = { $in: categories };
   if (creatorParam) match.creator = new Types.ObjectId(creatorParam);
-
-  const cacheKey = `${req.params.stat}|${languages.sort().join(",")}|${categories.sort().join(",")}|${creatorParam ?? ""}`;
-  const cached = rankingCache.get(cacheKey);
-  if (cached && cached.expiresAt > Date.now()) {
-    res.json(cached.data);
-    return;
-  }
 
   const pct = (n: number, d: number) => (d > 0 ? Math.round((n / d) * 1000) / 10 : 0);
   let rows: RankRow[];
@@ -213,7 +206,6 @@ tenthingsStatsRoute.get("/list-rankings/:stat", async (req: Request<{ stat: stri
     rows = results.map((r) => ({ _id: String(r._id), name: r.name, value: r.value }));
   }
 
-  rankingCache.set(cacheKey, { data: rows, expiresAt: Date.now() + CACHE_TTL });
   res.json(rows);
 });
 
