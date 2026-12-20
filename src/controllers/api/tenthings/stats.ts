@@ -161,8 +161,13 @@ tenthingsStatsRoute.get("/list-rankings/:stat", async (req: Request<{ stat: stri
 
   if (!VOTE_STATS.has(req.params.stat)) {
     // Fast path: only the fields we need, no votes array. Without a categories or creator filter these come from
-    // the { plays, language, skips, hints, bans, name, _id } index alone, not the Lists themselves.
-    const lists = await List.find(match).select("_id name plays skips hints bans").lean();
+    // the { plays, language, skips, hints, bans, name, _id } index alone, not the Lists themselves. The hint is
+    // needed: with a language filter Mongo's planner picked { language, starred } in production and read 8k Lists
+    // (10 s instead of 17 ms). Neither categories nor creator has an index, so no filter has a better choice.
+    const lists = await List.find(match)
+      .select("_id name plays skips hints bans")
+      .hint({ plays: -1, language: 1, skips: 1, hints: 1, bans: 1, name: 1, _id: 1 })
+      .lean();
     const valid = lists.filter((l) => getListMetrics(l).actualPlays >= RANKED_MIN_ACTUAL_PLAYS);
 
     const valueOf = (l: (typeof valid)[number]): number => {
