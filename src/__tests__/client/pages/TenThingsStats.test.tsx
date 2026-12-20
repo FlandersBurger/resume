@@ -21,6 +21,12 @@ jest.mock("../../../client/services/tenthings", () => ({
   getGameStats: jest.fn().mockResolvedValue([]),
   getSkipRateTrend: jest.fn().mockResolvedValue([]),
   getLowQualityLists: jest.fn().mockResolvedValue([]),
+  getSkipPoints: jest.fn().mockResolvedValue({ byAnswers: [], lateSkips: [] }),
+  getRoundDurations: jest.fn().mockResolvedValue({
+    fastest: [{ _id: "q", name: "Primary colours", value: 75 }],
+    slowest: [{ _id: "s", name: "Pharaohs", value: 3725 }],
+  }),
+  getActivity: jest.fn().mockResolvedValue([{ day: 2, hour: 20, rounds: 40 }]),
   getListCategoryStats: jest.fn().mockResolvedValue([]),
   getListRanking: jest.fn(),
 }));
@@ -55,4 +61,13 @@ it("doesn't let an older filter's rankings land after the filter changed", async
   expect(screen.getByText("NL mostplayed")).toBeInTheDocument();
   // The old run stopped instead of fetching the rest of its rankings.
   expect(mockGetListRanking).not.toHaveBeenCalledWith("mostskipped", expect.objectContaining({ language: [] }));
+});
+
+it("shows how long Lists take to complete, and when Rounds are played", async () => {
+  mockGetListRanking.mockResolvedValue([]);
+  render(<TenThingsStats />);
+  expect(await screen.findByText("1:15")).toBeInTheDocument();
+  expect(screen.getByText("1:02:05")).toBeInTheDocument();
+  expect(screen.getByTitle("Mon 20:00–21:00 · 40 rounds")).toBeInTheDocument();
+  expect(screen.getByTitle("Sun 20:00–21:00 · 0 rounds")).toBeInTheDocument();
 });

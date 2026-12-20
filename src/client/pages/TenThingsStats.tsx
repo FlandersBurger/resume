@@ -20,6 +20,11 @@ import {
   getListRanking,
   getSkipRateTrend,
   getLowQualityLists,
+  getSkipPoints,
+  getRoundDurations,
+  getActivity,
+  ActivityRow,
+  SkipPoints,
   LIST_STAT_KEYS,
   ListStatKey,
   RankRow,
@@ -27,6 +32,7 @@ import {
 import { useTenThingsReference } from "../hooks/useTenThingsReference";
 import { useApp } from "../context/AppContext";
 import { ListEditorDrawer } from "./tenthings/ListEditorDrawer";
+import { ActivityHeatmap } from "./tenthings/ActivityHeatmap";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, LineElement, PointElement, Title, Tooltip, Legend, Filler);
 
@@ -64,15 +70,25 @@ const LIST_TABLE_DEFS: { key: ListStatKey; title: string; pct?: boolean }[] = [
   { key: "mostdownvoted", title: "Most Downvoted" },
 ];
 
+/** Seconds as m:ss, or h:mm:ss from an hour up. */
+export function formatDuration(seconds: number) {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const ss = String(Math.round(seconds % 60)).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
+}
+
 function StatTable({
   title,
   rows,
   pct,
+  format,
   onRowClick,
 }: {
   title: string;
   rows: RankRow[];
   pct?: boolean;
+  format?: (value: number) => string;
   onRowClick?: (id: string) => void;
 }) {
   return (
@@ -105,7 +121,7 @@ function StatTable({
               {row.name}
             </td>
             <td style={{ width: 56, textAlign: "right", padding: "2px 4px" }}>
-              {pct ? `${row.value}%` : row.value.toLocaleString()}
+              {format ? format(row.value) : pct ? `${row.value}%` : row.value.toLocaleString()}
             </td>
           </tr>
         ))}
@@ -122,6 +138,10 @@ export default function TenThingsStats() {
   const [categoryStats, setCategoryStats] = useState<CategoryRow[]>([]);
   const [skipTrend, setSkipTrend] = useState<SkipTrendRow[]>([]);
   const [lowQualityLists, setLowQualityLists] = useState<RankRow[]>([]);
+  const [skipPoints, setSkipPoints] = useState<SkipPoints>({ byAnswers: [], lateSkips: [] });
+  const [durations, setDurations] = useState<{ fastest: RankRow[]; slowest: RankRow[] }>({ fastest: [], slowest: [] });
+  const [activity, setActivity] = useState<ActivityRow[]>([]);
+  const [timezone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
   const [listRankings, setListRankings] = useState<Record<string, RankRow[]>>({});
   const { categoryOptions, languageOptions } = useTenThingsReference(!!currentUser);
   const [languageFilter, setLanguageFilter] = useState<string[]>([]);
@@ -136,7 +156,10 @@ export default function TenThingsStats() {
     getGameStats().then((d) => setGameStats(d || []));
     getSkipRateTrend().then((d) => setSkipTrend(d || []));
     getLowQualityLists().then((d) => setLowQualityLists(d || []));
-  }, [currentUser]);
+    getSkipPoints().then((d) => d && setSkipPoints(d));
+    getRoundDurations().then((d) => d && setDurations(d));
+    getActivity(timezone).then((d) => setActivity(d || []));
+  }, [currentUser, timezone]);
 
   useEffect(() => {
     if (!currentUser) return;
@@ -262,6 +285,24 @@ export default function TenThingsStats() {
         label: "Lists",
         data: topCats.map((r) => r.count),
         backgroundColor: topCats.map((_, i) => PALETTE[i % PALETTE.length] + "cc"),
+      },
+    ],
+  };
+
+  // ── Skip points ──
+  const skippedTotal = skipPoints.byAnswers.reduce((sum, r) => sum + r.rounds, 0);
+  const skipPointsData = {
+    labels: Array.from({ length: 11 }, (_, n) => `${n}/10`),
+    datasets: [
+      {
+        label: "Skipped Rounds %",
+        data: Array.from({ length: 11 }, (_, n) => {
+          const rounds = skipPoints.byAnswers.find((r) => r.answers === n)?.rounds ?? 0;
+          return skippedTotal ? Math.round((rounds / skippedTotal) * 1000) / 10 : 0;
+        }),
+        backgroundColor: PALETTE[1] + "cc",
+        borderColor: PALETTE[1],
+        borderWidth: 1,
       },
     ],
   };
@@ -418,6 +459,57 @@ export default function TenThingsStats() {
                 scales: { y: { min: 0, max: 100 } },
               }}
             />
+          </div>
+        </div>
+      )}
+
+      {/* ── Rounds ───────────────────────────────────────────────── */}
+      <h4 style={{ marginBottom: 12 }}>Rounds</h4>
+
+      <div className="row" style={{ marginBottom: 32 }}>
+        <div className="col-md-8">
+          {skippedTotal > 0 && (
+            <Bar
+              data={skipPointsData}
+              options={{
+                responsive: true,
+                plugins: {
+                  legend: { display: false },
+                  title: { display: true, text: "Answers Found When a Round Was Skipped (% of skips)" },
+                },
+                scales: { y: { min: 0 } },
+              }}
+            />
+          )}
+        </div>
+        <div className="col-md-4">
+          <StatTable title="Skipped After 7+ Answers" rows={skipPoints.lateSkips} onRowClick={handleRowClick} />
+        </div>
+      </div>
+
+      <div className="row" style={{ marginBottom: 16 }}>
+        <div className="col-md-4" style={{ marginBottom: 16 }}>
+          <StatTable
+            title="Fastest to Complete (median)"
+            rows={durations.fastest}
+            format={formatDuration}
+            onRowClick={handleRowClick}
+          />
+        </div>
+        <div className="col-md-4" style={{ marginBottom: 16 }}>
+          <StatTable
+            title="Slowest to Complete (median)"
+            rows={durations.slowest}
+            format={formatDuration}
+            onRowClick={handleRowClick}
+          />
+        </div>
+      </div>
+
+      {activity.length > 0 && (
+        <div className="row" style={{ marginBottom: 32 }}>
+          <div className="col-md-12">
+            <ActivityHeatmap rows={activity} timezone={timezone} />
           </div>
         </div>
       )}

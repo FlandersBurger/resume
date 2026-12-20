@@ -64,6 +64,10 @@ gameRoundSchema.index({ gameId: 1, listId: 1, outcome: 1 });
 gameRoundSchema.index({ listId: 1, outcome: 1, playedAt: -1 });
 // The skip rate per month across every Game, read from the index alone (src/controllers/api/tenthings/stats.ts).
 gameRoundSchema.index({ outcome: 1, playedAt: 1 });
+// How many Answers were found when Rounds were skipped, overall and per List, read from the index alone (stats.ts).
+gameRoundSchema.index({ outcome: 1, answersRevealed: 1, listId: 1 });
+// How long each List takes to complete, read from the index alone (stats.ts).
+gameRoundSchema.index({ outcome: 1, startedAt: 1, playedAt: 1, listId: 1 });
 
 for (const name in db) {
   GameRound[name] = db[name].model<IGameRound>("GameRound", gameRoundSchema, "tenthingsrounds");
