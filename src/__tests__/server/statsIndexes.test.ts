@@ -25,6 +25,7 @@ let base: string;
 
 const planets = new Types.ObjectId();
 const rivers = new Types.ObjectId();
+const rivieren = new Types.ObjectId();
 
 beforeAll(async () => {
   ({ stop } = await openOnMemoryMongo(db.master));
@@ -54,6 +55,7 @@ beforeAll(async () => {
       lowQuality: true,
     },
     {
+      _id: rivieren,
       name: "Rivieren",
       language: "NL",
       date: new Date("2025-07-01"),
@@ -67,18 +69,34 @@ beforeAll(async () => {
     { name: "New", language: "EN", date: new Date("2025-08-01"), plays: 3, skips: 0, lowQuality: false },
   ]);
   const gameId = new Types.ObjectId();
-  const round = (listId: Types.ObjectId, outcome: string, playedAt: string) => ({
+  const round = (listId: Types.ObjectId, outcome: string, playedAt: string, answersRevealed = 10) => ({
     gameId,
     listId,
     outcome,
+    answersRevealed,
     playedAt: new Date(playedAt),
   });
+  /** A completed Round that started `seconds` before it ended, on Monday 4 August 2025 at noon UTC. */
+  const timedRound = (listId: Types.ObjectId, seconds: number) => {
+    const playedAt = new Date("2025-08-04T12:00:00Z");
+    return {
+      gameId,
+      listId,
+      outcome: "completed",
+      answersRevealed: 10,
+      startedAt: new Date(+playedAt - seconds * 1000),
+      playedAt,
+    };
+  };
   await GameRound.collection.insertMany([
-    round(rivers, "skipped", "2025-06-10"),
-    round(rivers, "skipped", "2025-06-11"),
+    round(rivers, "skipped", "2025-06-10", 0),
+    round(rivers, "skipped", "2025-06-11", 8),
     round(rivers, "completed", "2025-07-01"),
     round(planets, "completed", "2025-07-02"),
-    round(planets, "banned", "2025-07-03"),
+    round(planets, "banned", "2025-07-03", 9),
+    ...Array.from({ length: 20 }, (_, i) => timedRound(planets, 60 + i)), // median 69 s, the lower middle one
+    ...Array.from({ length: 20 }, () => timedRound(rivieren, 300)),
+    ...Array.from({ length: 19 }, () => timedRound(new Types.ObjectId(), 1)), // too few Rounds to rank
   ]);
   await db.master.db!.command({ profile: 2 });
 
@@ -115,6 +133,12 @@ const expectNoDocumentsRead = (queries: Profiled[]) => {
       planSummary: q.planSummary,
       docsExamined: 0,
     });
+};
+
+/** The Rounds come from an index alone; the few ranked Lists are read for their names. */
+const expectNoRoundsRead = (queries: Profiled[]) => {
+  expectNoDocumentsRead(queries.filter((q) => q.ns.endsWith(".tenthingsrounds")));
+  for (const q of queries.filter((q) => q.ns.endsWith(".lists"))) expect(q.docsExamined ?? 0).toBeLessThanOrEqual(20);
 };
 
 describe("stats routes read indexes, not documents", () => {
@@ -157,8 +181,47 @@ describe("stats routes read indexes, not documents", () => {
     expect(body).toEqual([
       { year: 2025, month: 6, skipRate: 100, total: 2 },
       { year: 2025, month: 7, skipRate: 0, total: 2 },
+      { year: 2025, month: 8, skipRate: 0, total: 59 },
     ]);
     expectNoDocumentsRead(queries);
+  });
+
+  it("/skip-points", async () => {
+    const { body, queries } = await profile("/stats/skip-points");
+    expect(body.byAnswers).toEqual([
+      { answers: 0, rounds: 1 },
+      { answers: 8, rounds: 1 },
+    ]);
+    expect(body.lateSkips).toEqual([{ _id: String(rivers), name: "Rivers", value: 1 }]);
+    expectNoRoundsRead(queries);
+  });
+
+  it("/round-durations", async () => {
+    const { body, queries } = await profile("/stats/round-durations");
+    const rows = (r: any[]) => r.map(({ name, value }) => [name, value]);
+    expect(rows(body.fastest)).toEqual([
+      ["Planets", 69],
+      ["Rivieren", 300],
+    ]);
+    expect(rows(body.slowest)).toEqual([
+      ["Rivieren", 300],
+      ["Planets", 69],
+    ]);
+    expectNoRoundsRead(queries);
+  });
+
+  it("/activity, in the asker's time zone", async () => {
+    const { body, queries } = await profile("/stats/activity?tz=America/Toronto");
+    const total = body.reduce((sum: number, r: any) => sum + r.rounds, 0);
+    expect(total).toBe(63); // every played Round, not the Ban
+    // Monday (2) noon UTC is 8 am in Toronto in August.
+    expect(body).toContainEqual({ day: 2, hour: 8, rounds: 59 });
+    expectNoDocumentsRead(queries);
+  });
+
+  it("/activity refuses a time zone that doesn't exist", async () => {
+    const res = await fetch(`${base}/stats/activity?tz=Mars/Olympus`);
+    expect(res.status).toBe(400);
   });
 
   it("/low-quality", async () => {

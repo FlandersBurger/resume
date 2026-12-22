@@ -308,6 +308,32 @@ export async function getSkipRateTrend() {
   return data;
 }
 
+export type SkipPoints = {
+  /** Skipped Rounds by how many Answers had been found. */
+  byAnswers: { answers: number; rounds: number }[];
+  /** The Lists most often skipped with 7 or more Answers found. */
+  lateSkips: RankRow[];
+};
+
+export async function getSkipPoints() {
+  const { data } = await http.get<SkipPoints>("/api/tenthings/stats/skip-points");
+  return data;
+}
+
+/** Lists ranked by the median seconds a completed Round takes. */
+export async function getRoundDurations() {
+  const { data } = await http.get<{ fastest: RankRow[]; slowest: RankRow[] }>("/api/tenthings/stats/round-durations");
+  return data;
+}
+
+/** Played Rounds by weekday (1 = Sunday … 7 = Saturday) and hour, in `timezone`. */
+export type ActivityRow = { day: number; hour: number; rounds: number };
+
+export async function getActivity(timezone: string) {
+  const { data } = await http.get<ActivityRow[]>(`/api/tenthings/stats/activity?tz=${encodeURIComponent(timezone)}`);
+  return data;
+}
+
 export async function getLowQualityLists() {
   const { data } = await http.get<RankRow[]>("/api/tenthings/stats/low-quality");
   return data;

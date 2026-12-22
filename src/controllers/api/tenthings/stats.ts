@@ -229,6 +229,91 @@ tenthingsStatsRoute.get("/skip-rate-trend", async (_: Request, res: Response) =>
   );
 });
 
+/** Names for a few ranked Lists. Reads those Lists (no index covers _id with name), so keep `ids` short. */
+const listNames = async (ids: Types.ObjectId[]) => {
+  const lists = await List.find({ _id: { $in: ids } })
+    .select("name")
+    .lean();
+  return new Map(lists.map((l) => [String(l._id), l.name ?? ""]));
+};
+
+/** A skip with this many Answers already found was close to the end: the List's last Answers are the problem. */
+export const LATE_SKIP_MIN_ANSWERS = 7;
+
+// When players give up on a Round: how many Answers had been found when it was skipped, and which Lists are most
+// often skipped close to the end.
+tenthingsStatsRoute.get("/skip-points", async (_: Request, res: Response) => {
+  const [byAnswers, lateByList] = await Promise.all([
+    GameRound.aggregate<{ _id: number; count: number }>([
+      { $match: { outcome: "skipped" } },
+      { $group: { _id: "$answersRevealed", count: { $sum: 1 } } },
+      { $sort: { _id: 1 } },
+    ]),
+    GameRound.aggregate<{ _id: Types.ObjectId; count: number }>([
+      { $match: { outcome: "skipped", answersRevealed: { $gte: LATE_SKIP_MIN_ANSWERS } } },
+      { $group: { _id: "$listId", count: { $sum: 1 } } },
+      { $sort: { count: -1, _id: 1 } },
+      { $limit: 10 },
+    ]),
+  ]);
+  const names = await listNames(lateByList.map((r) => r._id));
+  res.json({
+    byAnswers: byAnswers.map((r) => ({ answers: r._id, rounds: r.count })),
+    lateSkips: lateByList.map((r) => ({ _id: String(r._id), name: names.get(String(r._id)) ?? "", value: r.count })),
+  });
+});
+
+/** A List needs this many timed, completed Rounds before its time to complete is ranked. */
+export const RANKED_MIN_TIMED_ROUNDS = 20;
+
+// How long Lists take to complete: the median, since a Round left open overnight would swamp an average.
+// Only Rounds recorded with a start time count (startedAt, recorded since October 2026).
+tenthingsStatsRoute.get("/round-durations", async (_: Request, res: Response) => {
+  const timed = await GameRound.aggregate<{ _id: Types.ObjectId; seconds: number }>([
+    { $match: { outcome: "completed", startedAt: { $gt: new Date(0) } } },
+    {
+      $group: {
+        _id: "$listId",
+        rounds: { $sum: 1 },
+        ms: { $median: { input: { $subtract: ["$playedAt", "$startedAt"] }, method: "approximate" } },
+      },
+    },
+    { $match: { rounds: { $gte: RANKED_MIN_TIMED_ROUNDS } } },
+    { $project: { seconds: { $round: [{ $divide: ["$ms", 1000] }, 0] } } },
+    { $sort: { seconds: 1, _id: 1 } },
+  ]);
+  const fastest = timed.slice(0, 10);
+  const slowest = timed.slice(-10).reverse();
+  const names = await listNames([...fastest, ...slowest].map((r) => r._id));
+  const toRows = (rows: typeof timed): RankRow[] =>
+    rows.map((r) => ({ _id: String(r._id), name: names.get(String(r._id)) ?? "", value: r.seconds }));
+  res.json({ fastest: toRows(fastest), slowest: toRows(slowest) });
+});
+
+// Played Rounds by weekday (1 = Sunday … 7 = Saturday, as Mongo's $dayOfWeek) and hour, in the asker's time zone.
+tenthingsStatsRoute.get("/activity", async (req: Request, res: Response) => {
+  const timezone = (req.query.tz as string | undefined) || "UTC";
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: timezone }); // throws on a zone that doesn't exist
+  } catch {
+    res.status(400).json({ error: "Unknown time zone" });
+    return;
+  }
+  const result = await GameRound.aggregate<{ _id: { day: number; hour: number }; count: number }>([
+    { $match: playedRounds({ playedAt: { $gt: new Date(0) } }) },
+    {
+      $group: {
+        _id: {
+          day: { $dayOfWeek: { date: "$playedAt", timezone } },
+          hour: { $hour: { date: "$playedAt", timezone } },
+        },
+        count: { $sum: 1 },
+      },
+    },
+  ]);
+  res.json(result.map((r) => ({ day: r._id.day, hour: r._id.hour, rounds: r.count })));
+});
+
 tenthingsStatsRoute.get("/low-quality", async (_: Request, res: Response) => {
   const lowQualityLists = await List.find({ lowQuality: true }).select("name").lean();
   if (!lowQualityLists.length) return res.json([]);
