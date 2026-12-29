@@ -147,7 +147,7 @@ const updateDailyStats = async (games: IGame[], totalPlayers: number, uniquePlay
   bot.notifyCosmicForce(message);
   const dailyStats = new Stats({
     hints: playerStats[0].hints - base.hints,
-    chats: games.length,
+    games: games.length,
     listsPlayed: listStats[0].plays - base.listsPlayed,
     totalPlayers: totalPlayers,
     uniquePlayers: uniquePlayers,

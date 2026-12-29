@@ -88,6 +88,8 @@ const playerSchema = new Schema<IPlayer>(
 );
 
 playerSchema.index({ game: 1, id: 1 });
+// Whether a Telegram account has ever answered, in any Game (the new-game limit lets those through).
+playerSchema.index({ id: 1, answers: 1 });
 
 for (const name in db) {
   Player[name] = db[name].model<IPlayer>("Player", playerSchema);
