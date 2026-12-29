@@ -10,6 +10,7 @@ import { getQueue } from "@tenthings/providers/telegram/queue";
 import callbacks, { TelegramCallbackData } from "@tenthings/providers/telegram/callbacks";
 import { Command, evaluate, translateCommand } from "@tenthings/providers/telegram/commands";
 import { TelegramMessage } from "@tenthings/providers/telegram";
+import { mayCreateGame } from "@tenthings/providers/telegram/newGameLimit";
 
 // DO NOT REMOVE jobs
 import jobs from "@tenthings/jobs";
@@ -116,6 +117,10 @@ tenthingsTelegramBotRoute.post("/", async (req: Request, res: Response) => {
       .exec();
 
     if (!existingGame) {
+      if (!(await mayCreateGame(msg.from.id))) {
+        if (!res.headersSent) res.sendStatus(200);
+        return;
+      }
       const newGame = await createMaingame({ telegramChatId: msg.chatId, platform: "telegram" });
       console.log(`New game created for ${msg.chatId}`);
       await evaluate(msg, newGame, true);
